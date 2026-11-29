@@ -155,9 +155,9 @@ The gateway trusts the custom domains HF lists for this Space in `HF_SPACE_HOST`
 
 ## Sign-in language / 登录页语言（v0.2.22）
 
-The sign-in page follows the language you last used in the app through a functional `pcr-lang` cookie (zh/en only); a `?lang=` link still wins.
+Every new visit starts in English; a Chinese choice lasts only for the current tab visit and is never saved in cookies or local storage. The sign-in page picks its language from the `?lang=` link the app passes along.
 
-登录页通过只含zh／en的功能cookie `pcr-lang`跟随你在应用中最后使用的语言；带`?lang=`的链接仍然优先。
+每次新访问都先显示英文；切到中文只在当前标签页本次访问有效，不存入cookie或本地存储。登录页按应用传来的`?lang=`链接选择语言。
 
 ## Main-site link / 主站入口（v0.2.23）
 

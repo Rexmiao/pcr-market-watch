@@ -122,15 +122,20 @@ const translations = {
     "description": "Explore daily, 20-session and 60-session U.S. options Put/Call Ratios, historical percentiles, prior-year comparisons and your own watchlist."
   }
 };
-const storageKey='pcr-market-watch:site-language:v1';
+// Every new visit starts in English; a Chinese choice lasts only for this tab's visit
+// (sessionStorage). The former permanent key is removed on load.
+const legacyStorageKey='pcr-market-watch:site-language:v1';
+const storageKey='pcr-market-watch:site-language:session:v1';
+const sliderLabels={en:'EN',zh:'中'};
 const repository='https://github.com/Rexmiao/pcr-market-watch/blob/main/';
 const links={zh:{spec:repository+'docs/PRODUCT_SPEC.md',readme:repository+'README.zh-CN.md'},en:{spec:repository+'docs/PRODUCT_SPEC.en.md',readme:repository+'README.md'}};
 let language='en';
 let parameter=null,saved=null;
 try {parameter=new URL(location.href).searchParams.get('lang');}catch{}
-try {saved=localStorage.getItem(storageKey);}catch{}
+try {localStorage.removeItem(legacyStorageKey);}catch{}
+try {saved=sessionStorage.getItem(storageKey);}catch{}
 language=['zh','en'].includes(parameter)?parameter:['zh','en'].includes(saved)?saved:'en';
-try {if(['zh','en'].includes(parameter))localStorage.setItem(storageKey,language);}catch{}
+try {if(['zh','en'].includes(parameter))sessionStorage.setItem(storageKey,language);}catch{}
 const languageToggle=document.getElementById('language-toggle');
 function renderLanguage(){
   const copy=translations[language];
@@ -140,13 +145,20 @@ function renderLanguage(){
   for(const attribute of ['aria-label','alt','data-caption'])for(const element of document.querySelectorAll('[data-i18n-'+attribute+']'))element.setAttribute(attribute,copy[element.getAttribute('data-i18n-'+attribute)]);
   for(const element of document.querySelectorAll('[data-i18n-href]'))element.href=links[language][element.dataset.i18nHref];
   document.documentElement.lang=language==='en'?'en':'zh-CN';document.title=copy.title;document.querySelector('meta[name="description"]').content=copy.description;
-  // Both languages stay visible; the current one is pressed.
+  // "EN | 中" slider: both ends stay visible, the thumb sits under the current one.
+  languageToggle.classList?.add('lang-slider');languageToggle.dataset.current=language;
   languageToggle.setAttribute('aria-label',language==='en'?'Language':'语言');
-  for(const option of languageToggle.querySelectorAll?languageToggle.querySelectorAll('[data-lang]'):[]){const active=option.dataset.lang===language;option.setAttribute('aria-pressed',String(active));option.setAttribute('aria-label',option.dataset.lang==='en'?(active?'English (current)':'Switch to English'):(active?'中文（当前）':'切换到中文'));}
+  for(const option of languageToggle.querySelectorAll?languageToggle.querySelectorAll('[data-lang]'):[]){const active=option.dataset.lang===language;if(option.textContent!==sliderLabels[option.dataset.lang])option.textContent=sliderLabels[option.dataset.lang];option.setAttribute('aria-pressed',String(active));option.setAttribute('aria-label',option.dataset.lang==='en'?(active?'English (current)':'Switch to English'):(active?'中文（当前）':'切换到中文'));}
   const image=document.getElementById('dialog-image'),caption=document.getElementById('image-caption');
   if(image.getAttribute('src')){const button=[...document.querySelectorAll('[data-image]')].find(item=>image.getAttribute('src')===item.dataset.image);if(button){image.alt=button.querySelector('img').alt;caption.textContent=button.dataset.caption;}}
 }
-languageToggle.addEventListener('click',event=>{const next=event?.target?.closest?.('[data-lang]')?.dataset.lang;if(!['zh','en'].includes(next)||next===language)return;language=next;renderLanguage();try{localStorage.setItem(storageKey,language);}catch{}try{const url=new URL(location.href);url.searchParams.set('lang',language);history.replaceState(null,'',url);}catch{}});
+function chooseLanguage(next){if(!['zh','en'].includes(next)||next===language)return;language=next;renderLanguage();try{sessionStorage.setItem(storageKey,language);}catch{}try{const url=new URL(location.href);url.searchParams.set('lang',language);history.replaceState(null,'',url);}catch{}}
+let swipeStart=null,swiped=false;
+languageToggle.addEventListener('pointerdown',event=>{swipeStart=event.clientX;swiped=false;});
+languageToggle.addEventListener('pointerup',event=>{if(swipeStart===null)return;const dx=event.clientX-swipeStart;swipeStart=null;if(Math.abs(dx)>=16){swiped=true;chooseLanguage(dx>0?'zh':'en');}});
+languageToggle.addEventListener('pointercancel',()=>{swipeStart=null;});
+// Clicking the inactive end selects it; clicking the current end (or the track) flips the slider.
+languageToggle.addEventListener('click',event=>{if(swiped){swiped=false;return;}const picked=event?.target?.closest?.('[data-lang]')?.dataset.lang;chooseLanguage(['zh','en'].includes(picked)&&picked!==language?picked:language==='en'?'zh':'en');});
 renderLanguage();
 const header=document.querySelector('.site-header');
 function headerOffset(){document.documentElement.style.setProperty('--header-offset',(header.getBoundingClientRect().height+20)+'px');}

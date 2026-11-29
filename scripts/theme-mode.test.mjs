@@ -91,13 +91,16 @@ test('the cookie mirror matches the gateway cookies when embedded and drops Secu
   h=harness({framed:true,protocol:'http:'});h.click('light');assert(h.document.cookie.endsWith('SameSite=Lax'),'SameSite=None requires https, so plain http keeps Lax');
 });
 
-test('the page language is mirrored to a pcr-lang cookie for the script-free sign-in page',()=>{
+test('the language is never kept in a cookie and a leftover pcr-lang cookie is expired',()=>{
   let h=harness({lang:'zh-CN'});
-  assert.equal(h.document.cookie,'pcr-lang=zh; Path=/; Max-Age=31536000; SameSite=Lax; Secure','Mounting records the current page language');
+  assert.equal(h.document.cookie,'','Mounting in Chinese writes no language cookie');
   h.root.lang='en';h.windowListeners['pcr-language-change'].forEach(fn=>fn({}));
-  assert.equal(h.document.cookie,'pcr-lang=en; Path=/; Max-Age=31536000; SameSite=Lax; Secure','A language change updates the mirror');
-  h=harness({lang:'zh-CN',cookie:'pcr-lang=zh'});assert.equal(h.document.cookie,'pcr-lang=zh','An up-to-date mirror is not rewritten');
-  h=harness({lang:'zh-CN',framed:true});assert(h.document.cookie.endsWith('SameSite=None; Secure; Partitioned'),'Embedded pages use the partitioned cookie form');
+  assert.equal(h.document.cookie,'','A language change writes no language cookie');
+  h=harness({lang:'zh-CN',cookie:'pcr-lang=zh'});
+  assert.equal(h.document.cookie,'pcr-lang=; Path=/; Max-Age=0; SameSite=None; Secure; Partitioned','On https both the first-party and the partitioned copy are expired (partitioned last)');
+  h=harness({cookie:'other=1; pcr-lang=en',protocol:'http:'});
+  assert.equal(h.document.cookie,'pcr-lang=; Path=/; Max-Age=0; SameSite=Lax','Local http previews expire the Lax copy');
+  h=harness({cookie:'pcr-theme=light'});assert.equal(h.document.cookie,'pcr-theme=light','The theme cookie is untouched');
 });
 
 test('a choice made in another tab is applied through the storage event',()=>{

@@ -323,3 +323,8 @@
 :root[data-theme="dark"] .structure-chart svg .structure-grid{stroke:#1e2835}
 :root[data-theme="dark"] .structure-chart svg .structure-zero{stroke:#46566a}
 :root[data-theme="dark"] .structure-net-point{stroke:var(--card)}
+
+/* Language slider, night mode */
+:root[data-theme="dark"] .language-switch.lang-slider::before{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.36),0 0 0 1px var(--line-strong)}
+:root[data-theme="dark"] .language-switch.lang-slider button,:root[data-theme="dark"] .language-switch.lang-slider button:hover,:root[data-theme="dark"] .language-switch.lang-slider button[aria-pressed="true"]{background:transparent;box-shadow:none}
+:root[data-theme="dark"] .language-switch.lang-slider button[aria-pressed="true"],:root[data-theme="dark"] .language-switch.lang-slider button:hover{color:var(--ink)}

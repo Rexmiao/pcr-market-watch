@@ -3,8 +3,9 @@ import {CBOE_METRICS,marketMetricEntry,isReferenceMetric,referenceHistoryPayload
 import {createMarketSettingsController,marketEntryId,normalizeMarketEntry,MARKET_ITEM_LIMIT} from './market-pcr-settings.js';
 import {interpretPcr} from './pcr-interpretation.js';
 import {renderPcrInterpretation} from './pcr-interpretation-view.js';
+import {getLanguage} from './i18n.js';
 
-const languageKey='pcr-dashboard:language:v1',viewKey='pcr-dashboard:cboe-view:v1';
+const viewKey='pcr-dashboard:cboe-view:v1';
 const cboeSource='https://www.cboe.com/markets/us/options/market-statistics/daily';
 const coreSymbols=new Set(['NVDA','MU','SPY','QQQ','DIA','AVGO','AMD']);
 const extra={
@@ -36,8 +37,8 @@ export function mountMarketPcrPanel(root,text){
     <p class="cboe-small cboe-source-line"><a id="cboe-source" target="_blank" rel="noopener noreferrer"></a></p>`;
   root.append(content);
   const find=id=>root.querySelector('#'+id);
-  let language='zh',metric=null,preferred=null,range='252',requestedDate=null,adding=false,notice=null,personalSymbols=[],personalLoaded=false,personalBusy=false;
-  try{language=localStorage.getItem(languageKey)==='en'?'en':'zh';const saved=JSON.parse(localStorage.getItem(viewKey)||'null');if(saved?.metric)preferred=marketEntryId(marketMetricEntry(saved.metric));if(['126','252','all'].includes(saved?.range))range=saved.range;}catch{}
+  let language=getLanguage()==='zh'?'zh':'en',metric=null,preferred=null,range='252',requestedDate=null,adding=false,notice=null,personalSymbols=[],personalLoaded=false,personalBusy=false;
+  try{const saved=JSON.parse(localStorage.getItem(viewKey)||'null');if(saved?.metric)preferred=marketEntryId(marketMetricEntry(saved.metric));if(['126','252','all'].includes(saved?.range))range=saved.range;}catch{}
   let snapshotData=null,snapshotBusy=false,snapshotGeneration=0,snapshotKey=null,historyData=null,historyBusy=false,historyError=false,historyRefresh=null,historyGeneration=0,historyKey=null,chart=null,chartLoader=null,chartGeneration=0,initialSelection=true;
   const comparison=createHistoryComparison({root:find('cboe-trend'),onChange:()=>render()});
   const snapshots=new Map(),histories=new Map(),symbolStates=new Map();
@@ -215,7 +216,7 @@ export function mountMarketPcrPanel(root,text){
   });
   window.addEventListener('pcr-market-navigation-request',publishNavigation);
   find('cboe-range').addEventListener('change',()=>{range=find('cboe-range').value;rememberView();if(metric&&!isReferenceMetric(metric))void loadHistory(requestedDate);render();});
-  window.addEventListener('pcr-language-change',event=>{language=event.detail?.language==='en'?'en':'zh';render();});window.addEventListener('pcr-theme-change',()=>render());
+  window.addEventListener('pcr-language-change',event=>{language=event.detail?.language==='zh'?'zh':'en';render();});window.addEventListener('pcr-theme-change',()=>render());
   window.addEventListener('pcr-date-change',event=>{if(event.detail?.date){requestedDate=event.detail.date;void loadSelected();render();}});
   window.addEventListener('pcr-data-refresh',()=>{if(settings.state.readOnly){void settings.load().then(()=>{if(metric&&isReferenceMetric(metric))void loadSymbol(entry().symbol,false,true);});}else if(metric&&isReferenceMetric(metric))void loadSymbol(entry().symbol,false,true);});
   render();void settings.load();

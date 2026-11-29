@@ -163,3 +163,12 @@ h1{font-size:1.625rem}
   .panel{padding:16px 14px 14px}
   main{padding-top:18px}
 }
+
+/* Language slider "EN | 中" (cross-project rule, 2026-11-29): both ends visible, a
+   thumb slides under the current language; click either end or swipe to switch. */
+.language-switch.lang-slider{position:relative;gap:0;border-radius:999px;isolation:isolate;touch-action:pan-y;cursor:pointer}
+.language-switch.lang-slider::before{content:"";position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:#fff;box-shadow:0 1px 2px #21334f2e,0 0 0 1px #d2dbe8;transition:transform .18s ease}
+.language-switch.lang-slider[data-current="zh"]::before{transform:translateX(100%)}
+.language-switch.lang-slider button,.language-switch.lang-slider button:hover,.language-switch.lang-slider button[aria-pressed="true"]{position:relative;z-index:1;min-width:44px;width:44px;padding:5px 0;border-radius:999px;background:transparent;box-shadow:none;font-weight:600;cursor:pointer}
+.language-switch.lang-slider button[aria-pressed="true"],.language-switch.lang-slider button:hover{color:var(--ink,#21334f)}
+@media(prefers-reduced-motion:reduce){.language-switch.lang-slider::before{transition:none}}

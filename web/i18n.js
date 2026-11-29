@@ -1,7 +1,12 @@
-export const LANGUAGE_KEY='pcr-dashboard:language:v1';
+// Every new visit starts in English. A Chinese choice lasts only for this tab's visit
+// (sessionStorage: reloads and in-site links keep it; closing the tab or signing out
+// and back in returns to English). The former permanent key is removed on load.
+export const LEGACY_LANGUAGE_KEY='pcr-dashboard:language:v1';
+export const LANGUAGE_KEY='pcr-dashboard:language:session:v1';
 let language='en';
-try {const saved=localStorage.getItem(LANGUAGE_KEY);if(saved==='en'||saved==='zh')language=saved;}catch{}
-try {const linked=new URL(globalThis.location?.href||'http://localhost/').searchParams.get('lang');if(linked==='en'||linked==='zh'){language=linked;try{localStorage.setItem(LANGUAGE_KEY,linked);}catch{}}}catch{}
+try {globalThis.localStorage?.removeItem(LEGACY_LANGUAGE_KEY);}catch{}
+try {const saved=sessionStorage.getItem(LANGUAGE_KEY);if(saved==='en'||saved==='zh')language=saved;}catch{}
+try {const linked=new URL(globalThis.location?.href||'http://localhost/').searchParams.get('lang');if(linked==='en'||linked==='zh'){language=linked;try{sessionStorage.setItem(LANGUAGE_KEY,linked);}catch{}}}catch{}
 const messages={
   categoryUnassigned:['未分类','Unassigned'],
   groupName:['新分组名称','New group name'],
@@ -217,17 +222,28 @@ export function registerTranslations(entries){Object.assign(messages,entries);}
 export function getLanguage(){return language;}
 export function t(key,params={},lang=language){const pair=messages[key],template=pair?pair[lang==='en'?1:0]:key;return template.replace(/\{(\w+)\}/g,(_,name)=>String(params[name]??''));}
 export function translatePage(root=document){for(const element of root.querySelectorAll('[data-i18n]'))element.textContent=t(element.dataset.i18n);for(const [attribute,data] of [['placeholder','i18nPlaceholder'],['aria-label','i18nAria'],['title','i18nTitle']])for(const element of root.querySelectorAll('[data-'+data.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+']'))element.setAttribute(attribute,t(element.dataset[data]));document.documentElement.lang=language==='en'?'en':'zh-CN';renderLanguageSwitch(document.getElementById('language-toggle'),language);if(document.body.dataset.page==='dashboard')document.title=t('documentTitle');}
-export function setLanguage(next){if(!['zh','en'].includes(next))return;language=next;try{localStorage.setItem(LANGUAGE_KEY,next);}catch{}translatePage();window.dispatchEvent(new CustomEvent('pcr-language-change',{detail:{language:next}}));}
-// The switch shows both languages; the current one is pressed. A legacy single
-// button (no [data-lang] children) keeps its previous "other language" label.
+export function setLanguage(next){if(!['zh','en'].includes(next))return;language=next;try{sessionStorage.setItem(LANGUAGE_KEY,next);}catch{}translatePage();window.dispatchEvent(new CustomEvent('pcr-language-change',{detail:{language:next}}));}
+// The language control is an "EN | 中" slider: both ends stay visible, a thumb sits
+// under the current language (data-current drives its position), and clicking or
+// swiping moves it. A legacy single button (no [data-lang] children) keeps its
+// previous "other language" label.
+export const SLIDER_LABELS={en:'EN',zh:'中'};
 export function renderLanguageSwitch(toggle,current){
   if(!toggle)return;const options=toggle.querySelectorAll?[...toggle.querySelectorAll('[data-lang]')]:[];
   if(!options.length){toggle.textContent=current==='en'?'中文':'English';toggle.setAttribute('aria-label',current==='en'?'切换到中文':'Switch to English');return;}
+  toggle.classList?.add('lang-slider');toggle.dataset.current=current;
   toggle.setAttribute('aria-label',current==='en'?'Language':'语言');
-  for(const option of options){const active=option.dataset.lang===current;option.setAttribute('aria-pressed',String(active));option.setAttribute('aria-label',option.dataset.lang==='en'?(active?'English (current)':'Switch to English'):(active?'中文（当前）':'切换到中文'));}
+  for(const option of options){const value=option.dataset.lang,active=value===current;if(SLIDER_LABELS[value]&&option.textContent!==SLIDER_LABELS[value])option.textContent=SLIDER_LABELS[value];option.setAttribute('aria-pressed',String(active));option.setAttribute('aria-label',value==='en'?(active?'English (current)':'Switch to English'):(active?'中文（当前）':'切换到中文'));}
 }
 export function bindLanguageSwitch(toggle,choose){
   if(!toggle||toggle.dataset.languageBound)return;toggle.dataset.languageBound='true';
-  toggle.addEventListener('click',event=>{const option=event.target?.closest?.('[data-lang]');if(option&&toggle.contains(option))choose(option.dataset.lang);else if(!toggle.querySelector?.('[data-lang]'))choose(language==='en'?'zh':'en');});
+  const other=()=>(toggle.dataset.current||language)==='en'?'zh':'en';
+  let startX=null,swiped=false;
+  toggle.addEventListener('pointerdown',event=>{startX=event.clientX;swiped=false;});
+  toggle.addEventListener('pointerup',event=>{if(startX===null)return;const dx=event.clientX-startX;startX=null;if(Math.abs(dx)>=16){swiped=true;choose(dx>0?'zh':'en');}});
+  toggle.addEventListener('pointercancel',()=>{startX=null;});
+  toggle.addEventListener('click',event=>{if(swiped){swiped=false;return;}const option=event.target?.closest?.('[data-lang]');
+    // Clicking the inactive end selects it; clicking the current end (or the track) flips the slider.
+    if(option&&toggle.contains(option))choose(option.dataset.lang===(toggle.dataset.current||language)?other():option.dataset.lang);else choose(other());});
 }
 export function initLanguageToggle(){bindLanguageSwitch(document.getElementById('language-toggle'),next=>{if(next!==language)setLanguage(next);});translatePage();}

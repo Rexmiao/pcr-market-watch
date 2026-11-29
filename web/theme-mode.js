@@ -23,13 +23,14 @@
     try{localStorage.setItem(KEY,mode);}catch(error){}
     try{document.cookie=COOKIE+'='+mode+cookieAttributes();}catch(error){}
   }
-  // The script-free sign-in page cannot read localStorage, so the page language
-  // (<html lang>, set from the saved or linked choice) is mirrored to a functional
-  // pcr-lang cookie (zh|en only) that the gateway reads.
-  function rememberLanguage(){
-    var value=String(root.lang||'').toLowerCase().indexOf('zh')===0?'zh':'en';
-    if(new RegExp('(?:^|;\\s*)pcr-lang='+value+'(?:;|$)').test(document.cookie||''))return;
-    try{document.cookie='pcr-lang='+value+cookieAttributes();}catch(error){}
+  // Language is never kept across visits (v0.2.25). Earlier versions mirrored it to a
+  // 1-year pcr-lang cookie; expire any leftover copy, both the first-party (Lax) and
+  // the partitioned embedded variant, with the attributes it was written with.
+  function forgetLanguage(){
+    if(!/(?:^|;\s*)pcr-lang=/.test(document.cookie||''))return;
+    var https=location.protocol==='https:';
+    try{document.cookie='pcr-lang=; Path=/; Max-Age=0; SameSite=Lax'+(https?'; Secure':'');}catch(error){}
+    if(https)try{document.cookie='pcr-lang=; Path=/; Max-Age=0; SameSite=None; Secure; Partitioned';}catch(error){}
   }
   function words(){return WORDS[String(root.lang||'').toLowerCase().indexOf('zh')===0?'zh':'en'];}
   function renderHub(link){var copy=words();if(link.textContent!==copy.hub)link.textContent=copy.hub;link.title=copy.hubHelp;}
@@ -78,11 +79,11 @@
     nav.insertBefore(tools,language);
     tools.appendChild(group);
     if(language)tools.appendChild(language);
-    render(group);rememberLanguage();
-    window.addEventListener('pcr-language-change',function(){render(group);rememberLanguage();});
-    if(typeof MutationObserver==='function')new MutationObserver(function(){render(group);rememberLanguage();}).observe(root,{attributes:true,attributeFilter:['lang']});
+    render(group);
+    window.addEventListener('pcr-language-change',function(){render(group);});
+    if(typeof MutationObserver==='function')new MutationObserver(function(){render(group);}).observe(root,{attributes:true,attributeFilter:['lang']});
   }
-  apply(saved());
+  apply(saved());forgetLanguage();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
   // Keep other open tabs in step with the latest choice.
   window.addEventListener('storage',function(event){if(event.key===KEY&&valid(event.newValue)&&event.newValue!==current()){apply(event.newValue);announce(event.newValue);}});
