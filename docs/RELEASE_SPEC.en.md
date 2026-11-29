@@ -1,4 +1,4 @@
-# Release and Installation Specification (v0.2.27 source and Windows release)
+# Release and Installation Specification (v0.2.28 source candidate; v0.2.27 Windows release)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
@@ -451,3 +451,13 @@ v0.2.27 release record: complete CI build/tests/packaging passed, and CI publish
 | REL-047-004 | Update paired Product/Release specs, canonical English README and identical English copy, and Chinese README; check showcase and matching-language document links. Preserve personal local databases/credentials/tasks. Use the existing latest-private-backup→confirmed-PAUSED→source-upload/start→GET-only-original-recovery cloud procedure. Record source, local, provider, build, anonymous HTTP/browser and fixed-installer verification separately; do not label unverified publication complete. |
 
 Reasonable concurrency is allowed, with proportionate total CPU/memory/disk checks before/during heavy builds/tests. Favor desktop responsiveness and keeping CPU below85%; reduce this task's load near or persistently above that level. Do not stop unrelated user programs, promise a system-wide hard cap or install continuous monitoring.
+
+## v0.2.28: Compact rates section delivery
+
+This iteration changes only rates-section density and expandable explanation hierarchy. Source/acceptance is in progress; the Windows release remains v0.2.27. Candidate source does not establish a packaged release or HF publication.
+
+| ID | Delivery and acceptance |
+| --- | --- |
+| REL-048-001 | Deliver RUI-028's compact rates section above Market overview: Title Case “Rates & Credit Conditions”, no visible subtitle, large values, four cards across including at960px and two columns on phones. Source/observation date and daily/five-session changes remain visible by default; comparison dates, check time and longer explanations move to expandable Details. Keep a concise HY-permission state without repeated meaningless empty fields. Preserve all v0.2.27 data/source/permission/refresh/archive contracts. |
+| REL-048-002 | Verify both languages/day-night themes,960px/phones,340/600px height targets with Details closed and complete default core information. Expanded dates/checkedAt/explanations remain readable, keyboard/touch work and the page does not overflow horizontally. Identical payloads preserve values/sources/times; expansion issues no POST, while original quote compact/close and two-row six-quote behavior works. Run relevant builds/validation and meaningful interaction tests; actual cloud acceptance is separate. |
+| REL-048-003 | Update paired Product/Release specs and all three READMEs, checking showcase/language links. Add no migration, collection task, polling, paid resource or performance maintenance. Preserve v0.2.27/earlier tags, ZIPs/checksums, private databases/credentials/tasks. Label a fixed v0.2.28 package or HF update complete only with actual independent publication/recovery evidence, retaining personal-repository permissions and private-backup→PAUSED→update→GET-only checks. |

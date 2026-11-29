@@ -83,8 +83,8 @@ async function fixture({value=payload(),saved=null,blockedStorage=false}={}){
 
 test('section mounts above the market sticky sentinel with real dates and distinct yield/spread units',async()=>{
   const f=await fixture();assert.deepEqual(f.main.children.map(node=>node.id),['rates-credit-panel','market-sentinel','market-overview','pcr-summary']);assert.equal(f.app.details.open,true);
-  assert.match(f.app.root.textContent,/Rates & credit conditions/);assert.match(f.card('us2y').textContent,/4\.50%/);assert.match(f.card('us10y2y').textContent,/-25\.0 bp/);
-  assert.match(f.card('us2y').textContent,/2026-11-25/);assert.match(f.card('us2y').textContent,/vs 2026-11-18/);
+  assert.match(f.app.root.textContent,/Rates & Credit Conditions/);assert.match(f.card('us2y').textContent,/4\.50%/);assert.match(f.card('us10y2y').textContent,/-25\.0 bp/);
+  assert.match(f.card('us2y').textContent,/2026-11-25/);assert.match(f.doc.getElementById('rates-credit-more').textContent,/vs 2026-11-18/);
   assert.match(f.card('us2y').textContent,/-3\.0 bp/);assert.match(f.card('us2y').textContent,/\+8\.0 bp/);
   assert.deepEqual(f.requests,[{url:'/api/rates-credit',method:'GET'}]);assert.equal(f.timers.size,0);
   const link=walk(f.card('hy_oas'),node=>node.tagName==='A');assert.equal(link.href,'https://fred.stlouisfed.org/series/BAMLH0A0HYM2');assert.equal(link.rel,'noopener noreferrer');
@@ -99,8 +99,18 @@ test('fold preference and language changes preserve observations without fetchin
 
 test('missing comparisons and source restrictions are visible rather than rendered as zero',async()=>{
   const value=payload();value.items[0].change5dBp=null;value.items[0].comparison5dDate=null;
-  const f=await fixture({value});assert.match(f.card('us2y').textContent,/Insufficient comparison history/);assert.match(f.card('us2y').textContent,/—/);
-  assert.match(f.card('hy_oas').textContent,/Source permission required/);assert.match(f.card('hy_oas').textContent,/Data date · —/);assert(!f.card('hy_oas').textContent.includes('0.0 bp'));
+  const f=await fixture({value});assert.match(f.doc.getElementById('rates-credit-more').textContent,/Insufficient comparison history/);assert.match(f.card('us2y').textContent,/—/);
+  assert.match(f.card('hy_oas').textContent,/Public display requires source permission/);assert(!f.card('hy_oas').textContent.includes('Data Date'));assert(!f.card('hy_oas').textContent.includes('Comparison unavailable'));assert(!f.card('hy_oas').textContent.includes('0.0 bp'));
+});
+
+test('compact details retain comparison dates, query time and methodology without requesting data',async()=>{
+  const f=await fixture(),more=f.doc.getElementById('rates-credit-more');assert.equal(more.open,false);
+  assert(!f.card('us2y').textContent.includes('2026-11-18'));assert(!f.card('us2y').textContent.includes('Checked'));
+  assert(!f.app.root.textContent.includes('Daily observations · A reference for the funding environment'));
+  const before=JSON.stringify(f.app.controller.state.payload);more.open=true;more.emit('toggle');
+  assert.match(more.textContent,/vs 2026-11-24/);assert.match(more.textContent,/vs 2026-11-18/);assert.match(more.textContent,/Checked11\/27,? 15:00 ET/);assert.match(more.textContent,/not a 5-day average/);
+  f.changeLanguage('zh');assert.equal(more.open,true);assert.match(more.textContent,/比较日期 2026-11-18/);assert.match(more.textContent,/不是5日平均/);
+  assert.equal(f.requests.length,1);assert.equal(JSON.stringify(f.app.controller.state.payload),before);
 });
 
 test('blocked optional storage leaves the details and bilingual controls usable',async()=>{
