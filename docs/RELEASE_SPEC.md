@@ -1,8 +1,8 @@
-# 发布与安装规格（v0.2.29源码候选；Windows发行v0.2.28）
+# 发布与安装规格（v0.2.29源码与Windows发行）
 
 **简体中文** | [English](RELEASE_SPEC.en.md)
 
-当前公开Windows发行是[v0.2.28](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.28)，利率区块改为紧凑四卡与原生Details，保留大数字、默认核心字段并去掉可见副标题；v0.2.27新增独立利率／信用区块及三项数值／HY许可入口、基点变化与实际日期、六项行情两行布局；v0.2.26标签页显示 Lévy Quant 图标；v0.2.25每次访问默认英文、中文不跨访问保留并改用“EN｜中”滑块；v0.2.24伽马按行权价分布图更清楚；v0.2.23新增回到 Lévy Quant 主站的入口；v0.2.22登录页记住语言；v0.2.21新增自定义域名来源支持；v0.2.20在v0.2.19深色主题之上新增日间／夜间切换；v0.2.19则在v0.2.18的伽马／最大痛苦、30日逐期归档／历史查看与首次英文等程序之上，新增深色主题、PCR快照指标条与摘要宽表整理；个人数据库、凭证及任务配置不随包。历史v0.2.3标签与附件保留原样。
+当前公开Windows发行是[v0.2.29](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.29)，新增TradingView原生HY展示与按需日线／MOM1／MOM5及最后bar日期查看，原始HY API仍为空且不增加本机同步；v0.2.28利率区块改为紧凑四卡与原生Details，保留大数字、默认核心字段并去掉可见副标题；v0.2.27新增独立利率／信用区块及三项数值／HY许可入口、基点变化与实际日期、六项行情两行布局；v0.2.26标签页显示 Lévy Quant 图标；v0.2.25每次访问默认英文、中文不跨访问保留并改用“EN｜中”滑块；v0.2.24伽马按行权价分布图更清楚；v0.2.23新增回到 Lévy Quant 主站的入口；v0.2.22登录页记住语言；v0.2.21新增自定义域名来源支持；v0.2.20在v0.2.19深色主题之上新增日间／夜间切换；v0.2.19则在v0.2.18的伽马／最大痛苦、30日逐期归档／历史查看与首次英文等程序之上，新增深色主题、PCR快照指标条与摘要宽表整理；个人数据库、凭证及任务配置不随包。历史v0.2.3标签与附件保留原样。
 
 v0.2.21由CI于2026-11-28T10:11:49Z发布，标签对应提交[0cd70dccb471e1e84a57f0648c53da2d69fe8649](https://github.com/Rexmiao/pcr-market-watch/commit/0cd70dccb471e1e84a57f0648c53da2d69fe8649)；Windows ZIP为3,728,995字节，SHA-256 `929ecb4fb521bd2a75235d3b54a8c7528d68cc5d9218edb8fd6ef785512a2738`。v0.2.20由CI于2026-11-28T09:38:48Z发布，标签对应提交[341b78eb181e0df188dab49d130bf42e0d00ebde](https://github.com/Rexmiao/pcr-market-watch/commit/341b78eb181e0df188dab49d130bf42e0d00ebde)；Windows ZIP为3,724,407字节，SHA-256 `a8c9f4922dbd356643ee84e7168b05f53e9d4bb1a05ebc51f542b47ae2abf820`。v0.2.19由CI于2026-11-28T08:31:28Z发布，标签对应提交[b29e3a21c4ef9407078aed38dde93a89964677cc](https://github.com/Rexmiao/pcr-market-watch/commit/b29e3a21c4ef9407078aed38dde93a89964677cc)；Windows ZIP为3,706,122字节，SHA-256 `bef29f24aaa8aae5bffa27b6987071a52ca8d516729f157ab4f82708b9d26743`。v0.2.18由CI于2026-11-27T07:58:47Z发布，标签对应提交[79a2cfb981b4d79f68a0f498b98d90a636e510a4](https://github.com/Rexmiao/pcr-market-watch/commit/79a2cfb981b4d79f68a0f498b98d90a636e510a4)；Windows ZIP为3,647,876字节，SHA-256清单为103字节。后续main的文档／测试／CI注册可以演进，不重写该标签、ZIP或校验清单；重复发布检查发现该Release已存在时保留原附件，不覆盖资产。更改可安装运行行为应另发新版本。
 
@@ -466,7 +466,9 @@ v0.2.28发行记录：全部CI成功，于2026-11-29T10:44:11Z发布；标签／
 
 ## v0.2.29：HY利差原生widget交付
 
-本节为v0.2.29源码／待验收范围，当前实际Windows发行仍为v0.2.28。旧v0.2.28安装包及发行记录不改写；新固定包和实际云端更新须分别核实。
+v0.2.29源码已实现、Windows包已实际发布；云端部署及恢复仍须独立核实。旧v0.2.28安装包及发行记录不改写。
+
+v0.2.29实际发行记录：三个CI工作流均成功，于2026-11-29T11:29:13Z（美东06:29:13）发布；标签／目标提交[2ede8e0218e88847de63a233a30adc5725cf895b](https://github.com/Rexmiao/pcr-market-watch/commit/2ede8e0218e88847de63a233a30adc5725cf895b)。Windows ZIP为3,848,052字节，SHA-256为`c70032d1b83097400f5ec8b3c7e2b506ca7f310c559e75ad521983a390ea8f22`，与SHA256SUMS及GitHub资产digest匹配。251个ZIP条目通过隐私／CRC检查，政府数据worker与v0.2.28逐字节一致。相关源码单元13项、原生widget夹具12项及4张实际截图复核通过；960px区块高320.375px、390px高561.172px，原生标识保留、宿主页无裁切。供应商真实报价、MOM1／5及最后bar日期另有本机原型核对；这些证据不代替生产HF部署／原数据恢复。原v0.2.28及更早资产保持不变。
 
 | ID | 交付与验收 |
 | --- | --- |

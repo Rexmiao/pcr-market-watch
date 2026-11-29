@@ -4,7 +4,7 @@
 
 Date: 2026-11-29. Scope: the current project's watchlists, groups, PCR data/change summary, historical comparisons, Gamma/Max Pain model references, rates/credit context, local/HF cloud read-only market data and daily OI diagnostics, plus bilingual GitHub Pages showcase/documentation entry points. This document describes source-code behavior and acceptance requirements for this iteration. Completed source changes, passing tests, local operation, and a published deployment are separate states.
 
-Current publication status (2026-11-29): [Windows v0.2.28](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.28) is published with compact four-card rates and expandable Details, preserving v0.2.27's three government-yield/term-spread measures, daily/five-session changes, actual dates and two-row quote layout. HY OAS still requires source permission and has null values by default. Preserve PCR/Gamma/Max Pain, per-expiry history, themes, visit-only Chinese and Lévy Quant branding; personal data, authorization and task configuration are not bundled. Actual cloud deployment/recovery for v0.2.28 needs independent records and cannot be inferred from the installer/local checks. Earlier published/unpublished records keep their historical meaning. See the [Release Spec](RELEASE_SPEC.en.md) for fixed-release versus later-main boundaries; existing tags/assets are not overwritten.
+Current publication status (2026-11-29): [Windows v0.2.29](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.29) is published with native TradingView HY OAS display, a lazy daily/MOM1/MOM5 chart and actual dates through last-bar hover. This adds external display, not a site-owned HY raw feed or local-data sync; API coverage remains three government measures plus hy_oas permission_required/null. Preserve compact cards, PCR/Gamma/Max Pain history, themes, visit-only Chinese and Lévy Quant branding. Personal data/credentials are not bundled. Actual cloud deployment/recovery requires independent records. Preserve earlier release assets; see the [Release Spec](RELEASE_SPEC.en.md).
 
 Maintenance requirement: changes to features, data methodology, or publication must update the affected Chinese and English specifications in the same change. See [project maintenance rules](../AGENTS.md) for documentation responsibilities and completion criteria.
 
@@ -895,7 +895,7 @@ v0.2.28 source/fixture acceptance:9 related UI unit tests,26 actual-browser fixt
 
 ## v0.2.29: Native external high-yield spread display
 
-This iteration adds the display path supplied by TradingView's official free widgets, not a new site-owned HY numerical feed. These clauses supersede the link-only frontend presentation in RATES-027-007/RUI-028-004 while preserving backend permission_required/null and ICE raw-data redistribution restrictions. The current Windows release remains v0.2.28; source, fixed package, browsers and actual cloud deployment for v0.2.29 require separate acceptance.
+This iteration adds the display path supplied by TradingView's official free widgets, not a new site-owned HY numerical feed. These clauses supersede the link-only frontend presentation in RATES-027-007/RUI-028-004 while preserving backend permission_required/null and ICE raw-data redistribution restrictions. The v0.2.29 source is implemented and its Windows package is published; source, fixed-package, browser and actual cloud evidence remain separate, preserving all v0.2.28/earlier release assets.
 
 | ID | Source, units and access boundaries |
 | --- | --- |

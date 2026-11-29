@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.28): **v0.2.28**, published 2026-11-29. Rates & Credit Conditions remains above Market Overview in a compact four-card desktop/two-column phone layout, with large values and expandable Details instead of a subtitle. Government data and the HY OAS permission boundary are unchanged. Cloud deployment/recovery needs independent acceptance. Historical tags/ZIPs/checksums stay unchanged. 当前源码及[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.28)为**v0.2.28**，已于2026-11-29发布紧凑利率区块：仍在行情概览上方，桌面四卡横排、手机两列，保留大数字、去掉副标题，长说明可展开。政府数据及HY OAS许可边界保持；云端部署／恢复以独立验收记录为准，历史标签／ZIP／校验值保留。
+Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.29): **v0.2.29**, published 2026-11-29. A compact provider-hosted high-yield OAS quote and expandable daily chart with one-/five-bar absolute changes complement the three government rates. HY data stay in TradingView native frames; their dates are inspected on the dated bars and Momentum uses percentage points. Cloud deployment/recovery needs independent acceptance. Historical tags/ZIPs/checksums stay unchanged. 当前源码及[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.29)为**v0.2.29**，已于2026-11-29发布供应商原生高收益债报价与可展开日线／1期、5期绝对变化，补充三项政府利率。HY数据留在TradingView原生组件，日线点标示日期，Momentum用百分点；云端部署／恢复以独立验收记录为准，历史标签／ZIP／校验值保留。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 
@@ -180,14 +180,14 @@ A separate collapsible homepage section above quotes shows U.S. 2-year/10-year y
 [English contract](../../docs/PRODUCT_SPEC.en.md#v0227-rates-and-credit-conditions) · [中文契约](../../docs/PRODUCT_SPEC.md#v0227利率与信用环境) · [Official HY data / HY官方数据](https://fred.stlouisfed.org/series/BAMLH0A0HYM2)
 
 
-## v0.2.29 Candidate: Provider-Hosted High-Yield Spread / 候选：供应商托管高收益债利差
+## v0.2.29: Provider-Hosted High-Yield Spread / 供应商托管高收益债利差
 
-The reviewed source candidate adds TradingView official native cross-origin widgets for `FRED:BAMLH0A0HYM2`, preserving provider branding and source links. The compact quote card is separate from a normally closed daily chart with built-in Momentum lengths1 and5. The OAS level is percent; the absolute Momentum differences are percentage points (0.01 percentage point =1bp). Inspect the date on a daily bar by hovering it; the widget clock is not an observation date. Daily bars follow the provider's published observations, which can include holiday records; five bars do not necessarily mean five trading sessions. No automatic intraday range override is used.
+The v0.2.29 source adds TradingView official native cross-origin widgets for `FRED:BAMLH0A0HYM2`, preserving provider branding and source links. The compact quote card is separate from a normally closed daily chart with built-in Momentum lengths1 and5. The OAS level is percent; the absolute Momentum differences are percentage points (0.01 percentage point =1bp). Inspect the date on a daily bar by hovering it; the widget clock is not an observation date. Daily bars follow the provider's published observations, which can include holiday records; five bars do not necessarily mean five trading sessions. No automatic intraday range override is used.
 
-The application does not read cross-origin quote values, call internal widget APIs, proxy the restricted dataset or archive raw HY data. Its original HY API fields remain `permission_required`/null, separate from the provider display; government-rate APIs and personal data remain unchanged. Expanding the chart explicitly starts provider requests; closing removes its frame. Language/theme changes preserve this boundary. This is free provider-hosted display, not a licence to redistribute raw ICE data. Current released Windows assets remain v0.2.28 until an independent v0.2.29 publication record exists; cloud restoration has separate acceptance.
+The application does not read cross-origin quote values, call internal widget APIs, proxy the restricted dataset or archive raw HY data. Its original HY API fields remain `permission_required`/null, separate from the provider display; government-rate APIs and personal data remain unchanged. Expanding the chart explicitly starts provider requests; closing removes its frame. Language/theme changes preserve this boundary. This is free provider-hosted display, not a licence to redistribute raw ICE data. The v0.2.29 Windows release is independently verified; cloud restoration has separate acceptance.
 
-审核中的候选源码通过TradingView官方跨域原生组件展示`FRED:BAMLH0A0HYM2`，保留供应商标识与来源链接。紧凑报价卡与默认收起的日线图独立；图内Momentum长度1和5表示利差绝对差，单位百分点，0.01个百分点＝1bp。悬停日线点查看该观察的实际日期；组件时钟不是数据日期。供应商已公布日线可能包含假期记录，5根日线不必然等于5个交易日；不设置自动盘中周期覆盖。
+v0.2.29源码通过TradingView官方跨域原生组件展示`FRED:BAMLH0A0HYM2`，保留供应商标识与来源链接。紧凑报价卡与默认收起的日线图独立；图内Momentum长度1和5表示利差绝对差，单位百分点，0.01个百分点＝1bp。悬停日线点查看该观察的实际日期；组件时钟不是数据日期。供应商已公布日线可能包含假期记录，5根日线不必然等于5个交易日；不设置自动盘中周期覆盖。
 
-本项目不读取跨域报价、不调用组件内部数据接口、不代理受限数据集或归档HY原始数据；自有HY API仍为`permission_required`／null，与供应商展示独立。政府利率API及个人数据保持。展开图表才启动第三方请求，关闭清除图表iframe；中英／主题切换保留这一边界。这是免费供应商原生展示，不是ICE原始数据自由再分发许可。当前Windows发行仍为v0.2.28，v0.2.29实际发布及云端恢复须独立验收。
+本项目不读取跨域报价、不调用组件内部数据接口、不代理受限数据集或归档HY原始数据；自有HY API仍为`permission_required`／null，与供应商展示独立。政府利率API及个人数据保持。展开图表才启动第三方请求，关闭清除图表iframe；中英／主题切换保留这一边界。这是免费供应商原生展示，不是ICE原始数据自由再分发许可。v0.2.29 Windows实际发行已独立验证，云端恢复另行验收。
 
 [TradingView widgets / 官方组件](https://www.tradingview.com/widget/) · [Widget data rules / 数据规则](https://www.tradingview.com/widget-docs/faq/data/) · [Attribution terms / 标识条款](https://www.tradingview.com/policies/)
