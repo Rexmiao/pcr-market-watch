@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import {readFileSync} from 'node:fs';
 import {cloudConfig,createCloudGateway} from './cloud-gateway.mjs';
 
 async function fixture(t){
@@ -24,7 +25,7 @@ test('first login is English with a same-origin Chinese link and unchanged CSP/f
   assert(html.includes('<span aria-current="true" lang="en">English</span>'),'Both languages are visible and the current one is marked');
   assert.equal(form(html).action,'/_pcr/login');assert.deepEqual(form(html).names,['csrf','username','password']);assert(form(html).nonce);
   assert(!/<script|onclick=|javascript:/i.test(html));assert(!html.includes(f.config.password));
-  assert.equal(page.headers.get('content-security-policy'),"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'self' https://huggingface.co https://hf.co");
+  assert.equal(page.headers.get('content-security-policy'),"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'self' https://huggingface.co https://hf.co");
 });
 
 test('Chinese GET has an English switch and preserves only whitelisted query language in the form',async t=>{
@@ -99,3 +100,18 @@ test('an unauthenticated Chinese app URL gets a Chinese login without preserving
   const f=await fixture(t),page=await f.get('/market-brief.html?lang=zh&next=https://hostile.example'),html=await page.text();assert.equal(page.status,401);assert(html.includes('<html lang="zh-CN">'));assert.equal(form(html).action,'/_pcr/login?lang=zh');assert(!html.includes('hostile.example'));
 });
 
+test('the Lévy Quant tab icon is served without sign-in and linked from every page, the sign-in page and the 401 prompt',async t=>{
+  const f=await fixture(t),svg=readFileSync(new URL('../web/favicon.svg',import.meta.url));
+  const icon=await f.get('/favicon.svg');assert.equal(icon.status,200);assert.equal(icon.headers.get('content-type'),'image/svg+xml');assert.equal(icon.headers.get('x-content-type-options'),'nosniff');
+  assert(Buffer.from(await icon.arrayBuffer()).equals(svg),'The icon bytes are served unchanged');
+  const head=await fetch(f.origin+'/favicon.svg?v=1',{method:'HEAD'});assert.equal(head.status,200);assert.equal((await head.arrayBuffer()).byteLength,0);
+  const ico=await f.get('/favicon.ico');assert.equal(ico.status,308);assert.equal(ico.headers.get('location'),'/favicon.svg');
+  assert.equal((await fetch(f.origin+'/favicon.svg',{method:'POST',headers:{origin:f.config.publicOrigin}})).status,405);
+  const link='<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
+  for(const path of ['/_pcr/login','/_pcr/login?lang=zh','/market-brief.html']){const page=await f.get(path);assert((await page.text()).includes(link),path+' links the icon');assert(page.headers.get('content-security-policy').includes("img-src 'self'"));}
+  assert.equal(f.upstream(),0,'The icon never reaches the app server');
+  for(const name of ['index','charts','market-brief','option-structure','options-monitor','quote-reviews'])assert(readFileSync(new URL('../web/'+name+'.html',import.meta.url),'utf8').includes(link),name+'.html links the icon');
+  const home=readFileSync(new URL('../site/index.html',import.meta.url),'utf8');assert(home.includes('<link href="favicon.svg" rel="icon" type="image/svg+xml"/>'));
+  assert(readFileSync(new URL('../site/favicon.svg',import.meta.url)).equals(svg),'The homepage copy is identical');
+  assert(svg.toString('utf8').startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'));assert.equal(svg.length,550);
+});

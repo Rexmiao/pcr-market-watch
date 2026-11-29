@@ -137,7 +137,7 @@ test('HF embedded login requires a matching signed five-minute CSRF cookie and p
 test('same-app iframe metadata uses CSRF proof, favicon does not overwrite the form nonce, and diagnostics exclude sensitive values',async()=>{
   const fixture=await sessionFixture();try{
     const form=await csrfForm(fixture);assert.equal((await embeddedLogin(fixture,form,{origin:fixture.config.publicOrigin})).status,303);
-    const favicon=await fetch(fixture.origin+'/favicon.ico');assert.equal(favicon.status,401);assert.equal(favicon.headers.get('set-cookie'),null);
+    const favicon=await fetch(fixture.origin+'/favicon.ico',{redirect:'manual'});assert.equal(favicon.status,308);assert.equal(favicon.headers.get('set-cookie'),null);const icon=await fetch(fixture.origin+'/favicon.svg');assert.equal(icon.status,200);assert.equal(icon.headers.get('set-cookie'),null,'The public icon never sets or replaces the CSRF cookie');
     await fetch(fixture.origin+'/api/private-unit-value?secret=unit-query-value',{headers:{origin:'https://hostile.example',cookie:'unit-cookie-secret','authorization':'Bearer unit-token-secret'}});
     const serialized=JSON.stringify(fixture.events);for(const secret of ['unit-query-value','unit-cookie-secret','unit-token-secret','hostile.example','a-long-test-password'])assert(!serialized.includes(secret));
     const event=fixture.events.at(-1);assert.equal(event.event,'PCR_CLOUD_ORIGIN_DENIED');assert.equal(event.route,'api');assert.equal(event.reason,'origin');assert.equal(event.originMatchesApp,false);
