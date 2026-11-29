@@ -296,10 +296,12 @@ powershell -NoProfile -File scripts/register-structure-daily-task.ps1 -DatabaseP
 
 ## v0.2.34：固定ETF的延长时段只读参考
 
-源码候选；实际权限、源响应及部署分别验收。官方接口：[rt-data分时](https://open.moomoo.com/zh-cn/api/quote/realtime/rt-data)。
+已纳入v0.2.34源码及已发布Windows包；实际权限、源响应及部署分别验收。官方接口：[rt-data分时](https://open.moomoo.com/zh-cn/api/quote/realtime/rt-data)。
 
 | ID | 查询与安全契约 |
 | --- | --- |
 | SESSION-API-034-001 | 仅Node后台的既有WebAPI客户端新增固定SPY／QQQ／DIA ETF分时读取，路径`GET /api/v1.0/quote/{symbol}/rt-data`，`request_section`仅FULL或OVERNIGHT。仅quote:read，不询问账户／交易，不扩大授权；浏览器不直接请求moomoo、不获得令牌，也不暴露通用任意symbol代理。 |
 | SESSION-API-034-002 | 校验section_list代码与预期US.SPY／US.QQQ／US.DIA一致，仅接受US_PREMARKET／US_AFTERHOURS／US_OVERNIGHT的真实point_list毫秒time／cur_price和可用last_close。保留该观察时段及基准，不以stockQuote.data_time冒充夜盘；没有可靠时间／价格则不可用，没有分母则不算百分比。固定三项公开参考不改变私人名单／账户边界。 |
 | SESSION-API-034-003 | 美东20:00—04:00请求OVERNIGHT，其余FULL；周末闭市不发这三项请求。未配置授权可用Yahoo真实pre／post fallback；已授权空值／失败不静默跨时段替换。沿用行情60秒缓存／30秒冷却及既有刷新，不增加轮询／归档／凭证流程。以真实源点年龄判断历史，不以本次checkedAt判断实时；无供应商有效交易区间时marketStatus为unknown。完整字段及双语验收见NIGHT-034／NUI-034。 |
+
+已核实发行：[v0.2.34](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.34)，标签提交`0c253f8970d1e75ba2b23e0b02c19a32b73783a9`，发布于`2026-11-29T14:06:30Z`（2026-11-29 09:06:30 ET）。原始Windows ZIP为3,930,996字节；SHA256为`8a6cc83c56d7a8f8c4a70462cc84111a36c23c09310c8f135bff6d88b37387cf`。构建、打包和Pages检查通过，ZIP与标签源码匹配，校验和、CRC及隐私检查通过。此处仅记录源码与Windows发行；实际供应商验收、云端部署／恢复和真实开市夜盘观察分别举证，周日数据不代表夜盘已开市。旧标签及资产保持不可变。

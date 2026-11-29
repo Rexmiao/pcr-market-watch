@@ -4,13 +4,13 @@
 
 Date: 2026-11-29. Scope: the current project's watchlists, groups, PCR data/change summary, historical comparisons, Gamma/Max Pain model references, rates/credit context, local/HF cloud read-only market data and daily OI diagnostics, plus bilingual GitHub Pages showcase/documentation entry points. This document describes source-code behavior and acceptance requirements for this iteration. Completed source changes, passing tests, local operation, and a published deployment are separate states.
 
-Current fixed Windows release (2026-11-29): v0.2.33 implements daily durable HY history and public numerical cards at the user’s explicit instruction. Previous artifacts remain immutable. Actual cloud recovery, source capture and later scheduled execution require separate verification and evidence.
+Current fixed Windows release (2026-11-29): v0.2.34 includes inline futures/ETF session references while preserving v0.2.33 daily HY history and all earlier PCR/OI/structure behavior. Source/provider acceptance and cloud recovery remain independent evidence.
 
 Maintenance requirement: changes to features, data methodology, or publication must update the affected Chinese and English specifications in the same change. See [project maintenance rules](../AGENTS.md) for documentation responsibilities and completion criteria.
 
 The structure uses user stories, requirement IDs, acceptance scenarios, and verifiable success criteria, drawing on the [official GitHub Spec Kit specification template](https://github.com/github/spec-kit/blob/main/templates/spec-template.md). Only the writing structure is reused; Spec Kit, OpenBB, and a new application framework are not installed.
 
-The v0.2.34 source candidate adds inline futures/ETF session references to the existing three index cards; see NIGHT-034 and NUI-034 below. Candidate source, tests, installers and hosted operation are separate acceptance states, with no advance publication claim.
+The v0.2.34 source and published Windows package add inline futures/ETF session references to the existing three index cards; see NIGHT-034 and NUI-034. Actual source acceptance, hosted operation and open overnight observations remain separate.
 
 ## 1. Product goal and current boundaries
 
@@ -975,7 +975,7 @@ This version enables public values/history at the user's explicit instruction, w
 
 ## v0.2.34: Inline index futures and ETF session references
 
-This is a source-candidate contract. Preserve v0.2.33's public HY numbers/daily history and all existing PCR/OI/structure features; this section is not deployment evidence.
+This contract is included in the v0.2.34 source and published Windows package. Preserve v0.2.33's public HY numbers/daily history and all existing PCR/OI/structure features; this section is not deployment evidence.
 
 | ID | Data, API and boundaries |
 | --- | --- |
@@ -993,3 +993,5 @@ This is a source-candidate contract. Preserve v0.2.33's public HY numbers/daily 
 | NUI-034-002 | References include short futures/ETF and pre/post/overnight labels plus individual changes. Accessible hover/keyboard focus/touch details expose price, actual time, source, futures contract/expiry, baseline/value/meaning and freshness. Explicitly label unavailable/closed/historical/retained data, without relying on color or relabeling the main daytime percentage as overnight. |
 | NUI-034-003 | Update English/Chinese together: new hosted visits start in English and Chinese lasts only for the current tab visit. Preserve day/night themes, mobile and floating compact states. Nasdaq-100's different benchmark is visible in both languages. Sync README/showcase/moomoo/release links; old screenshots/demos retain their version-date notice. |
 | NUI-034-004 | Verify fixed mappings/original six quotes, real minute timestamps, denominators/units, pre/post/overnight, missing permission/points/rate limits, weekends/stale/unknown provider intervals, retained values, three viewports/two themes and bilingual details. Record mocked-source tests, real collection, installer and HF publication separately; mocks do not establish actual live overnight availability. |
+
+Publication verified: [v0.2.34](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.34), tag `0c253f8970d1e75ba2b23e0b02c19a32b73783a9`, published `2026-11-29T14:06:30Z` (2026-11-29 09:06:30 ET). Original Windows ZIP: 3,930,996 bytes; SHA256 `8a6cc83c56d7a8f8c4a70462cc84111a36c23c09310c8f135bff6d88b37387cf`. Build, package and Pages checks passed; the ZIP matched the tag source and passed checksum, CRC and privacy inspection. This records source and Windows publication only. Actual provider acceptance, cloud deployment/recovery and an open overnight-session observation remain separate; Sunday data does not establish an open overnight market. Earlier tags and assets remain immutable.
