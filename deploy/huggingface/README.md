@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source: **v0.2.31 candidate**, adding an owner-only HY numerical card with private in-memory cache, actual observation date and1/5-observation bp differences. Guests keep the native TradingView view and public HY API null. The latest published Windows installer remains [v0.2.30](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30) until new release evidence is recorded. Source, actual HF deployment and original-data recovery are separate acceptance states. 当前源码**v0.2.31候选**增加管理员私人HY数值卡、独立进程内缓存、实际观察日及1／5期bp变化；访客保持TradingView原生显示、公开HY API空值。新发行证据确认前，最新Windows仍[v0.2.30](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30)，源码、实际HF部署和原数据恢复分别验收。
+Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.31): **v0.2.31**, published2026-11-29. An owner-only HY numerical card adds private in-memory values, actual observation dates and prior1/5-observation bp changes; guests retain TradingView and public HY API null. Source/package checks, actual HF deployment and original-data recovery are separate acceptance states. 当前源码及[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.31)为**v0.2.31**，已于2026-11-29发布；所有者私人HY数值卡采用进程内缓存、实际观察日及前1／5期bp变化，访客保持TradingView、公开HY API空值。源码／包、实际HF部署与原数据恢复分别验收。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 

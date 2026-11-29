@@ -4,7 +4,7 @@
 
 Date: 2026-11-29. Scope: the current project's watchlists, groups, PCR data/change summary, historical comparisons, Gamma/Max Pain model references, rates/credit context, local/HF cloud read-only market data and daily OI diagnostics, plus bilingual GitHub Pages showcase/documentation entry points. This document describes source-code behavior and acceptance requirements for this iteration. Completed source changes, passing tests, local operation, and a published deployment are separate states.
 
-Current source status (2026-11-29): v0.2.31 is a candidate adding a personal owner-only HY numerical card, while anonymous visitors retain the provider-hosted TradingView view. The public HY API remains null; the narrowly scoped private API uses a separate process-memory cache, authentication and explicit source refresh. The latest independently published [Windows release is v0.2.30](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30). Source completion, tests, actual publication and cloud original-data recovery are separate evidence. Personal data/credentials are not bundled and historical assets remain unchanged; see the [Release Spec](RELEASE_SPEC.en.md).
+Current publication status (2026-11-29): [Windows v0.2.31](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.31) is published, adding a personal owner-only HY numerical card while anonymous visitors retain TradingView. The public HY API stays null; the private API uses separate process memory, owner authentication and explicit source refresh. Source completion, fixed-package tests, actual cloud deployment and original-data recovery are separate evidence. Personal data/credentials are not bundled and previous assets remain unchanged; see the [Release Spec](RELEASE_SPEC.en.md).
 
 Maintenance requirement: changes to features, data methodology, or publication must update the affected Chinese and English specifications in the same change. See [project maintenance rules](../AGENTS.md) for documentation responsibilities and completion criteria.
 
@@ -930,7 +930,7 @@ The v0.2.30 source is implemented and its Windows package is published, only rem
 
 ## v0.2.31: Private owner high-yield numerical card
 
-The candidate adds the user's requested personal/internal numerical view. It creates no permission to publish ICE raw values to guests and does not extract data from TradingView. These clauses narrowly supersede earlier statements that no HY raw collection exists: the exception is the owner-only in-memory endpoint, never the public API, dataset, archive or release contents. Publication and actual production recovery remain separately verified.
+The v0.2.31 source is implemented and its Windows package is published, adding the user's requested personal/internal numerical view. It creates no permission to publish ICE raw values to guests and does not extract data from TradingView. These clauses narrowly supersede earlier statements that no HY raw collection exists: the exception is the owner-only in-memory endpoint, never the public API, dataset, archive or release contents. Publication and actual production recovery remain separately verified.
 
 | ID | Data, interface and acceptance |
 | --- | --- |
