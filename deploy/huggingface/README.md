@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source: **v0.2.27**, with rates/credit deployment acceptance pending. The verified [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.26) remains **v0.2.26**, including Gamma/Max Pain, per-expiry history, themes, visit-only Chinese and Lévy Quant branding. Historical release tags/ZIPs/checksums stay unchanged. 当前源码为**v0.2.27**，利率／信用部署待验收；已核实[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.26)仍为**v0.2.26**，包含伽马／最大痛苦、逐期历史、主题、本次访问中文与Lévy Quant标识。历史标签／ZIP／校验值保留；云端实际运行／恢复以独立发布验证记录确认。
+Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.27): **v0.2.27**, published 2026-11-29 with rates/credit and the two-row quote layout. The first three numerical measures are government yields/spread; HY OAS remains permission-required. Cloud deployment/recovery needs independent acceptance. Historical tags/ZIPs/checksums stay unchanged. 当前源码及[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.27)为**v0.2.27**，已于2026-11-29发布利率／信用与行情两行布局；前三项为政府收益率／期限利差数值，HY OAS仍需来源许可。云端部署／恢复以独立验收记录为准，历史标签／ZIP／校验值保留。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 

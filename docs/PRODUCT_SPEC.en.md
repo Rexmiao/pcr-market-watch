@@ -4,7 +4,7 @@
 
 Date: 2026-11-29. Scope: the current project's watchlists, groups, PCR data/change summary, historical comparisons, Gamma/Max Pain model references, rates/credit context, local/HF cloud read-only market data and daily OI diagnostics, plus bilingual GitHub Pages showcase/documentation entry points. This document describes source-code behavior and acceptance requirements for this iteration. Completed source changes, passing tests, local operation, and a published deployment are separate states.
 
-Current publication status (2026-11-29): [Windows v0.2.26](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.26) is published, retaining PCR/Gamma/Max Pain and per-expiry archives/history within 30 days, with subsequent theme/navigation, English on each new visit/Chinese for the current visit only and Lévy Quant icon updates. Personal data, authorization and task configuration are not bundled. Deployment acceptance for this iteration's v0.2.27 rates/credit source remains separate and pending. Earlier unpublished/publication records retain their historical meaning. See the [Release Spec](RELEASE_SPEC.en.md) for fixed-release versus later-main boundaries; existing tags/assets are not overwritten.
+Current publication status (2026-11-29): [Windows v0.2.27](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.27) is published with the rates/credit section, three government-yield/term-spread numerical measures and daily/five-session changes, actual dates and the two-row quote layout. HY OAS requires source permission and has null values by default. Preserve PCR/Gamma/Max Pain, per-expiry history, themes, visit-only Chinese and Lévy Quant branding; personal data, authorization and task configuration are not bundled. Cloud deployment/recovery requires separate deployment-specific evidence. Earlier published/unpublished records retain their historical meaning. See the [Release Spec](RELEASE_SPEC.en.md) for fixed-release versus later-main boundaries; existing tags/assets are not overwritten.
 
 Maintenance requirement: changes to features, data methodology, or publication must update the affected Chinese and English specifications in the same change. See [project maintenance rules](../AGENTS.md) for documentation responsibilities and completion criteria.
 
@@ -859,7 +859,7 @@ v0.2.20 candidate local record (day/night): added `scripts/theme-mode.test.mjs` 
 
 ## v0.2.27: Rates and credit conditions
 
-The v0.2.27 source adds the following data and interface contract; deployment acceptance is pending. Implementation, source checks, local acceptance and actual cloud publication have separate evidence. Preserve the published v0.2.26 installer and its original assets.
+The v0.2.27 source implements this contract and is packaged in the Windows release; cloud deployment acceptance requires deployment-specific evidence. Source checks, local acceptance, the fixed installer and actual cloud publication have separate evidence. Preserve original assets for v0.2.26 and all other existing installers.
 
 | ID | Data, interaction and acceptance requirements |
 | --- | --- |

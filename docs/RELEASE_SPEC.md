@@ -1,8 +1,8 @@
-# 发布与安装规格（v0.2.27源码候选；Windows发行v0.2.26）
+# 发布与安装规格（v0.2.27源码与Windows发行）
 
 **简体中文** | [English](RELEASE_SPEC.en.md)
 
-当前公开Windows发行是[v0.2.26](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.26)，标签页显示 Lévy Quant 图标；v0.2.25每次访问默认英文、中文不跨访问保留并改用“EN｜中”滑块；v0.2.24伽马按行权价分布图更清楚；v0.2.23新增回到 Lévy Quant 主站的入口；v0.2.22登录页记住语言；v0.2.21新增自定义域名来源支持；v0.2.20在v0.2.19深色主题之上新增日间／夜间切换；v0.2.19则在v0.2.18的伽马／最大痛苦、30日逐期归档／历史查看与首次英文等程序之上，新增深色主题、PCR快照指标条与摘要宽表整理；个人数据库、凭证及任务配置不随包。历史v0.2.3标签与附件保留原样。
+当前公开Windows发行是[v0.2.27](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.27)，新增独立利率／信用区块及三项数值／HY许可入口、基点变化与实际日期、六项行情两行布局；v0.2.26标签页显示 Lévy Quant 图标；v0.2.25每次访问默认英文、中文不跨访问保留并改用“EN｜中”滑块；v0.2.24伽马按行权价分布图更清楚；v0.2.23新增回到 Lévy Quant 主站的入口；v0.2.22登录页记住语言；v0.2.21新增自定义域名来源支持；v0.2.20在v0.2.19深色主题之上新增日间／夜间切换；v0.2.19则在v0.2.18的伽马／最大痛苦、30日逐期归档／历史查看与首次英文等程序之上，新增深色主题、PCR快照指标条与摘要宽表整理；个人数据库、凭证及任务配置不随包。历史v0.2.3标签与附件保留原样。
 
 v0.2.21由CI于2026-11-28T10:11:49Z发布，标签对应提交[0cd70dccb471e1e84a57f0648c53da2d69fe8649](https://github.com/Rexmiao/pcr-market-watch/commit/0cd70dccb471e1e84a57f0648c53da2d69fe8649)；Windows ZIP为3,728,995字节，SHA-256 `929ecb4fb521bd2a75235d3b54a8c7528d68cc5d9218edb8fd6ef785512a2738`。v0.2.20由CI于2026-11-28T09:38:48Z发布，标签对应提交[341b78eb181e0df188dab49d130bf42e0d00ebde](https://github.com/Rexmiao/pcr-market-watch/commit/341b78eb181e0df188dab49d130bf42e0d00ebde)；Windows ZIP为3,724,407字节，SHA-256 `a8c9f4922dbd356643ee84e7168b05f53e9d4bb1a05ebc51f542b47ae2abf820`。v0.2.19由CI于2026-11-28T08:31:28Z发布，标签对应提交[b29e3a21c4ef9407078aed38dde93a89964677cc](https://github.com/Rexmiao/pcr-market-watch/commit/b29e3a21c4ef9407078aed38dde93a89964677cc)；Windows ZIP为3,706,122字节，SHA-256 `bef29f24aaa8aae5bffa27b6987071a52ca8d516729f157ab4f82708b9d26743`。v0.2.18由CI于2026-11-27T07:58:47Z发布，标签对应提交[79a2cfb981b4d79f68a0f498b98d90a636e510a4](https://github.com/Rexmiao/pcr-market-watch/commit/79a2cfb981b4d79f68a0f498b98d90a636e510a4)；Windows ZIP为3,647,876字节，SHA-256清单为103字节。后续main的文档／测试／CI注册可以演进，不重写该标签、ZIP或校验清单；重复发布检查发现该Release已存在时保留原附件，不覆盖资产。更改可安装运行行为应另发新版本。
 
@@ -439,7 +439,9 @@ v0.2.26发布记录（2026-11-29）：经用户在本会话明确确认后发布
 
 ## v0.2.27：利率与信用环境交付
 
-本轮v0.2.27源码实现本节，部署待验收；当前已核实发行仍为上方v0.2.26，实际新安装包和云端发布必须分别记录。保留旧标签、ZIP及校验清单，不覆盖既有发行物。
+本轮v0.2.27源码已实现并打包发布Windows安装包；云端部署以独立验收记录为准。保留旧标签、ZIP及校验清单，不覆盖既有发行物。
+
+v0.2.27发行记录：完整CI构建／测试／打包通过，CI于2026-11-29T08:37:00Z发布；标签提交为[18c5b9aa853a1dfc056cf830d008e7f90c81222b](https://github.com/Rexmiao/pcr-market-watch/commit/18c5b9aa853a1dfc056cf830d008e7f90c81222b)。Windows ZIP为3,819,783字节，公开SHA-256为`6b8d34b58faa428d9789197c217ff38ff42d7e9c3b0d6401559c42464972f2d1`；SHA256SUMS.txt为103字节。该记录说明实际Windows发行，不证明HF已更新或原数据恢复；云端验收另行记录。后续main的文档更新不重写此标签、ZIP或清单，也不覆盖v0.2.26等旧发行。
 
 | ID | 交付与验收 |
 | --- | --- |
