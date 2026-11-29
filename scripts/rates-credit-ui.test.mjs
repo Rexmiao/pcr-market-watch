@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {normalizeRatesCredit,ratesCreditNumber,createRatesCreditController} from '../web/rates-credit.js';
+import {normalizeRatesCredit,ratesCreditNumber,createRatesCreditController,normalizeAdminHyCredit,createAdminHyCreditController} from '../web/rates-credit.js';
 import {createHyCreditWidget,HY_CREDIT_LINK} from '../web/hy-credit-widget.js';
 
 const payload=()=>({status:'partial',checkedAt:'2026-11-27T20:00:00Z',items:[
@@ -11,6 +11,7 @@ const payload=()=>({status:'partial',checkedAt:'2026-11-27T20:00:00Z',items:[
   {id:'us10y2y',value:-.25,date:'2026-11-25',change1dBp:5,change5dBp:-9,comparison1dDate:'2026-11-24',comparison5dDate:'2026-11-18',checkedAt:'2026-11-27T20:00:00Z'},
   {id:'hy_oas',status:'permission_required',sourceUrl:'https://fred.stlouisfed.org/series/BAMLH0A0HYM2'},
 ]});
+const privatePayload=()=>({schemaVersion:1,private:true,frequency:'daily',unit:'percent',item:{id:'hy_oas',status:'available',value:3.77,date:'2026-11-26',change1dBp:0,change5dBp:25,comparison1dDate:'2026-11-25',comparison5dDate:'2026-11-19',checkedAt:'2026-11-29T12:00:00Z',sourceUrl:'https://fred.stlouisfed.org/series/BAMLH0A0HYM2'},refreshStatus:'available',error:null});
 
 test('normalization keeps zero and signed spread while withholding restricted or unverified data',()=>{
   const value=payload();value.items[0].value=0;value.items[0].change1dBp=0;value.items[1].date='2026-02-30';
@@ -67,20 +68,21 @@ async function settle(controller){
   for(let attempt=0;attempt<100&&controller.state.busy;attempt++)await new Promise(resolve=>setImmediate(resolve));
   assert.equal(controller.state.busy,false,'The fixture request must finish before UI assertions.');
 }
-async function fixture({value=payload(),saved=null,blockedStorage=false}={}){
+async function fixture({value=payload(),saved=null,blockedStorage=false,owner=false,personal=privatePayload(),privateFetch,accessFetch}={}){
   let language='en',clock=1000;const main=new Element('main'),sentinel=new Element('div'),overview=new Element('section'),pcr=new Element('section');sentinel.id='market-sentinel';sentinel.className='market-overview-sentinel';overview.id='market-overview';pcr.id='pcr-summary';main.append(sentinel,overview,pcr);
-  const requests=[],stored=new Map(),events={},timers=new Map();let sequence=0;
+  const requests=[],accessRequests=[],stored=new Map(),events={},timers=new Map();let sequence=0;
   if(saved)stored.set('pcr-dashboard:rates-credit:expanded:v1',saved);
   const doc={body:{dataset:{page:'test'}},querySelector:selector=>selector==='main'?main:null,createElement:tag=>new Element(tag),getElementById:id=>walk(main,node=>node.id===id)};
   const win={addEventListener(name,callback){(events[name]??=[]).push(callback);},setTimeout(callback){timers.set(++sequence,callback);return sequence;},clearTimeout(id){timers.delete(id);}};
   const storage={getItem:key=>{if(blockedStorage)throw Error('blocked');return stored.get(key)||null;},setItem:(key,val)=>{if(blockedStorage)throw Error('blocked');stored.set(key,val);}};
-  const fetcher=async(url,options)=>{requests.push({url,method:options.method});return Response.json(value);};
-  const context=vm.createContext({getLanguage:()=>language,createHyCreditWidget,HY_CREDIT_LINK,document:doc,window:win,URL,Intl,Date,AbortSignal,Response,fetch:fetcher,console});
+  const fetcher=async(url,options)=>{if(url==='/api/access'){accessRequests.push({url,method:options.method});return accessFetch?accessFetch():Response.json({authenticated:owner,publicReadOnly:!owner,canRefresh:true});}requests.push({url,method:options.method});if(url.startsWith('/api/admin/hy-credit'))return privateFetch?privateFetch(url,options):Response.json(personal);return Response.json(value);};
+  const context=vm.createContext({getLanguage:()=>language,createHyCreditWidget,HY_CREDIT_LINK,document:doc,window:win,URL,Intl,Date,AbortSignal,AbortController,Response,fetch:fetcher,console});
   let source=fs.readFileSync(new URL('../web/rates-credit.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/^export /gm,'');
   source+='\nglobalThis.mountUi=mountRatesCredit;';vm.runInContext(source,context);
   const app=context.mountUi({document:doc,window:win,storage,fetcher,now:()=>clock});
   await settle(app.controller);
-  return {app,main,doc,requests,stored,timers,changeLanguage(next){language=next;for(const callback of events['pcr-language-change']||[])callback();},emit(name,detail){for(const callback of events[name]||[])callback({detail});},advance(ms){clock+=ms;},card:id=>walk(app.root,node=>node.dataset.ratesCredit===id)};
+  if(owner)await settle(app.privateController);
+  return {app,main,doc,requests,accessRequests,stored,timers,changeLanguage(next){language=next;for(const callback of events['pcr-language-change']||[])callback();},emit(name,detail){for(const callback of events[name]||[])callback({detail});},advance(ms){clock+=ms;},card:id=>walk(app.root,node=>node.dataset.ratesCredit===id)};
 }
 
 test('section mounts above the market sticky sentinel with real dates and distinct yield/spread units',async()=>{
@@ -130,4 +132,51 @@ test('blocked optional storage leaves the details and bilingual controls usable'
   f.emit('pcr-access-change',{canRefresh:false});assert.equal(f.doc.getElementById('rates-credit-refresh').disabled,true);
   await f.app.controller.load(true);assert.equal(f.requests.length,1);
   f.emit('pcr-data-refresh');await settle(f.app.controller);assert.equal(f.requests.length,2);assert.equal(f.requests.at(-1).method,'GET');
+});
+
+test('personal HY requests require positive owner access and never populate the public controller',async()=>{
+  const f=await fixture();assert.equal(f.accessRequests.length,1);assert(!f.requests.some(row=>row.url.startsWith('/api/admin/')));
+  f.emit('pcr-access-change',{authenticated:true,publicReadOnly:false,canRefresh:true});await settle(f.app.privateController);
+  assert.match(f.card('hy_oas').textContent,/3\.77%/);assert.match(f.card('hy_oas').textContent,/0\.0 bp/);assert.match(f.card('hy_oas').textContent,/\+25\.0 bp/);
+  assert.match(f.card('hy_oas').textContent,/2026-11-26/);assert(!walk(f.card('hy_oas'),node=>node.tagName==='IFRAME'));
+  assert(!f.doc.getElementById('hy-credit-quote-frame'));assert.equal(f.app.controller.state.payload.items.find(item=>item.id==='hy_oas').value,null);
+  assert.deepEqual(f.requests.at(-1),{url:'/api/admin/hy-credit',method:'GET'});
+  f.changeLanguage('zh');assert.match(f.card('hy_oas').textContent,/前5期变化/);assert.match(f.doc.getElementById('rates-credit-more').textContent,/个人/);
+  f.emit('pcr-access-change',{authenticated:false,publicReadOnly:true,canRefresh:true});assert.equal(f.app.privateController.state.payload,null);assert(!f.app.root.textContent.includes('3.77%'));assert(walk(f.card('hy_oas'),node=>node.tagName==='IFRAME'));
+  const before=f.requests.length;await f.app.privateController.load(true);assert.equal(f.requests.length,before);
+});
+
+test('owner refresh explicitly checks both independent sources and private failure retains its own original date',async()=>{
+  let fail=false;const f=await fixture({owner:true,privateFetch:async()=>{if(fail)throw Error('offline');return Response.json(privatePayload());}});
+  assert.match(f.card('hy_oas').textContent,/3\.77%/);assert.equal(f.requests.filter(row=>row.method==='POST').length,0);
+  fail=true;await f.app.load(true);assert.match(f.card('hy_oas').textContent,/3\.77%/);assert.match(f.card('hy_oas').textContent,/2026-11-26/);assert.match(f.card('hy_oas').textContent,/Retained observation/);
+  assert.deepEqual(f.requests.filter(row=>row.method==='POST'),[{url:'/api/rates-credit/refresh',method:'POST'},{url:'/api/admin/hy-credit/refresh',method:'POST'}]);
+  assert.match(f.doc.getElementById('rates-credit-status').textContent,/personal high-yield/);
+});
+
+test('logout invalidates in-flight personal responses, including a later owner session',async()=>{
+  let pendingResolve;const pending=new Promise(resolve=>pendingResolve=resolve);let calls=0;
+  const c=createAdminHyCreditController({fetcher:async()=>{calls++;if(calls===1)return pending;const next=privatePayload();next.item.value=3.51;return Response.json(next);}});
+  c.setAccess({authenticated:true,publicReadOnly:false});assert.equal(c.state.busy,true);c.clear();assert.equal(c.state.payload,null);
+  c.setAccess({authenticated:true,publicReadOnly:false});await settle(c);assert.equal(c.state.payload.item.value,3.51);
+  pendingResolve(Response.json(privatePayload()));await new Promise(resolve=>setImmediate(resolve));assert.equal(c.state.payload.item.value,3.51);
+});
+
+test('private auth rejection clears the card and cannot retain previously loaded personal numbers',async()=>{
+  let forbidden=false;const f=await fixture({owner:true,privateFetch:async()=>forbidden?Response.json({error:'AUTH_REQUIRED'},{status:401}):Response.json(privatePayload())});
+  assert.match(f.card('hy_oas').textContent,/3\.77%/);forbidden=true;await f.app.privateController.load();assert.equal(f.app.privateController.state.authorized,false);assert.equal(f.app.privateController.state.payload,null);
+  assert(!f.app.root.textContent.includes('3.77%'));assert(walk(f.card('hy_oas'),node=>node.tagName==='IFRAME'));
+});
+
+test('private normalization rejects public payloads and invalid dates without manufacturing comparisons',()=>{
+  assert.equal(normalizeAdminHyCredit(payload()),null);const p=privatePayload();p.item.date='2026-02-30';const result=normalizeAdminHyCredit(p);assert.equal(result.item.value,null);assert.equal(result.item.change5dBp,null);
+  const p2=privatePayload();p2.item.change5dBp=null;p2.item.comparison5dDate=null;assert.equal(normalizeAdminHyCredit(p2).item.change5dBp,null);
+});
+
+test('a delayed access JSON response cannot override a later logout event',async()=>{
+  let completeJson;const body=new Promise(resolve=>completeJson=resolve);
+  const f=await fixture({accessFetch:async()=>({ok:true,json:()=>body})});
+  f.emit('pcr-access-change',{authenticated:false,publicReadOnly:true,canRefresh:true});
+  completeJson({authenticated:true,publicReadOnly:false,canRefresh:true});await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.app.privateController.state.authorized,false);assert.equal(f.app.privateController.state.payload,null);assert(!f.requests.some(row=>row.url.startsWith('/api/admin/')));
 });

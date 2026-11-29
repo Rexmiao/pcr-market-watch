@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30): **v0.2.30**, published 2026-11-29. The high-yield quote uses the measured complete69px native height, removing its extra white band while preserving data and TradingView branding. The500px chart, data sources and calculations are unchanged. Cloud deployment/recovery needs independent acceptance. Historical tags/ZIPs/checksums stay unchanged. 当前源码及[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30)为**v0.2.30**，已于2026-11-29发布原生报价69px完整贴合，去掉多余白条，数据及TradingView标识完整；500px图表、数据来源与计算不变。云端部署／恢复以独立验收记录为准，历史标签／ZIP／校验值保留。
+Current source: **v0.2.31 candidate**, adding an owner-only HY numerical card with private in-memory cache, actual observation date and1/5-observation bp differences. Guests keep the native TradingView view and public HY API null. The latest published Windows installer remains [v0.2.30](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30) until new release evidence is recorded. Source, actual HF deployment and original-data recovery are separate acceptance states. 当前源码**v0.2.31候选**增加管理员私人HY数值卡、独立进程内缓存、实际观察日及1／5期bp变化；访客保持TradingView原生显示、公开HY API空值。新发行证据确认前，最新Windows仍[v0.2.30](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30)，源码、实际HF部署和原数据恢复分别验收。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 
@@ -198,3 +198,10 @@ v0.2.29源码通过TradingView官方跨域原生组件展示`FRED:BAMLH0A0HYM2`�
 The v0.2.30 source reduces only the high-yield quote frame from the former101px reserved space to the measured complete native69px height. Configuration, iframe and CSS agree. It removes the unused white band without masks, overlays, hidden overflow, missing quote values or clipped TradingView branding. The daily chart stays500px; all v0.2.29 data, provider, language/theme, API, lifecycle, refresh and archive rules remain. Local geometry/screenshots, actual cloud publication and original-data restoration require separate evidence. Existing release assets are immutable.
 
 v0.2.30源码仅把高收益债报价从原101px预留框改为实测完整原生69px，配置、iframe和CSS一致；去掉无用白条，不用遮罩、覆盖、隐藏溢出，不丢报价、不裁TradingView标识。日线图仍500px，v0.2.29的数据、供应商、中英／主题、API、生命周期、更新及归档规则保持。本机几何／截图、实际云端发布与原数据恢复分别验收，旧发行资产保留。
+
+
+## v0.2.31: Private Owner HY Numbers / 所有者私人HY数字
+
+The hosted gateway authenticates the existing single owner before `/api/admin/hy-credit` GET or `/refresh` POST. GET reads only a separate process-memory cache; explicit refresh reads the fixed FRED BAMLH0A0HYM2 CSV with30-second coalescing/cooldown. Percent levels and1/5 prior-valid-observation changes in bp retain actual/comparison/check dates. Private responses are no-store; values enter no public payload/seed/cache/database/archive or release. Restart clears this personal cache; the owner refreshes it explicitly. Anonymous visitors keep the complete69px TradingView quote/optional500px chart and cannot invoke the private source. Logout/401 clears the owner's private view and stale responses cannot restore it. No new polling, schedule, migration, credential, hardware or raw-data redistribution right is introduced. Preserve all pre-existing original data through independent backup/pause/start/GET-only recovery before new HY collection.
+
+云端gateway先认证既有单一所有者，才处理`/api/admin/hy-credit` GET或`/refresh` POST。GET仅独立进程内缓存；显式更新固定FRED BAMLH0A0HYM2 CSV，30秒合并／冷却。数值以%显示、相对前1／5个有效观察的变化以bp显示，实际／比较／检查日期分开。私人响应no-store，数值不入公开payload／种子／缓存／数据库／归档或发行包。重启清空个人缓存，所有者显式再更新。匿名访客仍用完整69px TradingView报价／按需500px大图，不能调用私人来源。退出／401清除私人视图，过时响应不能复现。不新增轮询、定时、迁移、凭证、硬件或原始数据再分发权。先独立完成备份／暂停／启动／只GET原数据恢复，再新取HY。

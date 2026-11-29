@@ -11,6 +11,8 @@ import {ASSETS,SEED,CBOE_SEED} from './assets.generated.js';
 export default {
   async fetch(request,env,ctx){
     const url=new URL(request.url);
+    // Owner-only raw HY data exists only in the authenticated Node gateway.
+    if(url.pathname==='/api/admin/hy-credit'||url.pathname.startsWith('/api/admin/hy-credit/'))return new Response(JSON.stringify({error:'AUTH_REQUIRED'}),{status:401,headers:{'content-type':'application/json; charset=utf-8','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
     if(['/api/structure-archive','/api/structure-archive/index','/api/structure-daily','/api/structure-daily/capture'].includes(url.pathname))return new Response(JSON.stringify({schemaVersion:1,supported:false,status:'unavailable',error:'LOCAL_BACKEND_REQUIRED'}),{status:503,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
     if(['/api/gamma-exposure','/api/gamma-exposure/refresh','/api/max-pain','/api/max-pain/refresh'].includes(url.pathname))return new Response(JSON.stringify({schemaVersion:1,provider:'moomoo_webapi',status:'unavailable',error:'LOCAL_BACKEND_REQUIRED'}),{status:503,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
     if(url.pathname==='/api/brief-quotes'||url.pathname==='/api/brief-quotes/status')return new Response(JSON.stringify({supported:false,localOnly:true,error:'LOCAL_BACKEND_REQUIRED'}),{status:501,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});

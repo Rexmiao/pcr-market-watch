@@ -15,6 +15,7 @@ import {installCloudWorkerCache} from './worker-cache.mjs';
 import {createOptionStructureHandler} from '../worker/option-structure.js';
 import {createStructureArchiveHandler,nextStructureDailyRun} from './structure-archive.mjs';
 import {windowsStructureTaskStatus} from './structure-scheduler.mjs';
+import {createAdminHyCreditHandler} from './admin-hy-credit.mjs';
 const {default:worker}=await import(pathToFileURL(resolve('dist/server/index.js')));
 const database=await createLocalD1(process.env.PCR_RUNTIME==='cloud'?{onChange:()=>{process.send?.({type:'pcr_database_changed'});}}:{});
 installCloudWorkerCache({database});
@@ -35,7 +36,10 @@ const briefQuotesHandler=createBriefQuotesHandler({webApiClient,desktopClient:mo
 const port=Number(process.env.PCR_PREVIEW_PORT||8765);
 if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid preview port');
 const origin='http://127.0.0.1:'+port;
-const server=http.createServer(async(req,res)=>{try{const chunks=[];let length=0;for await(const chunk of req){length+=chunk.length;if(length>1048576){res.writeHead(413);res.end('Request too large.');return;}chunks.push(chunk);}const headers=new Headers(req.headers);if(['/api/watchlist-settings','/api/market-pcr-settings'].includes(new URL(req.url,origin).pathname))headers.set('oai-authenticated-user-id','local_user');const request=new Request(origin+req.url,{method:req.method,headers,...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(chunks)}:{})});const response=await structureArchiveHandler(request)||await optionStructureHandler(request)||await dailyOiHandler(request)||await briefQuotesHandler(request)||await quoteReviewArchiveHandler(request)||await oiSummaryHandler(request)||await optionMonitorHandler(request)||await moomooHandler(request)||await worker.fetch(request,environment, {waitUntil(p){p.catch(()=>{});}});res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));}catch{res.writeHead(500);res.end('The local request could not be completed.');}});
+// This server binds loopback. Cloud owner HY requests are handled after login
+// by cloud-gateway.mjs; fail closed if an internal cloud request reaches here.
+const adminHyHandler=createAdminHyCreditHandler({allowedOrigins:[origin]});
+const server=http.createServer(async(req,res)=>{try{const chunks=[];let length=0;for await(const chunk of req){length+=chunk.length;if(length>1048576){res.writeHead(413);res.end('Request too large.');return;}chunks.push(chunk);}const headers=new Headers(req.headers);if(['/api/watchlist-settings','/api/market-pcr-settings'].includes(new URL(req.url,origin).pathname))headers.set('oai-authenticated-user-id','local_user');const request=new Request(origin+req.url,{method:req.method,headers,...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(chunks)}:{})});const response=await adminHyHandler(request,{authenticated:process.env.PCR_RUNTIME!=='cloud'})||await structureArchiveHandler(request)||await optionStructureHandler(request)||await dailyOiHandler(request)||await briefQuotesHandler(request)||await quoteReviewArchiveHandler(request)||await oiSummaryHandler(request)||await optionMonitorHandler(request)||await moomooHandler(request)||await worker.fetch(request,environment, {waitUntil(p){p.catch(()=>{});}});res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));}catch{res.writeHead(500);res.end('The local request could not be completed.');}});
 server.listen(port,'127.0.0.1',()=>console.log('PCR preview: '+origin));
 if(process.env.PCR_RUNTIME==='cloud')process.on('message',message=>{
   if(message&&typeof message==='object'&&!Array.isArray(message)&&Object.keys(message).length===1&&message.type==='pcr_shutdown')server.close(()=>{void structureArchiveHandler.waitForIdle().finally(()=>process.exit(0));});
