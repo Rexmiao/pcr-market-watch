@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.29): **v0.2.29**, published 2026-11-29. A compact provider-hosted high-yield OAS quote and expandable daily chart with one-/five-bar absolute changes complement the three government rates. HY data stay in TradingView native frames; their dates are inspected on the dated bars and Momentum uses percentage points. Cloud deployment/recovery needs independent acceptance. Historical tags/ZIPs/checksums stay unchanged. 当前源码及[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.29)为**v0.2.29**，已于2026-11-29发布供应商原生高收益债报价与可展开日线／1期、5期绝对变化，补充三项政府利率。HY数据留在TradingView原生组件，日线点标示日期，Momentum用百分点；云端部署／恢复以独立验收记录为准，历史标签／ZIP／校验值保留。
+Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30): **v0.2.30**, published 2026-11-29. The high-yield quote uses the measured complete69px native height, removing its extra white band while preserving data and TradingView branding. The500px chart, data sources and calculations are unchanged. Cloud deployment/recovery needs independent acceptance. Historical tags/ZIPs/checksums stay unchanged. 当前源码及[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30)为**v0.2.30**，已于2026-11-29发布原生报价69px完整贴合，去掉多余白条，数据及TradingView标识完整；500px图表、数据来源与计算不变。云端部署／恢复以独立验收记录为准，历史标签／ZIP／校验值保留。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 
@@ -193,8 +193,8 @@ v0.2.29源码通过TradingView官方跨域原生组件展示`FRED:BAMLH0A0HYM2`�
 [TradingView widgets / 官方组件](https://www.tradingview.com/widget/) · [Widget data rules / 数据规则](https://www.tradingview.com/widget-docs/faq/data/) · [Attribution terms / 标识条款](https://www.tradingview.com/policies/)
 
 
-## v0.2.30 Candidate: Complete Native Quote Fit / 候选：完整原生报价贴合
+## v0.2.30: Complete Native Quote Fit / 完整原生报价贴合
 
-The candidate source reduces only the high-yield quote frame from the former101px reserved space to the measured complete native69px height. Configuration, iframe and CSS agree. It removes the unused white band without masks, overlays, hidden overflow, missing quote values or clipped TradingView branding. The daily chart stays500px; all v0.2.29 data, provider, language/theme, API, lifecycle, refresh and archive rules remain. Local geometry/screenshots, actual cloud publication and original-data restoration require separate evidence. Existing release assets are immutable.
+The v0.2.30 source reduces only the high-yield quote frame from the former101px reserved space to the measured complete native69px height. Configuration, iframe and CSS agree. It removes the unused white band without masks, overlays, hidden overflow, missing quote values or clipped TradingView branding. The daily chart stays500px; all v0.2.29 data, provider, language/theme, API, lifecycle, refresh and archive rules remain. Local geometry/screenshots, actual cloud publication and original-data restoration require separate evidence. Existing release assets are immutable.
 
-候选源码仅把高收益债报价从原101px预留框改为实测完整原生69px，配置、iframe和CSS一致；去掉无用白条，不用遮罩、覆盖、隐藏溢出，不丢报价、不裁TradingView标识。日线图仍500px，v0.2.29的数据、供应商、中英／主题、API、生命周期、更新及归档规则保持。本机几何／截图、实际云端发布与原数据恢复分别验收，旧发行资产保留。
+v0.2.30源码仅把高收益债报价从原101px预留框改为实测完整原生69px，配置、iframe和CSS一致；去掉无用白条，不用遮罩、覆盖、隐藏溢出，不丢报价、不裁TradingView标识。日线图仍500px，v0.2.29的数据、供应商、中英／主题、API、生命周期、更新及归档规则保持。本机几何／截图、实际云端发布与原数据恢复分别验收，旧发行资产保留。

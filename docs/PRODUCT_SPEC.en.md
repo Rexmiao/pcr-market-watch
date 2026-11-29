@@ -4,7 +4,7 @@
 
 Date: 2026-11-29. Scope: the current project's watchlists, groups, PCR data/change summary, historical comparisons, Gamma/Max Pain model references, rates/credit context, local/HF cloud read-only market data and daily OI diagnostics, plus bilingual GitHub Pages showcase/documentation entry points. This document describes source-code behavior and acceptance requirements for this iteration. Completed source changes, passing tests, local operation, and a published deployment are separate states.
 
-Current publication status (2026-11-29): [Windows v0.2.29](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.29) is published with native TradingView HY OAS display, a lazy daily/MOM1/MOM5 chart and actual dates through last-bar hover. This adds external display, not a site-owned HY raw feed or local-data sync; API coverage remains three government measures plus hy_oas permission_required/null. Preserve compact cards, PCR/Gamma/Max Pain history, themes, visit-only Chinese and Lévy Quant branding. Personal data/credentials are not bundled. Actual cloud deployment/recovery requires independent records. Preserve earlier release assets; see the [Release Spec](RELEASE_SPEC.en.md).
+Current publication status (2026-11-29): [Windows v0.2.30](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30) is published, only fitting the full native HY quote frame to69px with price/TradingView branding intact. Preserve v0.2.29 external HY display, daily MOM1/MOM5, last-bar dates, government-three APIs and archive/theme/permission boundaries. The site still does not sync/store/redistribute HY raw data; personal data/credentials are not bundled. Cloud update/recovery has independent evidence. Preserve earlier records/assets; see the [Release Spec](RELEASE_SPEC.en.md).
 
 Maintenance requirement: changes to features, data methodology, or publication must update the affected Chinese and English specifications in the same change. See [project maintenance rules](../AGENTS.md) for documentation responsibilities and completion criteria.
 
@@ -918,11 +918,11 @@ This iteration adds the display path supplied by TradingView's official free wid
 
 v0.2.29 local source prototype: an actual anonymous browser showed the native quote and TradingView attribution in154/190px card slots. Native D-bar/MOM1/MOM5 output matched the corresponding official-source observation changes. Ordinary hover on the last bar showed2026-11-26 on the bottom axis, matching the latest official date in that check. This records prototype configuration/date/boundary validation without copying an HY dataset or hard-coding that date into the page; it establishes neither production deployment nor ongoing vendor availability.
 
-## v0.2.30 candidate: HY quote frame fit
+## v0.2.30: HY quote frame fit
 
-The Windows release remains v0.2.29. This iteration only removes surplus space around the native HY quote iframe; actual-browser acceptance determines the exact complete height. Candidate source establishes neither a new release nor a cloud update.
+The v0.2.30 source is implemented and its Windows package is published, only removing surplus space around the native HY quote iframe. Actual-browser checks establish69px for complete native content. Preserve v0.2.29 assets; actual cloud update/recovery remains independently verified.
 
 | ID | Interface and acceptance |
 | --- | --- |
-| RUI-030-001 | Adjust only the actual HY Single Ticker iframe height to fit the complete native black widget and remove extra whitespace. Use measured full-content height rather than masking, clipping, overflow crops, overlays, scaling or hiding price/branding to create a compact appearance. Keep native TradingView attribution/links visible and all quote content intact. |
+| RUI-030-001 | Fit the actual HY Single Ticker iframe from101px to the complete native black widget's69px height. At67/68px the native scrollHeight is69 with a scrollbar;69px fits completely without an extra scrollbar. Remove surplus whitespace without masking, clipping, overflow crop, overlays, scaling or hiding prices/branding. Keep native TradingView attribution/links visible and all quote content intact. |
 | RUI-030-002 | Preserve all v0.2.29 data and behavior: the expanded daily chart remains500px, with MOM1/5, last-bar dates, lazy-open/clear Details, both languages/themes and the government-three/HY API boundary unchanged. Actual browsers must show the complete widget at relevant widths, reduced surplus white space, intact attribution and no page overflow. Record actual frame height/screenshots separately, changing no source requests, permissions, archives or sync behavior. |

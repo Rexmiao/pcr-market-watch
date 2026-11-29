@@ -1,8 +1,8 @@
-# 发布与安装规格（v0.2.30源码候选；Windows发行v0.2.29）
+# 发布与安装规格（v0.2.30源码与Windows发行）
 
 **简体中文** | [English](RELEASE_SPEC.en.md)
 
-当前公开Windows发行是[v0.2.29](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.29)，新增TradingView原生HY展示与按需日线／MOM1／MOM5及最后bar日期查看，原始HY API仍为空且不增加本机同步；v0.2.28利率区块改为紧凑四卡与原生Details，保留大数字、默认核心字段并去掉可见副标题；v0.2.27新增独立利率／信用区块及三项数值／HY许可入口、基点变化与实际日期、六项行情两行布局；v0.2.26标签页显示 Lévy Quant 图标；v0.2.25每次访问默认英文、中文不跨访问保留并改用“EN｜中”滑块；v0.2.24伽马按行权价分布图更清楚；v0.2.23新增回到 Lévy Quant 主站的入口；v0.2.22登录页记住语言；v0.2.21新增自定义域名来源支持；v0.2.20在v0.2.19深色主题之上新增日间／夜间切换；v0.2.19则在v0.2.18的伽马／最大痛苦、30日逐期归档／历史查看与首次英文等程序之上，新增深色主题、PCR快照指标条与摘要宽表整理；个人数据库、凭证及任务配置不随包。历史v0.2.3标签与附件保留原样。
+当前公开Windows发行是[v0.2.30](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30)，仅将HY原生报价frame完整贴合为69px，去掉多余空白而不裁切品牌；v0.2.29新增TradingView原生HY展示与按需日线／MOM1／MOM5及最后bar日期查看，原始HY API仍为空且不增加本机同步；v0.2.28利率区块改为紧凑四卡与原生Details，保留大数字、默认核心字段并去掉可见副标题；v0.2.27新增独立利率／信用区块及三项数值／HY许可入口、基点变化与实际日期、六项行情两行布局；v0.2.26标签页显示 Lévy Quant 图标；v0.2.25每次访问默认英文、中文不跨访问保留并改用“EN｜中”滑块；v0.2.24伽马按行权价分布图更清楚；v0.2.23新增回到 Lévy Quant 主站的入口；v0.2.22登录页记住语言；v0.2.21新增自定义域名来源支持；v0.2.20在v0.2.19深色主题之上新增日间／夜间切换；v0.2.19则在v0.2.18的伽马／最大痛苦、30日逐期归档／历史查看与首次英文等程序之上，新增深色主题、PCR快照指标条与摘要宽表整理；个人数据库、凭证及任务配置不随包。历史v0.2.3标签与附件保留原样。
 
 v0.2.21由CI于2026-11-28T10:11:49Z发布，标签对应提交[0cd70dccb471e1e84a57f0648c53da2d69fe8649](https://github.com/Rexmiao/pcr-market-watch/commit/0cd70dccb471e1e84a57f0648c53da2d69fe8649)；Windows ZIP为3,728,995字节，SHA-256 `929ecb4fb521bd2a75235d3b54a8c7528d68cc5d9218edb8fd6ef785512a2738`。v0.2.20由CI于2026-11-28T09:38:48Z发布，标签对应提交[341b78eb181e0df188dab49d130bf42e0d00ebde](https://github.com/Rexmiao/pcr-market-watch/commit/341b78eb181e0df188dab49d130bf42e0d00ebde)；Windows ZIP为3,724,407字节，SHA-256 `a8c9f4922dbd356643ee84e7168b05f53e9d4bb1a05ebc51f542b47ae2abf820`。v0.2.19由CI于2026-11-28T08:31:28Z发布，标签对应提交[b29e3a21c4ef9407078aed38dde93a89964677cc](https://github.com/Rexmiao/pcr-market-watch/commit/b29e3a21c4ef9407078aed38dde93a89964677cc)；Windows ZIP为3,706,122字节，SHA-256 `bef29f24aaa8aae5bffa27b6987071a52ca8d516729f157ab4f82708b9d26743`。v0.2.18由CI于2026-11-27T07:58:47Z发布，标签对应提交[79a2cfb981b4d79f68a0f498b98d90a636e510a4](https://github.com/Rexmiao/pcr-market-watch/commit/79a2cfb981b4d79f68a0f498b98d90a636e510a4)；Windows ZIP为3,647,876字节，SHA-256清单为103字节。后续main的文档／测试／CI注册可以演进，不重写该标签、ZIP或校验清单；重复发布检查发现该Release已存在时保留原附件，不覆盖资产。更改可安装运行行为应另发新版本。
 
@@ -476,9 +476,11 @@ v0.2.29实际发行记录：三个CI工作流均成功，于2026-11-29T11:29:13Z
 | REL-049-002 | 验证原始OAS百分比、MOM绝对百分点及0.01pp=1bp说明，前五期按供应商bar而非交易日；最新实际日期通过最后bar悬停查看，右下时钟不冒充源日期。无外部图时提供入口／说明，不造值。核对匿名原生价格／MOM／日期、中英日夜、手机／960px、details懒加载／清除／重开、品牌和无本站POST／HY存储。 |
 | REL-049-003 | `/api/rates-credit`继续三项政府数值＋hy_oas permission_required/null；不把免费widget展示写成获得原始数据再分发许可或四项自有API。同步双语Product／Release及三README和相关介绍链接，保留现有凭据／个人数据库／任务与旧发行资产。本轮无本机HY数据同步、迁移、后台任务或付费资源；发布、源码夹具、真实供应商和生产恢复分别记录。 |
 
-## v0.2.30候选：HY报价frame高度交付
+## v0.2.30：HY报价frame高度交付
 
 | ID | 交付与验收 |
 | --- | --- |
 | REL-050-001 | 按RUI-030仅交付HY报价iframe实际高度贴合，完整原生价格／TradingView品牌不裁切、不遮盖、不缩放。500px详情大图及v0.2.29数据、MOM／日期、API和权限保持；不引入新同步、来源抓取或后台任务。 |
-| REL-050-002 | 同批更新Product／Release双语及三README，记录实测完整高度与原生浏览器截图／相关测试。当前实际Windows仍v0.2.29，v0.2.30是待验证源码；新固定包和HF发布／恢复另记实际证据。保留v0.2.29及旧发行标签、ZIP和校验清单。 |
+| REL-050-002 | 同批更新Product／Release双语及三README，记录完整69px高度与原生浏览器截图／相关测试。Windows v0.2.30已发布；实际HF更新／恢复仍独立记录。保留v0.2.29及旧发行标签、ZIP和校验清单。 |
+
+v0.2.30实际发行记录：三个CI全部成功，于2026-11-29T11:50:53Z（美东06:50:53）发布，标签／目标提交[d7b907cf9566a1aa39c315bd8afde9919d3dafeb](https://github.com/Rexmiao/pcr-market-watch/commit/d7b907cf9566a1aa39c315bd8afde9919d3dafeb)。ZIP为3,851,921字节，SHA-256 `e1ae7aa249e5cbca0239b46786214fd3976bf60495161b5f01309ff912cf593b`，digest与SHA256SUMS匹配；252项CRC／隐私检查及15项关键源码比对通过。相对v0.2.29仅helper的101→69常量及CSS同步，controller、政府后台、500px大图和MOM不变。13项针对性测试、12项原生夹具、9张中英／日夜截图逐张目视通过（190／154／320px及390px默认页）：完整69px无额外滚条／白块，价格和TradingView标识完整；67／68px均出现scrollHeight69及滚条。保留v0.2.29及更早发行资产；上述Windows／源码／夹具证据不代替生产HF更新或原数据恢复。
