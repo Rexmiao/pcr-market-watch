@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {normalizeRatesCredit,ratesCreditNumber,createRatesCreditController} from '../web/rates-credit.js';
+import {createHyCreditWidget,HY_CREDIT_LINK} from '../web/hy-credit-widget.js';
 
 const payload=()=>({status:'partial',checkedAt:'2026-11-27T20:00:00Z',items:[
   {id:'us2y',value:4.5,date:'2026-11-25',change1dBp:-3,change5dBp:8,comparison1dDate:'2026-11-24',comparison5dDate:'2026-11-18',checkedAt:'2026-11-27T20:00:00Z'},
@@ -50,6 +51,7 @@ class Element{
   get textContent(){return this._text+this.children.map(child=>child.textContent).join('');}
   append(...children){for(const child of children){this.children.push(child);child.parentNode=this;}}
   replaceChildren(...children){this._text='';this.children=[];this.append(...children);}
+  replaceChild(node,previous){const index=this.children.indexOf(previous);if(index<0)throw Error('Missing child');this.children[index]=node;node.parentNode=this;previous.parentNode=null;return previous;}
   setAttribute(name,value){this.attributes[name]=String(value);}
   addEventListener(name,callback){(this.listeners[name]??=[]).push(callback);}
   emit(name,event={}){for(const callback of this.listeners[name]||[])callback(event);}
@@ -73,7 +75,7 @@ async function fixture({value=payload(),saved=null,blockedStorage=false}={}){
   const win={addEventListener(name,callback){(events[name]??=[]).push(callback);},setTimeout(callback){timers.set(++sequence,callback);return sequence;},clearTimeout(id){timers.delete(id);}};
   const storage={getItem:key=>{if(blockedStorage)throw Error('blocked');return stored.get(key)||null;},setItem:(key,val)=>{if(blockedStorage)throw Error('blocked');stored.set(key,val);}};
   const fetcher=async(url,options)=>{requests.push({url,method:options.method});return Response.json(value);};
-  const context=vm.createContext({getLanguage:()=>language,document:doc,window:win,URL,Intl,Date,AbortSignal,Response,fetch:fetcher,console});
+  const context=vm.createContext({getLanguage:()=>language,createHyCreditWidget,HY_CREDIT_LINK,document:doc,window:win,URL,Intl,Date,AbortSignal,Response,fetch:fetcher,console});
   let source=fs.readFileSync(new URL('../web/rates-credit.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/^export /gm,'');
   source+='\nglobalThis.mountUi=mountRatesCredit;';vm.runInContext(source,context);
   const app=context.mountUi({document:doc,window:win,storage,fetcher,now:()=>clock});
@@ -87,7 +89,7 @@ test('section mounts above the market sticky sentinel with real dates and distin
   assert.match(f.card('us2y').textContent,/2026-11-25/);assert.match(f.doc.getElementById('rates-credit-more').textContent,/vs 2026-11-18/);
   assert.match(f.card('us2y').textContent,/-3\.0 bp/);assert.match(f.card('us2y').textContent,/\+8\.0 bp/);
   assert.deepEqual(f.requests,[{url:'/api/rates-credit',method:'GET'}]);assert.equal(f.timers.size,0);
-  const link=walk(f.card('hy_oas'),node=>node.tagName==='A');assert.equal(link.href,'https://fred.stlouisfed.org/series/BAMLH0A0HYM2');assert.equal(link.rel,'noopener noreferrer');
+  const link=walk(f.card('hy_oas'),node=>node.tagName==='A'&&node.href==='https://fred.stlouisfed.org/series/BAMLH0A0HYM2');assert(link);assert.equal(link.rel,'noopener noreferrer');
 });
 
 test('fold preference and language changes preserve observations without fetching or resetting the fold',async()=>{
@@ -97,10 +99,20 @@ test('fold preference and language changes preserve observations without fetchin
   f.app.details.open=true;f.app.details.emit('toggle');assert.equal(f.stored.get('pcr-dashboard:rates-credit:expanded:v1'),'open');f.changeLanguage('en');assert.equal(f.app.details.open,true);
 });
 
-test('missing comparisons and source restrictions are visible rather than rendered as zero',async()=>{
+test('missing government comparisons stay blank while high yield is an independent provider frame',async()=>{
   const value=payload();value.items[0].change5dBp=null;value.items[0].comparison5dDate=null;
   const f=await fixture({value});assert.match(f.doc.getElementById('rates-credit-more').textContent,/Insufficient comparison history/);assert.match(f.card('us2y').textContent,/—/);
-  assert.match(f.card('hy_oas').textContent,/Public display requires source permission/);assert(!f.card('hy_oas').textContent.includes('Data Date'));assert(!f.card('hy_oas').textContent.includes('Comparison unavailable'));assert(!f.card('hy_oas').textContent.includes('0.0 bp'));
+  assert(walk(f.card('hy_oas'),node=>node.tagName==='IFRAME'));assert.match(f.card('hy_oas').textContent,/TradingView/);assert(!f.card('hy_oas').textContent.includes('Data Date'));assert(!f.card('hy_oas').textContent.includes('Comparison unavailable'));assert(!f.card('hy_oas').textContent.includes('0.0 bp'));assert.equal(f.app.controller.state.payload.items.find(item=>item.id==='hy_oas').value,null);
+});
+
+test('provider frames survive Treasury rerenders and chart loading is an explicit independent action',async()=>{
+  const f=await fixture(),quoteHost=f.doc.getElementById('hy-credit-quote'),chartHost=f.doc.getElementById('hy-credit-chart'),chartDetails=f.doc.getElementById('hy-credit-chart-details'),quote=quoteHost.children[0];
+  assert.equal(chartDetails.open,false);assert.equal(chartDetails.hidden,true);assert.equal(chartHost.children.length,0);
+  await f.app.load(false);assert.equal(quoteHost.children[0],quote);f.emit('pcr-access-change',{canRefresh:false});assert.equal(quoteHost.children[0],quote);
+  const ownRequests=f.requests.length;f.doc.getElementById('hy-credit-open').emit('click');assert.equal(chartDetails.open,true);assert.equal(chartDetails.hidden,false);assert.equal(chartHost.children.length,1);assert.equal(quoteHost.children[0],quote);assert.equal(f.requests.length,ownRequests);
+  f.changeLanguage('zh');assert.equal(chartDetails.open,true);assert.match(quoteHost.children[0].src,/locale=zh_CN/);
+  chartDetails.open=false;chartDetails.emit('toggle');assert.equal(chartHost.children.length,0);assert.equal(chartDetails.hidden,true);
+  f.app.details.open=false;f.app.details.emit('toggle');assert.equal(quoteHost.children.length,0);f.changeLanguage('en');assert.equal(quoteHost.children.length,0);assert.equal(f.requests.length,ownRequests);
 });
 
 test('compact details retain comparison dates, query time and methodology without requesting data',async()=>{

@@ -1,4 +1,4 @@
-# Release and Installation Specification (v0.2.28 source and Windows release)
+# Release and Installation Specification (v0.2.29 source candidate; v0.2.28 Windows release)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
@@ -463,3 +463,13 @@ v0.2.28 release record: all CI succeeded, with publication at2026-11-29T10:44:11
 | REL-048-001 | Deliver RUI-028's compact rates section above Market overview: Title Case “Rates & Credit Conditions”, no visible subtitle, large values, four cards across including at960px and two columns on phones. Source/observation date and daily/five-session changes remain visible by default; comparison dates, check time and longer explanations move to expandable Details. Keep a concise HY-permission state without repeated meaningless empty fields. Preserve all v0.2.27 data/source/permission/refresh/archive contracts. |
 | REL-048-002 | Verify both languages/day-night themes,960px/phones,340/600px height targets with Details closed and complete default core information. Expanded dates/checkedAt/explanations remain readable, keyboard/touch work and the page does not overflow horizontally. Identical payloads preserve values/sources/times; expansion issues no POST, while original quote compact/close and two-row six-quote behavior works. Run relevant builds/validation and meaningful interaction tests; actual cloud acceptance is separate. |
 | REL-048-003 | Update paired Product/Release specs and all three READMEs, checking showcase/language links. Add no migration, collection task, polling, paid resource or performance maintenance. Preserve v0.2.27/earlier tags, ZIPs/checksums, private databases/credentials/tasks. Label a fixed v0.2.28 package or HF update complete only with actual independent publication/recovery evidence, retaining personal-repository permissions and private-backup→PAUSED→update→GET-only checks. |
+
+## v0.2.29: Native HY spread widget delivery
+
+This section defines v0.2.29 source/pending acceptance while the actual Windows release remains v0.2.28. Preserve existing v0.2.28 installers/records; verify a new fixed package and actual cloud update separately.
+
+| ID | Delivery and acceptance |
+| --- | --- |
+| REL-049-001 | Deliver RATES-029/RUI-029's native TradingView Single Ticker HY card, default-closed chart/dates/changes details and daily D plus MOM1/5. Use direct vendor-origin iframes with branding, loading the large chart on expansion and clearing on close. Inject no host-page third-party JavaScript, read no internal API/cross-origin values, and sync/persist no HY raw data. Preserve the three government sources/API. |
+| REL-049-002 | Verify raw OAS percent, absolute MOM percentage points and0.01pp=1bp help, with fifth-prior intervals based on vendor bars rather than trading days. Read the latest actual date from last-bar hover, never the bottom-right clock. If unavailable, provide links/help without invented values. Check actual anonymous native price/MOM/date, both languages/themes, phones/960px, lazy-open/clear/reopen, attribution and no site POST/HY storage. |
+| REL-049-003 | `/api/rates-credit` continues to provide three government numerical measures plus hy_oas permission_required/null. Free widget display grants neither raw redistribution rights nor four site-owned APIs. Update paired Product/Release specs, three READMEs and related showcase links while preserving credentials/private databases/tasks/old release assets. Add no local HY-data sync, migration, background task or paid resource. Record publication, source fixtures, actual vendor checks and production recovery separately. |

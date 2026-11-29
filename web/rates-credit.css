@@ -33,5 +33,17 @@
 .rates-credit-context dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .rates-credit-help,.rates-credit-status{font-size:.8125rem;line-height:1.7;color:var(--muted,#5a6e8c);margin:7px 0 0}
 .rates-credit.has-warning .rates-credit-status{color:var(--state-warn-fg,#8b5731)}
+.hy-credit-quote-host{width:100%;min-width:0;height:101px}
+.hy-credit-unit{margin:0;font-size:.75rem;line-height:1.4;color:var(--muted,#65738a)}
+.hy-credit-frame{display:block;width:100%;min-width:0;max-width:100%;border:0}
+.hy-credit-quote-frame{height:101px}
+.hy-credit-chart-frame{height:500px}
+.hy-credit-links{font-size:.75rem;line-height:1.45;color:var(--muted,#53647d)}
+.hy-credit-links .rates-credit-source{margin-top:2px}
+.hy-credit-open{display:block;max-width:100%;min-height:24px;margin:4px 0 0;padding:2px 0;border:0;background:transparent;color:var(--link,#3c5c89);font:inherit;font-size:.75rem;line-height:1.4;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rates-credit .hy-credit-chart-details{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line,#dfe5ed);background:transparent;scroll-margin-top:calc(var(--pcr-float-offset,0px) + 12px)}
+.hy-credit-chart-details>summary{font-size:.875rem;color:var(--ink-2,#233b60)}
+.hy-credit-chart-host{width:100%;min-width:0;margin:10px 0 0}
+.hy-credit-open:focus-visible{outline:3px solid var(--focus,#80a7e8);outline-offset:3px}
 @media(max-width:760px){.rates-credit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rates-credit-contexts{grid-template-columns:1fr}}
 @media(max-width:340px){.rates-credit-grid{grid-template-columns:1fr}.rates-credit-summary{padding:10px 12px}.rates-credit-content{padding:0 11px 10px}}
