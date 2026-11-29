@@ -995,3 +995,12 @@ This contract is included in the v0.2.34 source and published Windows package. P
 | NUI-034-004 | Verify fixed mappings/original six quotes, real minute timestamps, denominators/units, pre/post/overnight, missing permission/points/rate limits, weekends/stale/unknown provider intervals, retained values, three viewports/two themes and bilingual details. Record mocked-source tests, real collection, installer and HF publication separately; mocks do not establish actual live overnight availability. |
 
 Publication verified: [v0.2.34](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.34), tag `0c253f8970d1e75ba2b23e0b02c19a32b73783a9`, published `2026-11-29T14:06:30Z` (2026-11-29 09:06:30 ET). Original Windows ZIP: 3,930,996 bytes; SHA256 `8a6cc83c56d7a8f8c4a70462cc84111a36c23c09310c8f135bff6d88b37387cf`. Build, package and Pages checks passed; the ZIP matched the tag source and passed checksum, CRC and privacy inspection. This records source and Windows publication only. Actual provider acceptance, cloud deployment/recovery and an open overnight-session observation remain separate; Sunday data does not establish an open overnight market. Earlier tags and assets remain immutable.
+
+## v0.2.35: Session and latest-quote terminology
+
+Source candidate, changing NUI-034's visible wording only; preserve the fixed v0.2.34 Windows release and earlier data contracts.
+
+| ID | Interaction and acceptance |
+| --- | --- |
+| NUI-035-001 | Remove “old/旧” quote prefixes. Within each index cell, show actual reference price, change and its own MM/DD HH:mm ET source clock inline, without another quote group. Available futures use “Latest quote/最新报价”; ETF labels follow the actual session: “premarket price/盘前价”, “after-hours price/盘后价” or “overnight price/夜盘价”. Main indices say “Regular session/常规时段报价”. Retain closed/missing states and details; labels do not infer an open market. |
+| NUI-035-002 | Explain possible delay without a real-time guarantee. A last futures observation is not automatically a close/settlement; “At close/收盘” needs explicit source confirmation. Preserve all six main values/times, individual denominators and raw statuses/API fields; add no source calls, schedules or optimization. Existing view tests and bilingual/two-theme/mobile/floating-compact checks cover inline prices, independent clocks, labels, delay and closed/missing cases. Verify Windows, hosted operation and recovery separately; retain earlier release evidence. |

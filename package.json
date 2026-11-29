@@ -18,7 +18,7 @@
   "devDependencies": {
     "drizzle-kit": "0.31.10"
   },
-  "version": "0.2.34",
+  "version": "0.2.35",
   "engines": {
     "node": ">=22"
   }

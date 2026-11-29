@@ -14,6 +14,8 @@ Explore U.S. options activity through daily Put/Call Ratios, 5-, 20- and 60-sess
 
 **Source and Windows package: v0.2.34.** Actual provider acceptance and hosted deployment/recovery are verified separately; no real overnight-open observation is claimed from Sunday data.
 
+**Next source candidate: v0.2.35.** Inline references show actual price, change and their own source clock, with “Latest quote” for available futures and actual ETF premarket/after-hours/overnight labels. Main indices retain regular-session quotes. Latest available data may be delayed; an unconfirmed last observation is not called a close or settlement. The fixed Windows download remains v0.2.34 pending independently verified publication.
+
 ## Features
 
 - **Inline index session references (v0.2.34 source and Windows release):** Keep the original six quote cards and their daytime index values. After each index percentage, show both a futures reference (ES/NQ/YM) and an ETF extended-session reference (SPY/QQQ/DIA), when available. NQ/QQQ track Nasdaq-100, whereas the main Nasdaq quote is the Composite. Each reference keeps its own source time, session, contract and comparison basis; historical/closed/unavailable data is explicit. No extra quote group, account/trading access or new scheduler. [Source and display contract](docs/PRODUCT_SPEC.en.md#v0234-inline-index-futures-and-etf-session-references).

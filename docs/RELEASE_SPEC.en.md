@@ -1,4 +1,4 @@
-# Release and Installation Specification (v0.2.34 source and fixed Windows release)
+# Release and Installation Specification (v0.2.35 source candidate; v0.2.34 fixed Windows release)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
@@ -536,3 +536,10 @@ v0.2.33 actual Windows release: all three CI workflows passed; publication2026-1
 | REL-054-003 | Windows publication is verified below; provider and cloud acceptance remain independent. A later deployment must verify latest private backup, confirm PAUSED, upload/start and GET-check original OI/structure/Core/Cboe/HY data and times, separate from new quote retrieval. Retain the personal Space/CPU Basic/PRO and existing quote:read; no organization-enabled login, expanded access/trading, paid resources/keepalive or scheduled optimization. Real source, installer, HTTP, browser and recovery each have separate evidence. |
 
 Publication verified: [v0.2.34](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.34), tag `0c253f8970d1e75ba2b23e0b02c19a32b73783a9`, published `2026-11-29T14:06:30Z` (2026-11-29 09:06:30 ET). Original Windows ZIP: 3,930,996 bytes; SHA256 `8a6cc83c56d7a8f8c4a70462cc84111a36c23c09310c8f135bff6d88b37387cf`. Build, package and Pages checks passed; the ZIP matched the tag source and passed checksum, CRC and privacy inspection. This records source and Windows publication only. Actual provider acceptance, cloud deployment/recovery and an open overnight-session observation remain separate; Sunday data does not establish an open overnight market. Earlier tags and assets remain immutable.
+
+## v0.2.35: Session-quote wording delivery candidate
+
+| ID | Release and acceptance |
+| --- | --- |
+| REL-055-001 | Deliver NUI-035 as a new v0.2.35 source candidate with synchronized package/lock versions; preserve v0.2.34 tags/ZIP/SHA. Sync bilingual Specs/READMEs/showcase/HF notes. Keep v34 as the latest fixed download until a new release is verified; candidate status does not claim deployment. |
+| REL-055-002 | Preserve all existing tests and check reference-view labels, independent source clocks, delay help, closed/missing cases; verify build/package/bilingual links separately. Change no backend sources, APIs, cache, schedules, permissions or paid resources. Later deployment follows existing backup/PAUSED/start/GET-only recovery rules, preserving HY/OI/structure data. |

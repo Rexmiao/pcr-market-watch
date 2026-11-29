@@ -231,3 +231,9 @@ Preserve the original six quotes and v0.2.33 public HY/durable daily history. On
 Publication verified: [v0.2.34](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.34), tag `0c253f8970d1e75ba2b23e0b02c19a32b73783a9`, published `2026-11-29T14:06:30Z` (2026-11-29 09:06:30 ET). Original Windows ZIP: 3,930,996 bytes; SHA256 `8a6cc83c56d7a8f8c4a70462cc84111a36c23c09310c8f135bff6d88b37387cf`. Build, package and Pages checks passed; the ZIP matched the tag source and passed checksum, CRC and privacy inspection. This records source and Windows publication only. Actual provider acceptance, cloud deployment/recovery and an open overnight-session observation remain separate; Sunday data does not establish an open overnight market. Earlier tags and assets remain immutable.
 
 已核实发行：[v0.2.34](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.34)，标签提交`0c253f8970d1e75ba2b23e0b02c19a32b73783a9`，发布于`2026-11-29T14:06:30Z`（2026-11-29 09:06:30 ET）。原始Windows ZIP为3,930,996字节；SHA256为`8a6cc83c56d7a8f8c4a70462cc84111a36c23c09310c8f135bff6d88b37387cf`。构建、打包和Pages检查通过，ZIP与标签源码匹配，校验和、CRC及隐私检查通过。此处仅记录源码与Windows发行；实际供应商验收、云端部署／恢复和真实开市夜盘观察分别举证，周日数据不代表夜盘已开市。旧标签及资产保持不可变。
+
+## v0.2.35 source candidate / 时段报价措辞候选
+
+Visible inline references show actual prices, changes and independent source clocks: “Latest quote” for available futures and real ETF premarket/after-hours/overnight labels. Main indices are regular-session quotes. Latest available data may be delayed; a last observation is not an explicitly confirmed close/settlement. Main values/times, provider calls, baselines, cache, grants and archives stay unchanged. This candidate is not a deployment claim; retain v0.2.34 as the fixed download and existing backup/PAUSED/GET-only recovery checks.
+
+同行参考显示实际价格、涨跌与独立源时间，有值期货用“最新报价”，ETF按实际时段用盘前价／盘后价／夜盘价，主指数为常规时段报价；最新可用不保证实时，最后观察不冒称已确认收盘／结算。主数值／时间、来源请求、基准、缓存、授权和归档不改；本候选不代表部署完成，固定下载仍为v0.2.34，后续按既有备份／PAUSED／只GET恢复验收。
