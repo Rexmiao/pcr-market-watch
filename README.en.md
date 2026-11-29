@@ -10,11 +10,10 @@ Explore U.S. options activity through daily Put/Call Ratios, 5-, 20- and 60-sess
 
 ![PCR Market Watch: market aggregates, source dates, and historical trends](site/assets/dashboard.png)
 
-**Latest Windows release: [v0.2.34](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.34)**, published 2026-11-29. Adds inline ES/SPY, NQ/QQQ and YM/DIA futures/ETF session references to the existing three index cards, keeping the six original quotes and daily HY archives. Source clocks, sessions, denominators and historical/closed/unavailable status stay distinct. Windows publication does not establish hosted deployment or an open overnight market.
+**Latest Windows release: [v0.2.35](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.35)**, published 2026-11-29. Inline references display price, change and their own ET source clock; futures say “Latest quote”, ETFs use source-confirmed session labels and main indices say “Regular session”. Backend values, calls and archives are unchanged. Latest available data may be delayed; publication does not establish a live or confirmed closing/settlement quote.
 
-**Source and Windows package: v0.2.34.** Actual provider acceptance and hosted deployment/recovery are verified separately; no real overnight-open observation is claimed from Sunday data.
 
-**Next source candidate: v0.2.35.** Inline references show actual price, change and their own source clock, with “Latest quote” for available futures and actual ETF premarket/after-hours/overnight labels. Main indices retain regular-session quotes. Latest available data may be delayed; an unconfirmed last observation is not called a close or settlement. The fixed Windows download remains v0.2.34 pending independently verified publication.
+**Source and Windows package: v0.2.35.** Hosted deployment and provider acceptance remain separate from the verified Windows publication.
 
 ## Features
 

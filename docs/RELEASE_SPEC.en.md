@@ -1,8 +1,8 @@
-# Release and Installation Specification (v0.2.35 source candidate; v0.2.34 fixed Windows release)
+# Release and Installation Specification (v0.2.35 source and fixed Windows release)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
-v0.2.34 source and the fixed Windows package add inline market session references and preserve v0.2.33 daily HY history/public numerical cards; prior tags/assets stay immutable. Actual cloud collection, original-data recovery and later scheduled execution remain separate evidence.
+v0.2.35 source and the fixed Windows package update quote labels only, preserving the v34 backend, provider scope, cadence and archives. Hosting/provider acceptance remains separate.
 
 The preceding public Windows release was [v0.2.30](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30), only fitting the complete native HY quote frame to69px without cropping branding; v0.2.29 adding native TradingView HY display with a lazy daily/MOM1/MOM5 chart and last-bar dates, while the raw HY API stays null without local-data sync; v0.2.28 added compact four-card rates and native Details, large/default core values retained and no visible subtitle; v0.2.27 added the separate rates/credit section with three numerical measures/HY permission link, basis-point changes/actual dates and the two-row six-quote layout; v0.2.26 shows the Lévy Quant tab icon; v0.2.25 starts every visit in English, keeps Chinese only for the current tab visit and uses an "EN | 中" slider; v0.2.24 has a clearer Gamma distribution-by-strike chart; v0.2.23 added a link back to the Lévy Quant main site; v0.2.22 made the sign-in page remember the language; v0.2.21 added custom-domain origin support; v0.2.20 added a Day/Night switch on top of v0.2.19, which added the dark theme, PCR snapshot strip and summary-table refresh on top of v0.2.18's Gamma/Max Pain, 30-day per-expiry archives/history and English-on-first-use runtime support. Personal databases, credentials and task configuration are not bundled. Historical v0.2.3 tags/assets remain unchanged.
 
@@ -537,9 +537,11 @@ v0.2.33 actual Windows release: all three CI workflows passed; publication2026-1
 
 Publication verified: [v0.2.34](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.34), tag `0c253f8970d1e75ba2b23e0b02c19a32b73783a9`, published `2026-11-29T14:06:30Z` (2026-11-29 09:06:30 ET). Original Windows ZIP: 3,930,996 bytes; SHA256 `8a6cc83c56d7a8f8c4a70462cc84111a36c23c09310c8f135bff6d88b37387cf`. Build, package and Pages checks passed; the ZIP matched the tag source and passed checksum, CRC and privacy inspection. This records source and Windows publication only. Actual provider acceptance, cloud deployment/recovery and an open overnight-session observation remain separate; Sunday data does not establish an open overnight market. Earlier tags and assets remain immutable.
 
-## v0.2.35: Session-quote wording delivery candidate
+## v0.2.35: Session-quote wording delivery
 
 | ID | Release and acceptance |
 | --- | --- |
-| REL-055-001 | Deliver NUI-035 as a new v0.2.35 source candidate with synchronized package/lock versions; preserve v0.2.34 tags/ZIP/SHA. Sync bilingual Specs/READMEs/showcase/HF notes. Keep v34 as the latest fixed download until a new release is verified; candidate status does not claim deployment. |
+| REL-055-001 | Deliver NUI-035 as a new v0.2.35 release with synchronized package/lock versions; preserve v0.2.34 tags/ZIP/SHA. Sync bilingual Specs/READMEs/showcase/HF notes. The v35 Windows release is verified below; hosted deployment remains separate. |
 | REL-055-002 | Preserve all existing tests and check reference-view labels, independent source clocks, delay help, closed/missing cases; verify build/package/bilingual links separately. Change no backend sources, APIs, cache, schedules, permissions or paid resources. Later deployment follows existing backup/PAUSED/start/GET-only recovery rules, preserving HY/OI/structure data. |
+
+Verified Windows release: [v0.2.35](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.35), tag `81a83033dd7cf9f63c0ffad431d12704cb25874c`, published `2026-11-29T14:47:05Z`. ZIP 3,938,745 bytes, SHA256 `a1f6edc1f8db0158369e9303454d5f77442d82e15331db5dba89462ccca2ff9a`; tag-source, checksum, CRC and privacy checks passed. This release changes quote labels only; backend data, scope and cadence remain unchanged. Hosting/provider acceptance is separate; latest available data does not establish live or confirmed closing/settlement prices. Prior releases remain immutable.

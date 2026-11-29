@@ -4,7 +4,7 @@
 
 Date: 2026-11-29. Scope: the current project's watchlists, groups, PCR data/change summary, historical comparisons, Gamma/Max Pain model references, rates/credit context, local/HF cloud read-only market data and daily OI diagnostics, plus bilingual GitHub Pages showcase/documentation entry points. This document describes source-code behavior and acceptance requirements for this iteration. Completed source changes, passing tests, local operation, and a published deployment are separate states.
 
-Current fixed Windows release (2026-11-29): v0.2.34 includes inline futures/ETF session references while preserving v0.2.33 daily HY history and all earlier PCR/OI/structure behavior. Source/provider acceptance and cloud recovery remain independent evidence.
+Current fixed Windows release (2026-11-29): v0.2.35 updates reference labels and source clocks; backend values, requests and archives remain unchanged. Hosting/provider acceptance is separate.
 
 Maintenance requirement: changes to features, data methodology, or publication must update the affected Chinese and English specifications in the same change. See [project maintenance rules](../AGENTS.md) for documentation responsibilities and completion criteria.
 
@@ -998,7 +998,7 @@ Publication verified: [v0.2.34](https://github.com/Rexmiao/pcr-market-watch/rele
 
 ## v0.2.35: Session and latest-quote terminology
 
-Source candidate, changing NUI-034's visible wording only; preserve the fixed v0.2.34 Windows release and earlier data contracts.
+The v0.2.35 source and published Windows package change visible NUI-034 wording only; earlier data contracts and immutable v0.2.34 release evidence are preserved.
 
 | ID | Interaction and acceptance |
 | --- | --- |
