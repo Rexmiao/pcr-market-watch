@@ -1,4 +1,5 @@
 // Public provider snapshots. Market timestamps are separate from retrieval time.
+import {MARKET_REFERENCE_PAIRS,parseFutureReference,parseEtfExtendedReference,missingMarketReference} from './market-references.js';
 const MARKET_QUOTES = Object.freeze([
   {id:'sp500',symbol:'^GSPC',name:'S&P 500'},
   {id:'nasdaq',symbol:'^IXIC',name:'Nasdaq Composite'},
@@ -58,12 +59,20 @@ function missingMarketQuote(definition,at,error) {
     sourceUrl:'https://finance.yahoo.com/quote/'+encodeURIComponent(definition.symbol),checkedAt:null,lastAttemptAt:at,stale:true,error};
 }
 
-function createMarketHandler({fetcher=(...args)=>fetch(...args),now=()=>Date.now()}={}) {
+export function createMarketHandler({fetcher=(...args)=>fetch(...args),now=()=>Date.now(),includeReferences=true,sessionProvider}={}) {
   const quotes=new Map();
+  const references=new Map();
   let active=null,lastAttempt=null,lastCheck=null;
   const iso=()=>new Date(now()).toISOString();
   function body(extras={}) {
-    const values=MARKET_QUOTES.map(definition=>quotes.get(definition.id)||missingMarketQuote(definition,null,'Not checked yet.'));
+    const values=MARKET_QUOTES.map(definition=>{
+      const quote=quotes.get(definition.id)||missingMarketQuote(definition,null,'Not checked yet.'),pair=includeReferences&&MARKET_REFERENCE_PAIRS.find(pair=>pair.id===definition.id);
+      if(!pair)return quote;
+      const saved=references.get(pair.id)||{future:missingMarketReference(pair,'future',null),etf:missingMarketReference(pair,'etf',null)};
+      // Cached output ages according to each bar's time, never the index time.
+      const age=reference=>!reference?.marketTime?reference:{...reference,...(now()-Date.parse(reference.marketTime)>30*60000?{stale:true,quoteStatus:reference.quoteStatus==='retained'?'retained':'historical',ageSeconds:Math.floor((now()-Date.parse(reference.marketTime))/1000)}:{})};
+      return {...quote,references:{future:age(saved.future),etf:age(saved.etf)}};
+    });
     const current=values.filter(quote=>!quote.stale&&Number.isFinite(quote.price)).length;
     return {provider:'Yahoo Finance',checkedAt:lastCheck===null?null:new Date(lastCheck).toISOString(),quotes:values,
       status:current===MARKET_QUOTES.length?'current':current?'partial':'failed',
@@ -72,7 +81,7 @@ function createMarketHandler({fetcher=(...args)=>fetch(...args),now=()=>Date.now
   }
   async function refresh() {
     lastAttempt=now();
-    await Promise.all(MARKET_QUOTES.map(async definition=>{
+    await Promise.all([Promise.all(MARKET_QUOTES.map(async definition=>{
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),MARKET_TIMEOUT);
       try {
         const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(definition.symbol)+'?interval=1m&range=1d';
@@ -85,9 +94,32 @@ function createMarketHandler({fetcher=(...args)=>fetch(...args),now=()=>Date.now
         // Keep the original successful check and market times when retaining an old price.
         quotes.set(definition.id,previous?{...previous,stale:true,lastAttemptAt:at,error:message}:missingMarketQuote(definition,at,message));
       }finally{clearTimeout(timer);}
-    }));
+    })),includeReferences?refreshReferences():Promise.resolve()]);
     lastCheck=now();
     return body({cached:false,refreshStatus:'checked',retryAfterSeconds:MARKET_COOLDOWN/1000});
+  }
+  async function refreshReferences(){
+    const load=async(pair,kind)=>{
+      const symbol=kind==='future'?pair.future:pair.etf,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),MARKET_TIMEOUT);
+      try{
+        const response=await fetcher('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(symbol)+'?interval=1m&range=1d'+(kind==='etf'?'&includePrePost=true':''),{headers:{accept:'application/json','user-agent':'Mozilla/5.0'},redirect:'manual',signal:controller.signal});
+        if(response.status<200||response.status>=300)throw Error();
+        const payload=await response.json();return (kind==='future'?parseFutureReference:parseEtfExtendedReference)(payload,pair,iso());
+      }catch{
+        const prior=references.get(pair.id)?.[kind];
+        return prior?.price!==null&&prior?.marketTime?{...prior,stale:true,quoteStatus:'retained',reason:'provider_unavailable',lastAttemptAt:iso()}:missingMarketReference(pair,kind,iso(),{reason:'provider_unavailable'});
+      }finally{clearTimeout(timer);}
+    };
+    const yahoo=Promise.all(MARKET_REFERENCE_PAIRS.map(async pair=>{const [future,etf]=await Promise.all([load(pair,'future'),load(pair,'etf')]);return [pair.id,{future,etf}];}));
+    // Node may enrich this fixed public response using the existing server-only
+    // quote:read grant. The worker itself never receives or exposes a token.
+    const sessions=typeof sessionProvider==='function'?Promise.resolve().then(()=>sessionProvider()).catch(()=>null):Promise.resolve(null);
+    const [loaded,sessionRows]=await Promise.all([yahoo,sessions]);
+    for(const [id,value]of loaded){
+      const pair=MARKET_REFERENCE_PAIRS.find(pair=>pair.id===id),extra=sessionRows?.[id];
+      if(extra?.symbol===pair.etf&&extra?.kind==='etf'&&extra?.source==='moomoo WebAPI')value.etf=extra;
+      references.set(id,value);
+    }
   }
   return async request=>{
     const url=new URL(request.url);
@@ -96,7 +128,7 @@ function createMarketHandler({fetcher=(...args)=>fetch(...args),now=()=>Date.now
     if(origin&&origin!==url.origin)return marketJson({error:'Only same-origin requests are accepted.'},403);
     const force=url.pathname==='/api/market/refresh';
     if(request.method!==(force?'POST':'GET'))return marketJson({error:'Method not allowed.'},405,{allow:force?'POST':'GET'});
-    if([...url.searchParams].length)return marketJson({error:'This endpoint has a fixed six-symbol allowlist and accepts no query parameters.'},400);
+    if([...url.searchParams].length)return marketJson({error:'This endpoint has a fixed market-symbol allowlist and accepts no query parameters.'},400);
     if(active)return marketJson({...await active,coalesced:true});
     const elapsed=lastAttempt===null?Infinity:now()-lastAttempt;
     if(force&&elapsed<MARKET_COOLDOWN)return marketJson(body({cached:true,refreshStatus:'cooldown',retryAfterSeconds:Math.ceil((MARKET_COOLDOWN-elapsed)/1000)}));

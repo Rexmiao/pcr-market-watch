@@ -1,4 +1,4 @@
-# Release and Installation Specification (v0.2.33 source and Windows release)
+# Release and Installation Specification (v0.2.34 source candidate; v0.2.33 fixed Windows release)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
@@ -526,3 +526,11 @@ v0.2.32 actual Windows release: all three CI workflows succeeded, with publicati
 The v0.2.33 source is implemented and its Windows package is published; cloud recovery/capture and actual later18:00 execution require independent evidence.
 
 v0.2.33 actual Windows release: all three CI workflows passed; publication2026-11-29T13:35:47Z (08:35:47 New York), fixed tag/target [db27563ec2551784f6bba615c26f84b8b959251c](https://github.com/Rexmiao/pcr-market-watch/commit/db27563ec2551784f6bba615c26f84b8b959251c). ZIP3,892,569bytes, SHA-256 `993ba9d5461fbc6d70331248cc1153c3df7d0eb18746d4f057a746e333812c0a`; all260 entries passed CRC/privacy and fixed-source checks. v0.2.32 and earlier tags/assets remain unchanged. This proves the immutable Windows package, not actual HF capture/recovery or a future18:00 execution.
+
+## v0.2.34: Inline index session-reference delivery candidate
+
+| ID | Delivery and acceptance |
+| --- | --- |
+| REL-054-001 | Deliver futures/ETF session references as a new v0.2.34 candidate without overwriting v0.2.33/earlier tags/ZIP/SHA. Sync package/lock versions and preserve v33 public HY/daily archives. Include worker/market-references.js, scripts/market-session-quotes.mjs and affected entry points; exclude QA, personal databases, grants, accounts/positions and runtime logs. |
+| REL-054-002 | Verify NIGHT-034/NUI-034 and read-only SESSION-API-034: fixed mappings, true times/denominators, no extra quote group, bilingual/two-theme/floating layouts, weekend/historical/missing cases and preservation of the original six. Append new tests without removing existing tests. Sync paired Product/moomoo/Release Specs, English-default/Chinese READMEs, showcase and D-drive docs while retaining private runtime configuration. |
+| REL-054-003 | This section records a candidate, with no advance Windows/cloud publication claim. A later deployment must verify latest private backup, confirm PAUSED, upload/start and GET-check original OI/structure/Core/Cboe/HY data and times, separate from new quote retrieval. Retain the personal Space/CPU Basic/PRO and existing quote:read; no organization-enabled login, expanded access/trading, paid resources/keepalive or scheduled optimization. Real source, installer, HTTP, browser and recovery each have separate evidence. |

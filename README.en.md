@@ -12,7 +12,11 @@ Explore U.S. options activity through daily Put/Call Ratios, 5-, 20- and 60-sess
 
 **Latest Windows release: [v0.2.33](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.33)**, published2026-11-29. Adds daily18:00 New York HY OAS capture, durable query-day history and native numerical cards for all visitors, at the owner’s explicit instruction. Actual source/query/comparison dates and capture times stay distinct; raw CSV/database/backups and detailed task diagnostics remain private. CPU Basic sleep delays capture until wake without fabricated missed-day snapshots. Cloud recovery, real source collection and later scheduled execution require independent evidence; earlier releases remain immutable.
 
+**Next source candidate: v0.2.34.** Inline futures and ETF extended-session references are being prepared for the existing three index cards. This candidate is not a claim of Windows publication or hosted deployment; the latest fixed download remains v0.2.33.
+
 ## Features
+
+- **Inline index session references (v0.2.34 source candidate):** Keep the original six quote cards and their daytime index values. After each index percentage, show both a futures reference (ES/NQ/YM) and an ETF extended-session reference (SPY/QQQ/DIA), when available. NQ/QQQ track Nasdaq-100, whereas the main Nasdaq quote is the Composite. Each reference keeps its own source time, session, contract and comparison basis; historical/closed/unavailable data is explicit. No extra quote group, account/trading access or new scheduler. [Source and display contract](docs/PRODUCT_SPEC.en.md#v0234-inline-index-futures-and-etf-session-references).
 
 - **Daily HY archive and native visitor view (v0.2.33 source and Windows release):** Daily18:00 ET collection plus current-data catch-up after startup/wake; persistent query-date snapshots keep the actual OAS date, prior1/5 valid-observation bp changes and their comparison dates. Visitors see numbers and saved history without an embedded quote widget. Detailed schedule diagnostics remain owner-only; raw CSV, private database and backups are not public. [History and scheduling rules](docs/PRODUCT_SPEC.en.md#v0233-daily-high-yield-history-and-public-numerical-cards).
 

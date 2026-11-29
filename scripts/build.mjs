@@ -29,10 +29,14 @@ if(/^\s*import\s/m.test(marketSettings))throw Error('Market settings must use on
 const marketSettingsStripped=marketSettings.replace(/^export\s+(?=(?:async\s+)?function\b|const\b|let\b|class\b)/gm,'').replace(/^export\s*\{[^}]*\};?\s*$/gm,'');
 const marketSettingsModule='\nconst handleMarketSettingsApi=(()=>{\n'+marketSettingsStripped+'\nreturn handleMarketSettingsApi;\n})();\n';
 const providers=(await readFile(resolve(root,'worker/providers.js'),'utf8')).replace(/^export /gm,'');
+const marketReferences=await readFile(resolve(root,'worker/market-references.js'),'utf8');
+if(/^\s*import\s/m.test(marketReferences))throw Error('Market references must use only Web standard APIs');
+const marketReferencesStripped=marketReferences.replace(/^export\s+(?=(?:async\s+)?function\b|const\b|let\b|class\b)/gm,'').replace(/^export\s*\{[^}]*\};?\s*$/gm,'');
 const market=await readFile(resolve(root,'worker/market.js'),'utf8');
-if(/^\s*import\s/m.test(market))throw Error('Market backend must use only Web standard APIs');
-const marketStripped=market.replace(/^export\s+(?=(?:async\s+)?function\b|const\b|let\b|class\b)/gm,'').replace(/^export\s*\{[^}]*\};?\s*$/gm,'');
-const marketModule='\nconst handleMarketApi=(()=>{\n'+marketStripped+'\nreturn handleMarketApi;\n})();\n';
+const marketWithoutReferences=market.replace(/^import \{MARKET_REFERENCE_PAIRS,parseFutureReference,parseEtfExtendedReference,missingMarketReference\} from '\.\/market-references\.js';\r?\n/m,'');
+if(/^\s*import\s/m.test(marketWithoutReferences))throw Error('Market backend must use only Web standard APIs');
+const marketStripped=marketWithoutReferences.replace(/^export\s+(?=(?:async\s+)?function\b|const\b|let\b|class\b)/gm,'').replace(/^export\s*\{[^}]*\};?\s*$/gm,'');
+const marketModule='\nconst handleMarketApi=(()=>{\n'+marketReferencesStripped+'\n'+marketStripped+'\nreturn handleMarketApi;\n})();\n';
 const ratesCredit=await readFile(resolve(root,'worker/rates-credit.js'),'utf8');
 if(/^\s*import\s/m.test(ratesCredit))throw Error('Rates backend must use only Web standard APIs');
 const ratesCreditStripped=ratesCredit.replace(/^export\s+(?=(?:async\s+)?function\b|const\b|let\b|class\b)/gm,'').replace(/^export\s*\{[^}]*\};?\s*$/gm,'');

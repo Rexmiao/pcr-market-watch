@@ -219,3 +219,11 @@ Only the fixed source path changes from `/graph/graph.csv` (actual404) to `/grap
 This version persists fixed FRED daily observations in private SQLite; visitors see native values and stored query-day history under the user’s explicit public-display instruction. Raw CSV/DB and owner diagnostics stay private. Daily18:00 New York capture, bootstrap and current wake catch-up do not fabricate missed days; CPU Basic sleep prevents execution until wake. Backup/restart evidence and actual future scheduled execution remain independent. No paid resource or keepalive.
 
 本版固定FRED观察保存私人SQLite，按用户明确确认启用访客数值与已存查询日历史；原始CSV／DB和管理员诊断仍私有。每日18:00美东、首次采集及唤醒补当前不补造过去，CPU Basic休眠期间不执行。备份／重启与未来真实定时执行分别验收，不启付费／保活。
+
+## v0.2.34 source candidate: Inline session references / 同行时段参考候选
+
+Preserve the original six quotes and v0.2.33 public HY/durable daily history. Only the three index cells gain fixed ES/SPY, NQ/QQQ and YM/DIA futures/ETF references after their percentage; NQ/QQQ track Nasdaq-100, not the main Composite. Node enrichment uses the existing backend quote:read grant for fixed SPY/QQQ/DIA rt-data (OVERNIGHT20:00–04:00 New York, FULL otherwise). Without a configured grant, real Yahoo pre/post bars can provide a fallback; an authorized provider's empty/failed result remains unavailable. Never use a normal close or checkedAt as an overnight timestamp. Futures/provider previous-close percentages have their own baselines, not cash-index overnight returns. Actual source times, contract details and historical/closed/unavailable status stay visible. No new endpoint, scheduler, permission, paid service or keepalive; original refresh/cache budgets remain. This source candidate does not claim HF publication or real overnight quote acceptance. Apply the existing backup/PAUSED/upload/start/GET-only recovery procedure before any later deployment.
+
+保留六项主行情及v0.2.33公开HY／每日持久历史，只在三项指数涨幅后加入固定ES／SPY、NQ／QQQ、YM／DIA期货／ETF参考；NQ／QQQ是纳指100，不是主卡综合指数。Node用既有quote:read读取三项固定ETF rt-data，美东20:00—04:00为OVERNIGHT，其余FULL；无授权可用Yahoo真实盘前／盘后bar，已授权空值／失败明确不可用。不拿常规收盘或本次checkedAt冒充夜盘时间；期货供应商前收涨幅与现金指数夜盘涨幅不同。实际源时刻、合约及历史／休市／空值保持可辨。不新增接口、定时、权限、收费或保活，沿用缓存／刷新预算。本候选不声称HF已发布或实盘夜盘已验收；后续部署仍先备份、确认PAUSED、上传启动并只GET核对旧数据恢复。
+
+[English contract](../../docs/PRODUCT_SPEC.en.md#v0234-inline-index-futures-and-etf-session-references) · [中文契约](../../docs/PRODUCT_SPEC.md#v0234股指期货与etf时段同行参考)

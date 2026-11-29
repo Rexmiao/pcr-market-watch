@@ -1,4 +1,5 @@
 import {getLanguage,t} from './i18n.js';
+import {appendMarketReferences} from './market-reference-view.js';
 
 const main=document.querySelector('main');
 if(main){
@@ -32,12 +33,30 @@ if(main){
   const ids=['sp500','nasdaq','dow','oil','gold','bitcoin'];
   const names={zh:{sp500:'标普 500',nasdaq:'纳斯达克综合',dow:'道琼斯',oil:'WTI 原油期货',gold:'COMEX 黄金期货',bitcoin:'比特币 BTC/USD'},en:{sp500:'S&P 500',nasdaq:'Nasdaq Composite',dow:'Dow Jones',oil:'WTI crude futures',gold:'COMEX gold futures',bitcoin:'Bitcoin · BTC/USD'}};
   const node=id=>document.getElementById(id);
+  let referencePopup=null,referenceButton=null;
+  function closeReference(){if(referenceButton){referenceButton.setAttribute('aria-expanded','false');referenceButton.removeAttribute('aria-controls');}referencePopup?.remove();referencePopup=null;referenceButton=null;}
+  function showReference(button,view){
+    if(referenceButton===button){closeReference();return;}
+    closeReference();referenceButton=button;referencePopup=document.createElement('div');referencePopup.className='market-reference-popup';referencePopup.id='market-reference-popup';referencePopup.setAttribute('role','dialog');referencePopup.setAttribute('aria-label',view.label);
+    const title=document.createElement('strong');title.textContent=view.label;const close=document.createElement('button');close.type='button';close.className='market-reference-close';close.textContent='×';close.setAttribute('aria-label',view.closeLabel);close.addEventListener('click',()=>{closeReference();button.focus();});
+    const list=document.createElement('dl');for(const [label,value]of view.rows){const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent=label;detail.textContent=value;row.append(term,detail);list.append(row);}
+    referencePopup.append(title,close,list);for(const note of view.notes){const line=document.createElement('p');line.textContent=note;referencePopup.append(line);}document.body.append(referencePopup);
+    const r=button.getBoundingClientRect(),width=referencePopup.getBoundingClientRect().width;referencePopup.style.left=Math.max(8,Math.min(r.left,innerWidth-width-8))+'px';
+    const height=referencePopup.getBoundingClientRect().height;referencePopup.style.top=(r.bottom+height+8<=innerHeight?r.bottom+5:Math.max(8,r.top-height-5))+'px';button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',referencePopup.id);
+  }
+  document.addEventListener('click',event=>{if(referencePopup&&!referencePopup.contains(event.target)&&event.target!==referenceButton)closeReference();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&referencePopup){const button=referenceButton;closeReference();button?.focus();}});
+  window.addEventListener('resize',closeReference);
+  // The compact strip can change position independently of its quote button.
+  // Close a detached detail panel on page/grid scroll, while allowing its own scroll.
+  window.addEventListener('scroll',event=>{if(referencePopup&&!referencePopup.contains(event.target))closeReference();},true);
   const words=()=>getLanguage()==='en'?{
     title:'Market overview',note:'Source snapshots · Quotes may be delayed',pin:'Float while scrolling',unpin:'Floating',refresh:'Refresh quotes',loading:'Checking market quotes…',failed:'Quotes could not be refreshed. Previously loaded observations retain their own timestamps.',partial:'Some quotes are unavailable or retained from an earlier check.',source:'Yahoo Finance',checked:'Checked',reference:'Change versus the source’s previous close; futures use the named contract. BTC change is not a rolling 24h return.',cryptoBasis:'Source previous close · 24/7',cryptoNote:'BTC/USD trades continuously. Change uses Yahoo’s previous close, not a rolling 24-hour return. Quote times are displayed in New York time.',quoteTime:'Quote',old:'Retained',missing:'Unavailable',noPrice:'No verified quote',
   }:{title:'行情概览',note:'供应商行情快照 · 可能延迟',pin:'悬浮显示',unpin:'已悬浮',refresh:'刷新行情',loading:'正在检查市场行情…',failed:'行情更新失败；保留此前数据及其原有时间。',partial:'部分行情尚未取得，或保留了此前快照。',source:'Yahoo Finance',checked:'检查',reference:'涨跌相对源前收价；期货使用注明的源合约。BTC 涨跌不是滚动24小时收益。',cryptoBasis:'源前收 · 24/7',cryptoNote:'BTC/USD 全天候交易。涨跌相对 Yahoo 源前收价，不是滚动24小时收益；行情时间以美东显示。',quoteTime:'行情时间',old:'保留快照',missing:'未取得',noPrice:'暂无可核实行情'};
   function time(value){const stamp=new Date(value);if(!value||!Number.isFinite(stamp.valueOf()))return '—';return new Intl.DateTimeFormat(getLanguage()==='en'?'en-US':'zh-CN',{timeZone:'America/New_York',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(stamp)+' ET';}
   function refreshControl(){const remaining=Math.max(0,Math.ceil((cooldownUntil-Date.now())/1000)),w=words();node('market-refresh').disabled=busy||remaining>0;node('market-refresh').textContent=busy?w.loading:remaining>0?(getLanguage()==='en'?`Refresh in ${remaining}s`:`${remaining} 秒后可刷新`):w.refresh;}
   function render(){
+    closeReference();
     const w=words(),language=getLanguage()==='en'?'en':'zh';
     if(shortcuts){shortcuts.setAttribute('aria-label',t('navPcrSections'));for(const link of shortcuts.children){link.textContent=t(link.dataset.shortcutLabel);link.title=link.dataset.disabledReason?t(link.dataset.disabledReason):link.textContent;}}
     node('market-overview-title').textContent=w.title;node('market-overview-note').textContent=w.note;
@@ -52,7 +71,7 @@ if(main){
       const stamp=document.createElement('small');stamp.textContent=quote?.marketTime?[`${quote.stale?w.old+' · ':''}${time(quote.marketTime)}`,['oil','gold'].includes(id)?quote.contractName:'',id==='bitcoin'?w.cryptoBasis:''].filter(Boolean).join(' · '):w.noPrice;
       card.title=[quote?.name,quote?.sourceUrl,quote?.marketTime?time(quote.marketTime):'',Number.isFinite(quote?.previousClose)?(language==='en'?'Previous close: ':'源前收：')+quote.previousClose:'',id==='bitcoin'?w.cryptoNote:''].filter(Boolean).join('\n');
       const contract=document.createElement('small');contract.className='market-contract';contract.textContent=['oil','gold'].includes(id)?quote?.contractName||quote?.name||'':quote?.symbol||'';
-      card.append(heading,price,change,stamp,contract);return card;
+      card.append(heading,price,change);appendMarketReferences({document,host:card,references:quote?.references,language,onDetails:showReference});card.append(stamp,contract);return card;
     }));
     const partial=quotes.some(q=>q.stale||!Number.isFinite(q.price));panel.classList.toggle('has-issue',failure||partial);
     node('market-status').title=node('market-status').textContent=busy?w.loading:failure?w.failed:[partial?w.partial:'',w.source,payload?.checkedAt?w.checked+' '+time(payload.checkedAt):'',w.reference].filter(Boolean).join(' · ');

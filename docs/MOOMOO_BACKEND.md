@@ -293,3 +293,13 @@ powershell -NoProfile -File scripts/register-structure-daily-task.ps1 -DatabaseP
 | PERF-API-002 | Windows结构任务元信息的成功查询可在进程内缓存30秒，并合并同一时刻的查询；失败不缓存。`scheduler.metadataCache`如返回，包含`status`（fresh／cached／not_cached／unavailable）、实际元信息检查时间checkedAt、非负ageMs、ttlMs（可缓存时30000，否则0）及coalesced布尔值。该缓存只涵盖Windows任务计划元信息，最多延迟30秒反映外部任务配置变化，不缓存数据库run／lease／覆盖状态、授权状态或实际行情；失败不得用旧成功值冒充。它不改变独立任务执行、云端计时、每日17:45及其真实scheduled证据；客户端显式重载不承诺绕过该30秒元信息缓存。 |
 
 浏览器缓存的键、容量、有效期与失效规则见[产品规格](PRODUCT_SPEC.md)的PERF-018。现有历史列表仅读headers，单条id读取才解压payload；本次不改变不可变记录、数据库迁移、公开symbol投影或quote:read权限，不以增大来源请求速率换取页面速度。
+
+## v0.2.34：固定ETF的延长时段只读参考
+
+源码候选；实际权限、源响应及部署分别验收。官方接口：[rt-data分时](https://open.moomoo.com/zh-cn/api/quote/realtime/rt-data)。
+
+| ID | 查询与安全契约 |
+| --- | --- |
+| SESSION-API-034-001 | 仅Node后台的既有WebAPI客户端新增固定SPY／QQQ／DIA ETF分时读取，路径`GET /api/v1.0/quote/{symbol}/rt-data`，`request_section`仅FULL或OVERNIGHT。仅quote:read，不询问账户／交易，不扩大授权；浏览器不直接请求moomoo、不获得令牌，也不暴露通用任意symbol代理。 |
+| SESSION-API-034-002 | 校验section_list代码与预期US.SPY／US.QQQ／US.DIA一致，仅接受US_PREMARKET／US_AFTERHOURS／US_OVERNIGHT的真实point_list毫秒time／cur_price和可用last_close。保留该观察时段及基准，不以stockQuote.data_time冒充夜盘；没有可靠时间／价格则不可用，没有分母则不算百分比。固定三项公开参考不改变私人名单／账户边界。 |
+| SESSION-API-034-003 | 美东20:00—04:00请求OVERNIGHT，其余FULL；周末闭市不发这三项请求。未配置授权可用Yahoo真实pre／post fallback；已授权空值／失败不静默跨时段替换。沿用行情60秒缓存／30秒冷却及既有刷新，不增加轮询／归档／凭证流程。以真实源点年龄判断历史，不以本次checkedAt判断实时；无供应商有效交易区间时marketStatus为unknown。完整字段及双语验收见NIGHT-034／NUI-034。 |

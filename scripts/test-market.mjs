@@ -7,7 +7,7 @@ const payload=(definition,index=0)=>({chart:{error:null,result:[{meta:{symbol:de
 const request=(path='/api/market',method='GET',headers={})=>new Request('https://market-test.example'+path,{method,headers});
 const read=async(handler,...args)=>{const response=await handler(request(...args));return {status:response.status,body:await response.json()};};
 let clock=Date.parse('2026-11-25T02:00:00Z'),calls=[],failed=new Set();
-const handler=t.createMarketHandler({now:()=>clock,fetcher:async(url,options)=>{
+const handler=t.createMarketHandler({includeReferences:false,now:()=>clock,fetcher:async(url,options)=>{
   calls.push(url);assert.equal(options.redirect,'manual');assert.equal(options.headers['user-agent'],'Mozilla/5.0');
   const parsed=new URL(url),symbol=decodeURIComponent(parsed.pathname.split('/').at(-1));
   assert.equal(parsed.hostname,'query1.finance.yahoo.com');assert.equal(parsed.search,'?interval=1m&range=1d');
@@ -60,7 +60,7 @@ assert.equal(t.parseMarketQuote(crypto,definitions[5],new Date(clock).toISOStrin
 delete crypto.chart.result[0].meta.previousClose;assert.equal(t.parseMarketQuote(crypto,definitions[5],new Date(clock).toISOString()).previousCloseField,'chartPreviousClose');
 for(const mutate of [meta=>meta.currency='EUR',meta=>meta.symbol='BTC-EUR',meta=>delete meta.symbol,meta=>meta.regularMarketPrice=-1,meta=>delete meta.exchangeTimezoneName,meta=>meta.exchangeTimezoneName='invalid/timezone']){const bad=payload(definitions[5],5);mutate(bad.chart.result[0].meta);assert.throws(()=>t.parseMarketQuote(bad,definitions[5],new Date(clock).toISOString()));}
 
-const unavailable=t.createMarketHandler({now:()=>clock,fetcher:async()=>new Response('',{status:302})});
+const unavailable=t.createMarketHandler({includeReferences:false,now:()=>clock,fetcher:async()=>new Response('',{status:302})});
 result=await read(unavailable);assert.equal(result.status,200);assert.equal(result.body.status,'failed');
 for(const quote of result.body.quotes){assert.equal(quote.price,null);assert.equal(quote.previousClose,null);assert.equal(quote.marketTime,null);assert.equal(quote.sourceSessionDate,null);assert.equal(quote.checkedAt,null);assert.equal(quote.stale,true);}
 assert.equal((await read(handler,'/api/market','GET',{origin:'https://other.example'})).status,403);
@@ -73,7 +73,7 @@ assert.equal(await handler(request('/api/market/arbitrary')),null);
 // Concurrent cold requests share exactly one six-request batch.
 let release,concurrentCalls=0;
 const gate=new Promise(resolve=>{release=resolve;});
-const coalesced=t.createMarketHandler({now:()=>clock,fetcher:async url=>{concurrentCalls++;await gate;const symbol=decodeURIComponent(new URL(url).pathname.split('/').at(-1)),index=definitions.findIndex(value=>value.symbol===symbol);return new Response(JSON.stringify(payload(definitions[index],index)));}});
+const coalesced=t.createMarketHandler({includeReferences:false,now:()=>clock,fetcher:async url=>{concurrentCalls++;await gate;const symbol=decodeURIComponent(new URL(url).pathname.split('/').at(-1)),index=definitions.findIndex(value=>value.symbol===symbol);return new Response(JSON.stringify(payload(definitions[index],index)));}});
 const one=read(coalesced),two=read(coalesced,'/api/market/refresh','POST');
 await Promise.resolve();assert.equal(concurrentCalls,6);release();
 const both=await Promise.all([one,two]);assert.equal(concurrentCalls,6);assert.equal(both[0].body.status,'current');assert.equal(both[1].body.coalesced,true);

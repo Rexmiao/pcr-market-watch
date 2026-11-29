@@ -72,7 +72,7 @@ export function createMoomooWebApiClient({accessToken='',accessTokenProvider,isC
   const active=new Map();
   async function request(path,{method='GET',query,body}={}){
     // These are public market-data queries, including the read-only POST overview.
-    if(!['/api/v1.0/quote/option-underlying-overview','/api/v1.0/quote/option-event','/api/v1.0/quote/stock-quote'].includes(path)&&!/^\/api\/v1\.0\/quote\/US\.[A-Z][A-Z0-9.]{0,9}\/(?:option-expiration|option-gamma-exposure|option-max-pain)$/.test(path))throw new MoomooWebApiError('COMMAND_BLOCKED','This WebAPI operation is not permitted.',403);
+    if(!['/api/v1.0/quote/option-underlying-overview','/api/v1.0/quote/option-event','/api/v1.0/quote/stock-quote'].includes(path)&&!/^\/api\/v1\.0\/quote\/US\.[A-Z][A-Z0-9.]{0,9}\/(?:option-expiration|option-gamma-exposure|option-max-pain)$/.test(path)&&!/^\/api\/v1\.0\/quote\/US\.(?:SPY|QQQ|DIA)\/rt-data$/.test(path))throw new MoomooWebApiError('COMMAND_BLOCKED','This WebAPI operation is not permitted.',403);
     if(!configured())throw new MoomooWebApiError('NOT_CONFIGURED','Connect moomoo WebAPI with quote:read authorization to use the direct data provider.',503);
     const url=new URL(path,API_ORIGIN);if(query)for(const [key,value] of Object.entries(query))url.searchParams.set(key,String(value));
     const controller=new AbortController();let timer;
@@ -106,7 +106,30 @@ export function createMoomooWebApiClient({accessToken='',accessTokenProvider,isC
   }
   function observation(kind,data,extra={}){return {provider:'moomoo_webapi',kind,checkedAt:new Date().toISOString(),data,entitlementVerified:false,...extra};}
   return Object.freeze({
-    status(){return {provider:'moomoo_webapi',configured:configured(),connectionStatus:!configured()?'not_configured':lastErrorCode?'error':lastSuccessAt?'connected':'not_checked',lastSuccessAt,lastErrorCode,readOnly:true,capabilities:['option_overview','option_events','stock_quotes','option_expirations','gamma_exposure','max_pain'],scope:'quote:read only; no account, position, order, or trade access.'};},
+    status(){return {provider:'moomoo_webapi',configured:configured(),connectionStatus:!configured()?'not_configured':lastErrorCode?'error':lastSuccessAt?'connected':'not_checked',lastSuccessAt,lastErrorCode,readOnly:true,capabilities:['option_overview','option_events','stock_quotes','etf_session_points','option_expirations','gamma_exposure','max_pain'],scope:'quote:read only; no account, position, order, or trade access.'};},
+    async etfSessionPoints(input,{section='FULL'}={}){
+      // This added read capability is deliberately narrower than stockQuotes:
+      // no caller-controlled path, other ticker, account or trade operation.
+      if(!['SPY','QQQ','DIA','US.SPY','US.QQQ','US.DIA'].includes(input))throw new MoomooWebApiError('INVALID_SYMBOL','Choose SPY, QQQ or DIA only.',400);
+      if(!['FULL','PREMARKET','AFTERHOURS','OVERNIGHT'].includes(section))throw new MoomooWebApiError('INVALID_SECTION','Choose a permitted ETF extended session.',400);
+      const code=input.startsWith('US.')?input:'US.'+input;
+      return perform('etf_session_points|'+code+'|'+section,async()=>{
+        const payload=await request('/api/v1.0/quote/'+code+'/rt-data',{query:{request_section:section}});
+        const expected=section==='OVERNIGHT'?['US_OVERNIGHT']:section==='PREMARKET'?['US_PREMARKET']:section==='AFTERHOURS'?['US_AFTERHOURS']:['US_PREMARKET','US_REGULAR','US_AFTERHOURS'];
+        if(!Array.isArray(payload.data.section_list)||payload.data.section_list.length>8)throw new MoomooWebApiError('INVALID_RESPONSE','The ETF session response has an unexpected schema.');
+        const seen=new Set(),section_list=payload.data.section_list.map(row=>{
+          if(!object(row)||row.code!==code||!expected.includes(row.trade_section)||seen.has(row.trade_section)||!Array.isArray(row.point_list)||row.point_list.length>2000)throw new MoomooWebApiError('INVALID_RESPONSE','The ETF session response returned an unexpected symbol, session or points.');
+          seen.add(row.trade_section);
+          const times=new Set(),point_list=row.point_list.map(point=>{
+            const time=number(point?.time,{integer:true,positive:true}),cur_price=number(point?.cur_price,{positive:true});
+            if(!object(point)||time===null||time<946684800000||time>4102444800000||cur_price===null||times.has(time))throw new MoomooWebApiError('INVALID_RESPONSE','The ETF session response contains invalid or duplicate price points.');
+            times.add(time);return {time,cur_price};
+          }).sort((a,b)=>a.time-b.time);
+          return {code,trade_section:row.trade_section,last_close:number(row.last_close,{positive:true}),point_list};
+        });
+        return observation('etf_session_points',{section_list},{symbol:code,requestedSection:section,timestampUnit:'milliseconds',coverage:'Provider current-day session points only. Empty sections do not prove entitlement or an open market; no cross-day history is inferred.'});
+      });
+    },
     async expirations(input){
       const code=symbolCode(input);return perform('expirations|'+code,async()=>{
         const payload=await request('/api/v1.0/quote/'+code+'/option-expiration',{query:{filter_standard:'ALL'}});
