@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.26): **v0.2.26**, including Gamma/Max Pain, per-expiry archive/history and English-first runtime support. Historical **v0.2.3** assets remain unchanged; later main documentation/tests do not rewrite released tags/ZIPs/checksums. 当前源码及Windows发行均为**v0.2.26**，已含伽马／最大痛苦、逐期归档／历史与首次英文等程序；旧**v0.2.3**资产保留，后续main文档／测试不改写已发布标签／ZIP／校验值。Cloud runtime/recovery requires independent verification; 云端实际运行／恢复仍按独立发布验证记录确认。
+Current source: **v0.2.27**, with rates/credit deployment acceptance pending. The verified [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.26) remains **v0.2.26**, including Gamma/Max Pain, per-expiry history, themes, visit-only Chinese and Lévy Quant branding. Historical release tags/ZIPs/checksums stay unchanged. 当前源码为**v0.2.27**，利率／信用部署待验收；已核实[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.26)仍为**v0.2.26**，包含伽马／最大痛苦、逐期历史、主题、本次访问中文与Lévy Quant标识。历史标签／ZIP／校验值保留；云端实际运行／恢复以独立发布验证记录确认。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 
@@ -170,3 +170,11 @@ Every page starts its navigation with a link back to the Lévy Quant main site, 
 The Gamma distribution-by-strike chart is easier to read, especially in night mode: wider Call/Put bars, brighter colours, dimmer grid lines, clearer diamonds and haloed marker labels. Values are unchanged.
 
 伽马按行权价分布图更易读（尤其夜间）：Call／Put 柱更宽、颜色更亮、网格线更暗、菱形与标记标签更清楚；数值不变。
+
+## Rates & credit conditions / 利率与信用环境（v0.2.27 source / 源码）
+
+A separate collapsible homepage section above quotes shows U.S. 2-year/10-year yields and their same-date spread, with daily/fifth-prior-observation changes in basis points, actual observation dates, comparison dates and source links. Fixed official fallback order is Treasury annual XML, Federal Reserve H.15 Treasury CSV, then government-yield series DGS2/DGS10 via FRED; label the source actually used and never combine source/date legs. GET reads cache only; explicit refresh retains existing budgets. All-ND CSV rows mean no published observation, not proven holidays, and single-leg/XML explicit-date gaps remain. HY OAS stays permission_required with an official link and null values until appropriate source permission exists. This is not four fully connected numerical feeds. The six quotes below use two rows of three on wide screens and respond to narrow widths, preserving floating compact/close behavior. Preserve the current day/night and visit-only language rules. No new schedule, polling, database migration, performance-maintenance task or moomoo permission is introduced; actual deployment/recovery acceptance remains separate.
+
+首页行情概览上方新增独立可收起区块，显示美国2年／10年收益率及同日利差、当日／前五期变化bp、实际数据日、比较日期和来源入口。固定官方备用链为财政部年度XML、美联储H.15 Treasury CSV、FRED政府序列DGS2／DGS10，逐项标实际来源，不拼异源异日。GET只读缓存，显式更新沿用原预算；CSV全ND只是源未公布观察，不冒称休市，单腿缺值／XML显式日期缺口保留。HY OAS在取得适用来源许可前为permission_required并保留官方入口，数值为空，不能声称四项数值全接通。下方六项行情宽屏两行三列、窄屏响应，悬浮紧凑／关闭保留。现有日夜与本次访问语言规则保持；不新增计划、轮询、迁移、性能维护或moomoo权限。实际部署及恢复仍须独立验收。
+
+[English contract](../../docs/PRODUCT_SPEC.en.md#v0227-rates-and-credit-conditions) · [中文契约](../../docs/PRODUCT_SPEC.md#v0227利率与信用环境) · [Official HY data / HY官方数据](https://fred.stlouisfed.org/series/BAMLH0A0HYM2)

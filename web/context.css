@@ -3,6 +3,19 @@
 .market-overview .market-head h2{font-size:1rem}.market-overview .market-head p{font-size:.8125rem;margin-top:3px}.market-overview .market-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.market-actions{display:flex;gap:8px}.market-overview .button{padding:6px 10px;min-height:34px;font-size:.8125rem}.market-overview .market-card{padding:9px 12px;border:0;border-right:1px solid #e6ebf3;border-radius:0}.market-overview .market-card:last-child{border-right:0}.market-overview .market-card h3{font-size:.8125rem}.market-overview .market-price{display:inline;font-size:.9375rem;font-weight:500;color:#5a6980}.market-overview .market-change{display:inline;margin-left:8px;font-size:1rem}.market-overview .market-card .market-contract{display:none}.market-overview .market-source-line{font-size:.75rem;line-height:1.5}@media(max-width:600px){.market-overview .market-card{padding:7px 10px;flex-basis:175px}.market-overview .market-head p{display:none}}
 .market-overview .market-card[data-market="bitcoin"]{flex-basis:175px}
 
+/* Expanded overview: indices first, then oil/gold/BTC. The stuck strip keeps
+   its existing compact horizontal behavior and dynamically measured offset. */
+.market-overview:not(.is-stuck) .market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:10px 0}
+.market-overview:not(.is-stuck) .market-card{min-width:0;white-space:normal}
+.market-overview:not(.is-stuck) .market-card:nth-child(3n){border-right:0}
+.market-overview:not(.is-stuck) .market-card:nth-child(n+4){border-top:1px solid var(--line,#e6ebf3);padding-top:12px}
+@media(max-width:600px){
+  .market-overview:not(.is-stuck) .market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .market-overview:not(.is-stuck) .market-card:nth-child(n){border-right:1px solid var(--line,#e6ebf3)}
+  .market-overview:not(.is-stuck) .market-card:nth-child(2n){border-right:0}
+  .market-overview:not(.is-stuck) .market-card:nth-child(n+3){border-top:1px solid var(--line,#e6ebf3);padding-top:12px}
+}
+
 /* UI refresh (v0.2.19): compact floating market bar. Shortcuts share the
    header row; once the bar sticks, secondary lines collapse. */
 .market-overview-sentinel{height:0}

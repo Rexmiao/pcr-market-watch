@@ -1,0 +1,33 @@
+.panel.rates-credit{padding:0;min-width:0}
+.rates-credit-summary{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 24px;cursor:pointer;list-style:none;border-radius:inherit}
+.rates-credit-summary::-webkit-details-marker{display:none}
+.rates-credit-summary h2{margin:0;font-size:1.1rem;line-height:1.5}
+.rates-credit-summary p{margin:4px 0 0;color:var(--muted,#64748b);font-size:.82rem;line-height:1.6}
+.rates-credit-summary:focus-visible,.rates-credit-source:focus-visible{outline:3px solid var(--focus,#80a7e8);outline-offset:3px}
+.rates-credit-toggle{flex:none;color:var(--link,#3c5c89);font-size:.82rem}
+.rates-credit-toggle::before{content:'▾';display:inline-block;margin-right:7px}
+.rates-credit-details:not([open]) .rates-credit-toggle::before{content:'▸'}
+.rates-credit-content{padding:0 24px 20px;border-top:1px solid var(--line,#dfe5ed)}
+.rates-credit-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0}
+.rates-credit-toolbar p{margin:0;max-width:780px}
+.rates-credit-toolbar .button{flex:none}
+.rates-credit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-width:0}
+.rates-credit-card{min-width:0;padding:15px 14px;border:1px solid var(--line,#dfe5ed);border-radius:9px;background:var(--surface-2,transparent);overflow-wrap:anywhere}
+.rates-credit-card h3{margin:0;font-size:.9rem;line-height:1.5;color:var(--ink,#23334d)}
+.rates-credit-description{font-size:.75rem;line-height:1.6;color:var(--muted,#63718a);margin:5px 0 8px;min-height:2.4em}
+.rates-credit-value{display:block;font-size:1.55rem;line-height:1.5;font-weight:650;color:var(--ink,#1f3555);font-variant-numeric:tabular-nums}
+.rates-credit-date{font-size:.76rem;line-height:1.6;color:var(--muted,#526583);margin:5px 0 12px}
+.rates-credit-changes{margin:0;padding:0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.rates-credit-changes>div{display:flex;justify-content:space-between;gap:10px;margin:9px 0;align-items:flex-start}
+.rates-credit-changes dt{color:var(--muted,#53647d);line-height:1.5}
+.rates-credit-changes dd{margin:0;text-align:right;line-height:1.5}
+.rates-credit-changes dd span{font-weight:600;color:var(--ink-2,#233b60);white-space:nowrap}
+.rates-credit-changes small{display:block;font-size:.7rem;color:var(--muted,#6b7c95);margin-top:2px;font-weight:400}
+.rates-credit-changes .rates-credit-comparison-date{white-space:nowrap}
+.rates-credit-message{font-size:.76rem;line-height:1.6;color:var(--muted,#65738a);margin:10px 0}
+.rates-credit-source{display:inline-block;font-size:.76rem;line-height:1.6;margin-top:8px;text-underline-offset:3px}
+.rates-credit-checked{display:block;font-size:.7rem;line-height:1.6;color:var(--muted,#6b7c95);margin-top:3px}
+.rates-credit-help,.rates-credit-status{font-size:.76rem;line-height:1.8;color:var(--muted,#5a6e8c);margin:12px 0 0}
+.rates-credit.has-warning .rates-credit-status{color:var(--state-warn-fg,#8b5731)}
+@media(max-width:1050px){.rates-credit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rates-credit-description{min-height:0}}
+@media(max-width:580px){.rates-credit-summary{padding:17px 18px;gap:12px}.rates-credit-content{padding:0 18px 18px}.rates-credit-toolbar{align-items:flex-start;flex-direction:column;gap:10px}.rates-credit-grid{grid-template-columns:1fr}.rates-credit-summary p{font-size:.76rem}.rates-credit-card{padding:15px}.rates-credit-changes>div{margin:8px 0}}

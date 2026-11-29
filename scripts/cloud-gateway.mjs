@@ -97,7 +97,7 @@ function loginDocument(config,{failed=false,csrfNonce='',language=null,theme='da
 }
 export function createCloudGateway(config,{database,publicAccess=false,now=()=>Date.now(),onSecurityEvent=event=>console.warn(JSON.stringify(event))}={}){
   const failures=new Map();
-  const publicRefreshPaths=new Set(['/api/refresh','/api/oi-summaries/refresh','/api/cboe/refresh','/api/cboe/history/refresh','/api/market/refresh','/api/gamma-exposure/refresh','/api/max-pain/refresh']);
+  const publicRefreshPaths=new Set(['/api/refresh','/api/oi-summaries/refresh','/api/cboe/refresh','/api/cboe/history/refresh','/api/market/refresh','/api/rates-credit/refresh','/api/gamma-exposure/refresh','/api/max-pain/refresh']);
   const publicHandler=publicAccess?createPublicAccessHandler({database,now,proxy:async request=>{
     const url=new URL(request.url),headers=new Headers(request.headers);
     for(const key of [...headers.keys()])if(['authorization','x-pcr-authorization','cookie','host','connection','content-length','origin','sec-fetch-site','forwarded','x-forwarded-for','x-forwarded-host','x-forwarded-proto'].includes(key)||key.startsWith('oai-')||key.startsWith('x-auth-'))headers.delete(key);

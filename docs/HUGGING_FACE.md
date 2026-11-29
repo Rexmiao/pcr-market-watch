@@ -198,3 +198,13 @@ CPU Basic及私有存储边界不变，没有新增收费硬件／Jobs。此前�
 容量、时效、失效和可复现测速见[产品规格](PRODUCT_SPEC.md)PERF-018与[后端说明](MOOMOO_BACKEND.md)PERF-API；部署与实际耗时证据另行记录。
 
 当前应用及管理员登录首次无有效语言选择时默认英文；有效URL／保存中文偏好优先，可双向切换并保存。介绍页采用同一默认规则但设备偏好独立，历史静态快照原语言保持；语言改变不更改授权、账户或归档数据。
+
+## v0.2.27：利率与信用环境（源码实现，部署待验收）
+
+| ID | 本轮托管与来源边界 |
+| --- | --- |
+| HFRATES-027-001 | 首页行情概览上方为独立可收起区域，不加入悬浮股指卡；下方六项行情宽屏两行三列、窄屏响应，原悬浮紧凑／关闭机制保持。公开GET `/api/rates-credit`只读缓存；显式POST刷新沿用共享冷却与权限。2年／10年收益率及同日10年减2年利差使用固定财政部年度XML→美联储H.15 Treasury CSV→FRED DGS2／DGS10政府序列备用链，逐项注明实际采用来源，不能异源拼值；实际数据日期、检查时间及t−1／t−5比较日分别保留。CSV全ND行只是该源未提供观察，不证明已确认休市；单腿缺值日及XML显式缺字段日保留，5期按真实已公布观察日序列定位。 |
+| HFRATES-027-002 | HY OAS槽位默认permission_required并只链接官方数据，数值、差值、实际日为空；未取得适用ICE书面许可不抓取／转发受限值，也不改用投资级或ETF代理。新来源不增加moomoo能力或授权，原quote:read及服务器凭证边界保持。具体计算与状态见[产品规格](PRODUCT_SPEC.md)RATES-027。 |
+| HFRATES-027-003 | 保留现有日／夜主题、EN｜中滑块及UI-019-016本次访问语言：每次新访问英文，中文仅当前标签页访问内有效，无永久语言偏好。无新迁移、定时、轮询、性能维护、收费资源或归档重写；CPU Basic休眠限制及最新私有备份→确认PAUSED→更新／启动→只GET核对原归档／缓存和时点的流程不变。前三项真实来源、本机、匿名HTTP、浏览器及数据恢复分别验收，待验收源码不能冒称已经上线。 |
+
+官方来源：[美国财政部](https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/) · [美联储H.15](https://www.federalreserve.gov/releases/h15/) · [DGS2](https://fred.stlouisfed.org/series/DGS2)／[DGS10](https://fred.stlouisfed.org/series/DGS10) · [HY OAS及条款](https://fred.stlouisfed.org/series/BAMLH0A0HYM2)。

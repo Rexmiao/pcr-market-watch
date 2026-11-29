@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {normalizeRatesCredit,ratesCreditNumber,createRatesCreditController} from '../web/rates-credit.js';
+
+const payload=()=>({status:'partial',checkedAt:'2026-11-27T20:00:00Z',items:[
+  {id:'us2y',value:4.5,date:'2026-11-25',change1dBp:-3,change5dBp:8,comparison1dDate:'2026-11-24',comparison5dDate:'2026-11-18',checkedAt:'2026-11-27T20:00:00Z'},
+  {id:'us10y',value:4.25,date:'2026-11-25',change1dBp:2,change5dBp:-1,comparison1dDate:'2026-11-24',comparison5dDate:'2026-11-18',checkedAt:'2026-11-27T20:00:00Z'},
+  {id:'us10y2y',value:-.25,date:'2026-11-25',change1dBp:5,change5dBp:-9,comparison1dDate:'2026-11-24',comparison5dDate:'2026-11-18',checkedAt:'2026-11-27T20:00:00Z'},
+  {id:'hy_oas',status:'permission_required',sourceUrl:'https://fred.stlouisfed.org/series/BAMLH0A0HYM2'},
+]});
+
+test('normalization keeps zero and signed spread while withholding restricted or unverified data',()=>{
+  const value=payload();value.items[0].value=0;value.items[0].change1dBp=0;value.items[1].date='2026-02-30';
+  value.items[2].sourceUrl='javascript:alert(1)';Object.assign(value.items[3],{value:3.77,date:'2026-11-26',change1dBp:1,checkedAt:'2026-11-27T20:00:00Z'});
+  const normalized=normalizeRatesCredit(value);assert.equal(normalized.items[0].value,0);assert.equal(normalized.items[0].change1dBp,0);
+  assert.equal(normalized.items[1].date,null);assert.equal(normalized.items[1].value,null);assert.equal(normalized.items[2].value,-.25);
+  assert.match(normalized.items[2].sourceUrl,/^https:\/\/home\.treasury\.gov\//);
+  for(const key of ['value','date','change1dBp','change5dBp','checkedAt'])assert.equal(normalized.items[3][key],null,key);
+  assert.equal(ratesCreditNumber(null,{bp:true}),'—');assert.equal(ratesCreditNumber(0),'0.00%');assert.equal(ratesCreditNumber(-25,{bp:true,signed:true}),'-25.0 bp');
+});
+
+test('explicit refresh failure retains original observations and does not relabel their dates',async()=>{
+  const calls=[];let fail=false;
+  const controller=createRatesCreditController({fetcher:async(url,options)=>{calls.push({url,method:options.method});if(options.method==='POST'){assert.equal(options.headers['content-type'],'application/json');assert.equal(options.body,'{}');}if(fail)throw Error('offline');return Response.json(payload());}});
+  assert.equal(await controller.load(),true);const original=structuredClone(controller.state.payload);fail=true;
+  assert.equal(await controller.load(true),false);assert.equal(controller.state.failed,true);assert.deepEqual(controller.state.payload,original);
+  assert.deepEqual(calls,[{url:'/api/rates-credit',method:'GET'},{url:'/api/rates-credit/refresh',method:'POST'}]);
+});
+
+test('refresh respects cooldown and capability changes without creating requests',async()=>{
+  let clock=1000,calls=0;
+  const controller=createRatesCreditController({now:()=>clock,fetcher:async()=>{calls++;return Response.json({...payload(),retryAfterSeconds:20},{status:429});}});
+  await controller.load(true);assert.equal(controller.state.failed,false);assert.equal(controller.state.cooldownUntil,21000);assert.equal(controller.state.payload.items[0].date,'2026-11-25');
+  assert.equal(await controller.load(true),false);assert.equal(calls,1);clock=22000;controller.setAccess({canRefresh:false});assert.equal(await controller.load(true),false);assert.equal(calls,1);
+  controller.setAccess({canRefresh:true});await controller.load(true);assert.equal(calls,2);
+});
+
+test('a pending cache read cannot accidentally launch a second source refresh',async()=>{
+  let release,calls=0;const response=new Promise(resolve=>{release=resolve;});
+  const controller=createRatesCreditController({fetcher:async()=>{calls++;return response;}});
+  const first=controller.load();assert.equal(await controller.load(true),false);assert.equal(calls,1);release(Response.json(payload()));await first;
+});
+
+class Element{
+  constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.parentNode=null;this.dataset={};this.listeners={};this.attributes={};this._text='';this.className='';this.classList={toggle:()=>{},contains:value=>this.className.split(/\s+/).includes(value)};}
+  get previousElementSibling(){if(!this.parentNode)return null;const siblings=this.parentNode.children;return siblings[siblings.indexOf(this)-1]||null;}
+  set textContent(value){this._text=String(value);this.children=[];}
+  get textContent(){return this._text+this.children.map(child=>child.textContent).join('');}
+  append(...children){for(const child of children){this.children.push(child);child.parentNode=this;}}
+  replaceChildren(...children){this._text='';this.children=[];this.append(...children);}
+  setAttribute(name,value){this.attributes[name]=String(value);}
+  addEventListener(name,callback){(this.listeners[name]??=[]).push(callback);}
+  emit(name,event={}){for(const callback of this.listeners[name]||[])callback(event);}
+  after(node){const siblings=this.parentNode.children;siblings.splice(siblings.indexOf(this)+1,0,node);node.parentNode=this.parentNode;}
+  before(node){this.parentNode.insertBefore(node,this);}
+  insertBefore(node,before){const index=this.children.indexOf(before);this.children.splice(index<0?this.children.length:index,0,node);node.parentNode=this;}
+  querySelector(selector){return this.children.find(child=>child.tagName.toLowerCase()===selector)||null;}
+}
+const walk=(node,predicate)=>{if(predicate(node))return node;for(const child of node.children){const found=walk(child,predicate);if(found)return found;}return null;};
+async function fixture({value=payload(),saved=null,blockedStorage=false}={}){
+  let language='en',clock=1000;const main=new Element('main'),sentinel=new Element('div'),overview=new Element('section'),pcr=new Element('section');sentinel.id='market-sentinel';sentinel.className='market-overview-sentinel';overview.id='market-overview';pcr.id='pcr-summary';main.append(sentinel,overview,pcr);
+  const requests=[],stored=new Map(),events={},timers=new Map();let sequence=0;
+  if(saved)stored.set('pcr-dashboard:rates-credit:expanded:v1',saved);
+  const doc={body:{dataset:{page:'test'}},querySelector:selector=>selector==='main'?main:null,createElement:tag=>new Element(tag),getElementById:id=>walk(main,node=>node.id===id)};
+  const win={addEventListener(name,callback){(events[name]??=[]).push(callback);},setTimeout(callback){timers.set(++sequence,callback);return sequence;},clearTimeout(id){timers.delete(id);}};
+  const storage={getItem:key=>{if(blockedStorage)throw Error('blocked');return stored.get(key)||null;},setItem:(key,val)=>{if(blockedStorage)throw Error('blocked');stored.set(key,val);}};
+  const fetcher=async(url,options)=>{requests.push({url,method:options.method});return Response.json(value);};
+  const context=vm.createContext({getLanguage:()=>language,document:doc,window:win,URL,Intl,Date,AbortSignal,Response,fetch:fetcher,console});
+  let source=fs.readFileSync(new URL('../web/rates-credit.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/^export /gm,'');
+  source+='\nglobalThis.mountUi=mountRatesCredit;';vm.runInContext(source,context);
+  const app=context.mountUi({document:doc,window:win,storage,fetcher,now:()=>clock});
+  for(let n=0;n<8;n++)await Promise.resolve();
+  return {app,main,doc,requests,stored,timers,changeLanguage(next){language=next;for(const callback of events['pcr-language-change']||[])callback();},emit(name,detail){for(const callback of events[name]||[])callback({detail});},advance(ms){clock+=ms;},card:id=>walk(app.root,node=>node.dataset.ratesCredit===id)};
+}
+
+test('section mounts above the market sticky sentinel with real dates and distinct yield/spread units',async()=>{
+  const f=await fixture();assert.deepEqual(f.main.children.map(node=>node.id),['rates-credit-panel','market-sentinel','market-overview','pcr-summary']);assert.equal(f.app.details.open,true);
+  assert.match(f.app.root.textContent,/Rates & credit conditions/);assert.match(f.card('us2y').textContent,/4\.50%/);assert.match(f.card('us10y2y').textContent,/-25\.0 bp/);
+  assert.match(f.card('us2y').textContent,/2026-11-25/);assert.match(f.card('us2y').textContent,/vs 2026-11-18/);
+  assert.match(f.card('us2y').textContent,/-3\.0 bp/);assert.match(f.card('us2y').textContent,/\+8\.0 bp/);
+  assert.deepEqual(f.requests,[{url:'/api/rates-credit',method:'GET'}]);assert.equal(f.timers.size,0);
+  const link=walk(f.card('hy_oas'),node=>node.tagName==='A');assert.equal(link.href,'https://fred.stlouisfed.org/series/BAMLH0A0HYM2');assert.equal(link.rel,'noopener noreferrer');
+});
+
+test('fold preference and language changes preserve observations without fetching or resetting the fold',async()=>{
+  const f=await fixture({saved:'closed'});assert.equal(f.app.details.open,false);f.changeLanguage('zh');
+  assert.match(f.app.root.textContent,/利率与信用环境/);assert.match(f.app.root.textContent,/当日变化/);assert.match(f.app.root.textContent,/5日变化/);assert.equal(f.app.details.open,false);
+  assert.match(f.card('us2y').textContent,/4\.50%/);assert.match(f.card('us2y').textContent,/2026-11-25/);assert.equal(f.requests.length,1);
+  f.app.details.open=true;f.app.details.emit('toggle');assert.equal(f.stored.get('pcr-dashboard:rates-credit:expanded:v1'),'open');f.changeLanguage('en');assert.equal(f.app.details.open,true);
+});
+
+test('missing comparisons and source restrictions are visible rather than rendered as zero',async()=>{
+  const value=payload();value.items[0].change5dBp=null;value.items[0].comparison5dDate=null;
+  const f=await fixture({value});assert.match(f.card('us2y').textContent,/Insufficient comparison history/);assert.match(f.card('us2y').textContent,/—/);
+  assert.match(f.card('hy_oas').textContent,/Source permission required/);assert.match(f.card('hy_oas').textContent,/Data date · —/);assert(!f.card('hy_oas').textContent.includes('0.0 bp'));
+});
+
+test('blocked optional storage leaves the details and bilingual controls usable',async()=>{
+  const f=await fixture({blockedStorage:true});assert.equal(f.app.details.open,true);f.app.details.open=false;assert.doesNotThrow(()=>f.app.details.emit('toggle'));f.changeLanguage('zh');assert.match(f.app.root.textContent,/利率与信用环境/);
+  f.emit('pcr-access-change',{canRefresh:false});assert.equal(f.doc.getElementById('rates-credit-refresh').disabled,true);
+  await f.app.controller.load(true);assert.equal(f.requests.length,1);
+  f.emit('pcr-data-refresh');for(let n=0;n<8;n++)await Promise.resolve();assert.equal(f.requests.length,2);assert.equal(f.requests.at(-1).method,'GET');
+});
