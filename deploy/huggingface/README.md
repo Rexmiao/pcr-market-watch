@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.31): **v0.2.31**, published2026-11-29. An owner-only HY numerical card adds private in-memory values, actual observation dates and prior1/5-observation bp changes; guests retain TradingView and public HY API null. Source/package checks, actual HF deployment and original-data recovery are separate acceptance states. 当前源码及[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.31)为**v0.2.31**，已于2026-11-29发布；所有者私人HY数值卡采用进程内缓存、实际观察日及前1／5期bp变化，访客保持TradingView、公开HY API空值。源码／包、实际HF部署与原数据恢复分别验收。
+Current source: **v0.2.32 candidate**, correcting the private CSV path after the actual v0.2.31 source request returned404. The official path is `/graph/fredgraph.csv`; an independent200/schema check does not yet prove production collection. Latest published Windows remains [v0.2.31](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.31). Preserve all private/guest boundaries and earlier assets; actual HF deployment/source capture/recovery remain independent. 当前源码**v0.2.32候选**修正v0.2.31实际404的私人CSV路径，官方路径为`/graph/fredgraph.csv`；独立200／结构检查还不能证明生产采集成功。最新Windows仍[v0.2.31](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.31)，私人／访客边界和旧资产保持，实际HF部署／取源／恢复分别验收。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 
@@ -205,3 +205,10 @@ v0.2.30源码仅把高收益债报价从原101px预留框改为实测完整原�
 The hosted gateway authenticates the existing single owner before `/api/admin/hy-credit` GET or `/refresh` POST. GET reads only a separate process-memory cache; explicit refresh reads the fixed FRED BAMLH0A0HYM2 CSV with30-second coalescing/cooldown. Percent levels and1/5 prior-valid-observation changes in bp retain actual/comparison/check dates. Private responses are no-store; values enter no public payload/seed/cache/database/archive or release. Restart clears this personal cache; the owner refreshes it explicitly. Anonymous visitors keep the complete69px TradingView quote/optional500px chart and cannot invoke the private source. Logout/401 clears the owner's private view and stale responses cannot restore it. No new polling, schedule, migration, credential, hardware or raw-data redistribution right is introduced. Preserve all pre-existing original data through independent backup/pause/start/GET-only recovery before new HY collection.
 
 云端gateway先认证既有单一所有者，才处理`/api/admin/hy-credit` GET或`/refresh` POST。GET仅独立进程内缓存；显式更新固定FRED BAMLH0A0HYM2 CSV，30秒合并／冷却。数值以%显示、相对前1／5个有效观察的变化以bp显示，实际／比较／检查日期分开。私人响应no-store，数值不入公开payload／种子／缓存／数据库／归档或发行包。重启清空个人缓存，所有者显式再更新。匿名访客仍用完整69px TradingView报价／按需500px大图，不能调用私人来源。退出／401清除私人视图，过时响应不能复现。不新增轮询、定时、迁移、凭证、硬件或原始数据再分发权。先独立完成备份／暂停／启动／只GET原数据恢复，再新取HY。
+
+
+## v0.2.32: Official CSV Path Correction / 官方CSV路径修正
+
+Only the fixed source path changes from `/graph/graph.csv` (actual404) to `/graph/fredgraph.csv`. This new source version preserves the owner-only process-memory/no-store API, guest widget/public nulls, observation/bp calculations and all archives. A source200/schema test, actual authenticated refresh, anonymous isolation and original-data restoration require separate proofs; do not describe v0.2.31's failed source check as connected. Earlier release assets remain immutable.
+
+仅把固定来源路径从实际404的`/graph/graph.csv`修正为`/graph/fredgraph.csv`，作为新源码版本交付；所有者进程内／no-store API、访客组件／公开空值、观察／bp计算和所有归档保留。来源200／结构测试、实际认证更新、匿名隔离及原数据恢复分别举证，不把v0.2.31失败取源写成已接通。旧发行资产保持不可变。

@@ -1,8 +1,8 @@
-# Release and Installation Specification (v0.2.31 source and Windows release)
+# Release and Installation Specification (v0.2.32 candidate source)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
-The current source and published Windows installer are [v0.2.31](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.31), adding an owner-only HY numerical card. Public HY values remain restricted; only the authenticated single owner (or personal127.0.0.1 preview) has the separate in-memory numerical endpoint. Actual HF deployment and original-data recovery require independent evidence.
+The current source is v0.2.32 candidate, correcting the private FRED CSV source path after an actual404 in v0.2.31. The latest published Windows package remains [v0.2.31](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.31). Preserve its release, tag and checksums; do not relabel its source/fixture passes as successful production HY connectivity. A new installer, actual private source collection, HF deployment and original-data recovery need independent acceptance.
 
 The preceding public Windows release was [v0.2.30](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30), only fitting the complete native HY quote frame to69px without cropping branding; v0.2.29 adding native TradingView HY display with a lazy daily/MOM1/MOM5 chart and last-bar dates, while the raw HY API stays null without local-data sync; v0.2.28 added compact four-card rates and native Details, large/default core values retained and no visible subtitle; v0.2.27 added the separate rates/credit section with three numerical measures/HY permission link, basis-point changes/actual dates and the two-row six-quote layout; v0.2.26 shows the Lévy Quant tab icon; v0.2.25 starts every visit in English, keeps Chinese only for the current tab visit and uses an "EN | 中" slider; v0.2.24 has a clearer Gamma distribution-by-strike chart; v0.2.23 added a link back to the Lévy Quant main site; v0.2.22 made the sign-in page remember the language; v0.2.21 added custom-domain origin support; v0.2.20 added a Day/Night switch on top of v0.2.19, which added the dark theme, PCR snapshot strip and summary-table refresh on top of v0.2.18's Gamma/Max Pain, 30-day per-expiry archives/history and English-on-first-use runtime support. Personal databases, credentials and task configuration are not bundled. Historical v0.2.3 tags/assets remain unchanged.
 
@@ -500,3 +500,13 @@ The v0.2.31 source is implemented and its Windows package is published. Source/t
 
 
 v0.2.31 actual Windows release: all three CI workflows succeeded, with publication at2026-11-29T12:50:50Z (07:50:50 New York) from tag/target commit [9ec748721d8ac01ddfc27034f3a1daac29646148](https://github.com/Rexmiao/pcr-market-watch/commit/9ec748721d8ac01ddfc27034f3a1daac29646148). The ZIP is3,871,906bytes with SHA-256 `7090bab5b530244fbc6fa8690690a784a789604da51d10c8b374a16590efe1f8`, matching the published checksum. All255 ZIP entries passed CRC/privacy checks and17 key files matched tagged source. The v0.2.30 and earlier assets remain unchanged. This proves the fixed Windows release, not actual HF deployment or original-data recovery; those require independent production checks before any new private HY refresh.
+
+
+## v0.2.32: Correct official private CSV source delivery
+
+| ID | Delivery and acceptance |
+| --- | --- |
+| REL-052-001 | Deliver RATES-032's one-path source fix as a new executable version: `/graph/fredgraph.csv` replaces the404 `/graph/graph.csv`. Preserve all v0.2.31 owner/guest, numerical/date, cache and security behavior. Do not overwrite v0.2.31 tags, ZIPs or checksums, and keep failed live-source evidence distinct from the published package's mocked tests. |
+| REL-052-002 | Verify the exact fixed path with a regression assertion, affected tests/build/validate and an actual official200/schema check. After latest-data backup, confirmed PAUSED, new source upload/start and GET-only original-data recovery, perform an explicit owner-only HY refresh and verify dates/comparisons without publishing its raw data. Source connectivity, actual authenticated cloud capture, anonymous isolation, immutable installer and bilingual docs each have separate evidence. No new archive/schedule/performance task or paid resource. |
+
+v0.2.32 remains candidate until actual publication; the confirmed earlier release records stay unchanged. The correct endpoint's200 check alone does not establish cloud collection success.

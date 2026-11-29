@@ -48,7 +48,7 @@ export function createAdminHyCreditHandler({fetcher=(...args)=>fetch(...args),no
     try{
       const through=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now()));
       const start=new Date(through+'T00:00:00Z');start.setUTCDate(start.getUTCDate()-180);
-      const source=new URL('https://fred.stlouisfed.org/graph/graph.csv');source.searchParams.set('id',SERIES);source.searchParams.set('cosd',start.toISOString().slice(0,10));source.searchParams.set('coed',through);
+      const source=new URL('https://fred.stlouisfed.org/graph/fredgraph.csv');source.searchParams.set('id',SERIES);source.searchParams.set('cosd',start.toISOString().slice(0,10));source.searchParams.set('coed',through);
       const response=await fetcher(source.href,{headers:{accept:'text/csv'},redirect:'error',signal:AbortSignal.timeout(15000)});
       const rows=parseAdminHyCsv(await boundedText(response),{through});
       item=observationItem(rows,new Date(now()).toISOString());lastRefresh='updated';lastError=null;
