@@ -1,7 +1,7 @@
 // Provider-owned documents render the HY observations. The application never
 // reads, transforms, proxies or stores data from these cross-origin frames.
 export const HY_CREDIT_SYMBOL='FRED:BAMLH0A0HYM2';
-export const HY_QUOTE_HEIGHT=101;
+export const HY_QUOTE_HEIGHT=69;
 export const HY_CHART_HEIGHT=500;
 export const HY_CREDIT_LINK='https://www.tradingview.com/symbols/FRED-BAMLH0A0HYM2/';
 

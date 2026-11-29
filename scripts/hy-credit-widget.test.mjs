@@ -18,7 +18,7 @@ test('fixed provider URLs retain the raw FRED daily series and absolute Momentum
 
 test('normal updates preserve the live quote frame and do not create a hidden chart',()=>{
   const f=fixture();f.widget.update({quoteVisible:true,chartVisible:false,language:'en',theme:'dark'});const quote=f.widget.frames.quote;
-  assert.equal(f.created.length,1);assert.equal(f.widget.frames.chart,null);assert.equal(quote.tagName,'IFRAME');assert.equal(quote.height,'101');assert.equal(quote.loading,'lazy');assert.match(quote.title,/TradingView/);
+  assert.equal(f.created.length,1);assert.equal(f.widget.frames.chart,null);assert.equal(quote.tagName,'IFRAME');assert.equal(quote.height,'69');assert.equal(quote.loading,'lazy');assert.match(quote.title,/TradingView/);
   f.widget.update({quoteVisible:true,chartVisible:false,language:'en',theme:'dark'});assert.equal(f.widget.frames.quote,quote);assert.equal(f.created.length,1);
   f.widget.update({quoteVisible:true,chartVisible:true,language:'en',theme:'dark'});assert.equal(f.widget.frames.quote,quote);assert.equal(f.created.length,2);assert.equal(f.widget.frames.chart.height,'500');
   f.widget.update({quoteVisible:true,chartVisible:false,language:'en',theme:'dark'});assert.equal(f.widget.frames.chart,null);assert.equal(f.widget.frames.quote,quote);assert.equal(f.created.length,2);

@@ -191,3 +191,10 @@ v0.2.29源码通过TradingView官方跨域原生组件展示`FRED:BAMLH0A0HYM2`�
 本项目不读取跨域报价、不调用组件内部数据接口、不代理受限数据集或归档HY原始数据；自有HY API仍为`permission_required`／null，与供应商展示独立。政府利率API及个人数据保持。展开图表才启动第三方请求，关闭清除图表iframe；中英／主题切换保留这一边界。这是免费供应商原生展示，不是ICE原始数据自由再分发许可。v0.2.29 Windows实际发行已独立验证，云端恢复另行验收。
 
 [TradingView widgets / 官方组件](https://www.tradingview.com/widget/) · [Widget data rules / 数据规则](https://www.tradingview.com/widget-docs/faq/data/) · [Attribution terms / 标识条款](https://www.tradingview.com/policies/)
+
+
+## v0.2.30 Candidate: Complete Native Quote Fit / 候选：完整原生报价贴合
+
+The candidate source reduces only the high-yield quote frame from the former101px reserved space to the measured complete native69px height. Configuration, iframe and CSS agree. It removes the unused white band without masks, overlays, hidden overflow, missing quote values or clipped TradingView branding. The daily chart stays500px; all v0.2.29 data, provider, language/theme, API, lifecycle, refresh and archive rules remain. Local geometry/screenshots, actual cloud publication and original-data restoration require separate evidence. Existing release assets are immutable.
+
+候选源码仅把高收益债报价从原101px预留框改为实测完整原生69px，配置、iframe和CSS一致；去掉无用白条，不用遮罩、覆盖、隐藏溢出，不丢报价、不裁TradingView标识。日线图仍500px，v0.2.29的数据、供应商、中英／主题、API、生命周期、更新及归档规则保持。本机几何／截图、实际云端发布与原数据恢复分别验收，旧发行资产保留。

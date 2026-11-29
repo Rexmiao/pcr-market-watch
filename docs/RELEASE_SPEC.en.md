@@ -1,4 +1,4 @@
-# Release and Installation Specification (v0.2.29 source and Windows release)
+# Release and Installation Specification (v0.2.30 source candidate; v0.2.29 Windows release)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
@@ -475,3 +475,10 @@ v0.2.29 actual release record: all three CI workflows succeeded, with publicatio
 | REL-049-001 | Deliver RATES-029/RUI-029's native TradingView Single Ticker HY card, default-closed chart/dates/changes details and daily D plus MOM1/5. Use direct vendor-origin iframes with branding, loading the large chart on expansion and clearing on close. Inject no host-page third-party JavaScript, read no internal API/cross-origin values, and sync/persist no HY raw data. Preserve the three government sources/API. |
 | REL-049-002 | Verify raw OAS percent, absolute MOM percentage points and0.01pp=1bp help, with fifth-prior intervals based on vendor bars rather than trading days. Read the latest actual date from last-bar hover, never the bottom-right clock. If unavailable, provide links/help without invented values. Check actual anonymous native price/MOM/date, both languages/themes, phones/960px, lazy-open/clear/reopen, attribution and no site POST/HY storage. |
 | REL-049-003 | `/api/rates-credit` continues to provide three government numerical measures plus hy_oas permission_required/null. Free widget display grants neither raw redistribution rights nor four site-owned APIs. Update paired Product/Release specs, three READMEs and related showcase links while preserving credentials/private databases/tasks/old release assets. Add no local HY-data sync, migration, background task or paid resource. Record publication, source fixtures, actual vendor checks and production recovery separately. |
+
+## v0.2.30 candidate: HY quote frame-height delivery
+
+| ID | Delivery and acceptance |
+| --- | --- |
+| REL-050-001 | Deliver only RUI-030's actual HY quote iframe height fit, with the full native price/TradingView branding intact, without cropping, masking or scaling. Preserve the500px detail chart and v0.2.29 data, MOM/date, API and permission rules; introduce no sync, source collection or background task. |
+| REL-050-002 | Update paired Product/Release specs and all three READMEs, recording measured complete height, native-browser screenshots and relevant tests. The actual Windows release remains v0.2.29; v0.2.30 source awaits verification. Actual new-package/HF publication and recovery require separate evidence. Preserve v0.2.29/earlier tags, ZIPs and checksum manifests. |

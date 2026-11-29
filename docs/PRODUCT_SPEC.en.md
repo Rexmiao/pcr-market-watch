@@ -917,3 +917,12 @@ This iteration adds the display path supplied by TradingView's official free wid
 | RUI-029-005 | Verify no large chart before expansion, D plus MOM1/5 on open, clearing on close, reopen, keyboard/touch and both languages/themes. In a real anonymous browser check external price, last-bar date and absolute MOM changes, with no internal-API calls, cross-origin extraction, HY persistence or site POST. Phones/960px keep core content and attribution. Separate source fixtures, actual vendor checks and production deployment records. |
 
 v0.2.29 local source prototype: an actual anonymous browser showed the native quote and TradingView attribution in154/190px card slots. Native D-bar/MOM1/MOM5 output matched the corresponding official-source observation changes. Ordinary hover on the last bar showed2026-11-26 on the bottom axis, matching the latest official date in that check. This records prototype configuration/date/boundary validation without copying an HY dataset or hard-coding that date into the page; it establishes neither production deployment nor ongoing vendor availability.
+
+## v0.2.30 candidate: HY quote frame fit
+
+The Windows release remains v0.2.29. This iteration only removes surplus space around the native HY quote iframe; actual-browser acceptance determines the exact complete height. Candidate source establishes neither a new release nor a cloud update.
+
+| ID | Interface and acceptance |
+| --- | --- |
+| RUI-030-001 | Adjust only the actual HY Single Ticker iframe height to fit the complete native black widget and remove extra whitespace. Use measured full-content height rather than masking, clipping, overflow crops, overlays, scaling or hiding price/branding to create a compact appearance. Keep native TradingView attribution/links visible and all quote content intact. |
+| RUI-030-002 | Preserve all v0.2.29 data and behavior: the expanded daily chart remains500px, with MOM1/5, last-bar dates, lazy-open/clear Details, both languages/themes and the government-three/HY API boundary unchanged. Actual browsers must show the complete widget at relevant widths, reduced surplus white space, intact attribution and no page overflow. Record actual frame height/screenshots separately, changing no source requests, permissions, archives or sync behavior. |
