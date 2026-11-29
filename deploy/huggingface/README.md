@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.27): **v0.2.27**, published 2026-11-29 with rates/credit and the two-row quote layout. The first three numerical measures are government yields/spread; HY OAS remains permission-required. Cloud deployment/recovery needs independent acceptance. Historical tags/ZIPs/checksums stay unchanged. 当前源码及[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.27)为**v0.2.27**，已于2026-11-29发布利率／信用与行情两行布局；前三项为政府收益率／期限利差数值，HY OAS仍需来源许可。云端部署／恢复以独立验收记录为准，历史标签／ZIP／校验值保留。
+Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.28): **v0.2.28**, published 2026-11-29. Rates & Credit Conditions remains above Market Overview in a compact four-card desktop/two-column phone layout, with large values and expandable Details instead of a subtitle. Government data and the HY OAS permission boundary are unchanged. Cloud deployment/recovery needs independent acceptance. Historical tags/ZIPs/checksums stay unchanged. 当前源码及[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.28)为**v0.2.28**，已于2026-11-29发布紧凑利率区块：仍在行情概览上方，桌面四卡横排、手机两列，保留大数字、去掉副标题，长说明可展开。政府数据及HY OAS许可边界保持；云端部署／恢复以独立验收记录为准，历史标签／ZIP／校验值保留。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 
