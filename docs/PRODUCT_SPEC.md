@@ -4,7 +4,7 @@
 
 日期：2026-11-29。范围：当前项目的自选名单、分组、PCR数据及变化摘要、历史比较、Gamma／Max Pain模型参考、利率与信用背景、本机与HF云端只读行情／每日OI诊断，以及GitHub Pages双语介绍页和文档入口。本文描述源码行为与本轮验收要求；源码完成、测试通过、本地运行和线上发布是不同状态。
 
-当前源码状态（2026-11-29）：v0.2.33候选新增每日HY持久归档，并按用户明确指示开放数值／历史；v0.2.32标签／资产不改，源码、真实取源、发布、实际定时执行和原数据恢复分别举证。
+当前源码及Windows发行（2026-11-29）：v0.2.33已实现每日HY持久历史及按用户明确指示启用公开数值卡。原发行资产不改；实际云端恢复、取源和日后定时执行须另行验证并记录证据。
 
 维护要求：每次功能、数据口径或发布方式变更，同一批改动必须更新相关中英文 Spec；具体文档分工及完成条件见 [项目维护规则](../AGENTS.md)。
 
@@ -957,16 +957,16 @@ v0.2.31源码已实现并发布Windows包，增加用户要求的个人／内部
 
 ## v0.2.33：每日高收益债历史与公开数值卡
 
-候选源码按用户明确确认启用公开数值／历史，不声称维护者独立核实ICE书面许可；以下仅替代v31／32手动、进程内及仅管理员显示限制，其他私有权限不变。
+本版按用户明确确认启用公开数值／历史，不声称维护者独立核实ICE书面许可；以下仅替代v31／32手动、进程内及仅管理员显示限制，其他私有权限不变。
 
 | ID | 数据、接口与验收 |
 | --- | --- |
 | HYARCH-033-001 | 固定FRED BAMLH0A0HYM2 `/graph/fredgraph.csv`、有界请求、真实源日期；不是TradingView提取，不用政府债／ETF价格替代OAS。仅公开规范化数值／日期／变化，原始CSV和完整数据库私有。 |
 | HYARCH-033-002 | 每次成功查询追加不可覆盖SQLite快照，保留美东queryDate、capturedAt、firstSeenAt、源日期和本次观察行；修订另存。历史选查询日最后成功快照，缺日不前填／置零；首次查询带回的过往源行不冒充当时已采或可交易。 |
-| HYARCH-033-003 | 默认每日18:00 America/New_York并处理夏令时；首次可bootstrap，重启／唤醒补当前到期检查，休眠不执行、不补造过去；manual／bootstrap／catch_up／scheduled分别留证，计划不是实际执行。 |
-| HYARCH-033-004 | 公共GET `/api/hy-credit`、`/history/index`、`/history?date=YYYY-MM-DD`、`/daily`只读精简投影；POST `/refresh`保留空JSON／有界／冷却合并。`/api/admin/hy-credit`别名认证；公开不含原始rows、captureId、mode、runId／完整lastRun，管理员诊断不下放，任一路由不导出CSV。 |
+| HYARCH-033-003 | 默认每日18:00 America/New_York并处理夏令时；首次可bootstrap，重启／唤醒补当前到期检查，休眠不执行、不补造过去；manual／bootstrap／catch_up／scheduled分别留证，计划不是实际执行；自动每日最多3次、间隔15分钟，manual／public刷新不占自动重试额度，也不取消尚未到时的18:00采集。 |
+| HYARCH-033-004 | 公共GET `/api/hy-credit`、`/history/index`、`/history?date=YYYY-MM-DD`、`/daily`只读精简投影；POST `/refresh`保留空JSON／有界／冷却合并。`/api/admin/hy-credit`别名认证；公开不含原始rows、captureId、mode、runId／完整lastRun，管理员诊断不下放，任一路由不导出CSV。PCR_HY_PUBLIC_DISPLAY未设时跟随PCR_PUBLIC_VIEW，显式0关闭、1开启；通用PUBLIC_VIEW默认0，本次部署启用访客查看。 |
 | HYARCH-033-005 | 当前／历史均为OAS百分数和前1／5有效公布观察之差×100 bp，0.01个百分点=1bp；不是相对涨跌／平均。用所选快照当时的行计算，不以后来修订补写；不足为null，源日／比较日／查询时分开。 |
-| HYARCH-033-006 | 私人SQLite及既有Bucket备份包含快照／runs／state；重启后GET核对内容和原始时钟，不重抓冒称恢复。不把DB／CSV放入公开源码／种子／安装包，保留OI／结构归档，不升级收费资源。 |
+| HYARCH-033-006 | 私人SQLite及既有Bucket备份包含快照／runs／state；重启后GET核对内容和原始时钟，不重抓冒称恢复。migration0009加入hy_credit_snapshots／runs／state；不把DB／CSV放入公开源码／种子／安装包，保留OI／结构归档，不升级收费资源。 |
 | RUI-033-001 | 全部访客显示自有数字卡，不加载HY TradingView报价／图表iframe，保留来源链接；HY独立投影，不混入政府公共缓存。保留紧凑4／2列、大数字、英文初访／会话中文。 |
 | RUI-033-002 | 独立“高收益债历史”默认折叠，选已存查询日，看值／bp／实际数据日／比较日／采集与首次见到时间；不重置PCR日期，区分缺失／失败／保留。 |
 | RUI-033-003 | 显示下次计划／运行状态及休眠限制，访客仅安全摘要，详细诊断需登录；退出／401及异步旧响应清理私有诊断，公共值仍可读，不新增连续行情轮询／性能维护。 |

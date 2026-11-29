@@ -1,8 +1,8 @@
-# Release and Installation Specification (v0.2.33 candidate source)
+# Release and Installation Specification (v0.2.33 source and Windows release)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
-Candidate v0.2.33 adds daily durable HY history and public numerical cards. Latest published Windows release remains v0.2.32. Protect existing data, source dates, backups and immutable historical artifacts; cloud publication/execution are separately verified.
+v0.2.33 source and the fixed Windows package implement daily HY history and public numerical cards; prior tags/assets stay immutable. Actual cloud collection, original-data recovery and later scheduled execution remain separate evidence.
 
 The preceding public Windows release was [v0.2.30](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30), only fitting the complete native HY quote frame to69px without cropping branding; v0.2.29 adding native TradingView HY display with a lazy daily/MOM1/MOM5 chart and last-bar dates, while the raw HY API stays null without local-data sync; v0.2.28 added compact four-card rates and native Details, large/default core values retained and no visible subtitle; v0.2.27 added the separate rates/credit section with three numerical measures/HY permission link, basis-point changes/actual dates and the two-row six-quote layout; v0.2.26 shows the Lévy Quant tab icon; v0.2.25 starts every visit in English, keeps Chinese only for the current tab visit and uses an "EN | 中" slider; v0.2.24 has a clearer Gamma distribution-by-strike chart; v0.2.23 added a link back to the Lévy Quant main site; v0.2.22 made the sign-in page remember the language; v0.2.21 added custom-domain origin support; v0.2.20 added a Day/Night switch on top of v0.2.19, which added the dark theme, PCR snapshot strip and summary-table refresh on top of v0.2.18's Gamma/Max Pain, 30-day per-expiry archives/history and English-on-first-use runtime support. Personal databases, credentials and task configuration are not bundled. Historical v0.2.3 tags/assets remain unchanged.
 
@@ -523,4 +523,6 @@ v0.2.32 actual Windows release: all three CI workflows succeeded, with publicati
 | REL-053-002 | Enable public numbers at the user's explicit instruction without claiming independently verified ICE permission. Public routes are slim, no TV; detailed diagnostics remain authenticated. Retain separate tests/anonymous HTTP/real-browser/history/backup/later scheduled evidence. CPU Basic sleep stops execution; no paid Jobs/keepalive/upgrade. |
 | REL-053-003 | Publish v0.2.33 for new behavior, preserving v32/earlier tags/ZIP/SHA. Sync bilingual Specs/README/showcase/D source while retaining private config. Check real source,1/5 units, original dates, durable restart and EN/ZH layouts; mocks or Windows packaging do not prove cloud operation. |
 
-v0.2.33 is a candidate; record actual release/cloud evidence only after verification, never claim future18:00 execution.
+The v0.2.33 source is implemented and its Windows package is published; cloud recovery/capture and actual later18:00 execution require independent evidence.
+
+v0.2.33 actual Windows release: all three CI workflows passed; publication2026-11-29T13:35:47Z (08:35:47 New York), fixed tag/target [db27563ec2551784f6bba615c26f84b8b959251c](https://github.com/Rexmiao/pcr-market-watch/commit/db27563ec2551784f6bba615c26f84b8b959251c). ZIP3,892,569bytes, SHA-256 `993ba9d5461fbc6d70331248cc1153c3df7d0eb18746d4f057a746e333812c0a`; all260 entries passed CRC/privacy and fixed-source checks. v0.2.32 and earlier tags/assets remain unchanged. This proves the immutable Windows package, not actual HF capture/recovery or a future18:00 execution.

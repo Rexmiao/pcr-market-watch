@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source: **v0.2.33 candidate** adds daily HY persistence and a native public numerical/history projection at the owner’s explicit instruction. Private database/raw CSV and owner diagnostics remain separated. CPU Basic sleep and18:00 New York scheduling do not imply guaranteed wall-clock execution. 发布／恢复另验；此前Windows v0.2.32保持原样。
+Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.33): **v0.2.33**, published2026-11-29. Daily18:00 New York HY capture and durable query-day history support native public cards at the user’s explicit instruction. Database/raw CSV/owner diagnostics remain private. CPU Basic sleep delays current capture until wake. Actual HF publication, source collection and original-data recovery are independent acceptance states. 当前源码与Windows为v0.2.33，公开数值按用户指示启用；真实HF发布／取源／恢复及后续定时执行分别验收。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 
@@ -216,6 +216,6 @@ Only the fixed source path changes from `/graph/graph.csv` (actual404) to `/grap
 
 ## v0.2.33: HY daily archive / 高收益债每日历史
 
-Candidate: fixed FRED daily observations persist in private SQLite; visitors see native values and stored query-day history under the user’s explicit public-display instruction. Raw CSV/DB and owner diagnostics stay private. Daily18:00 New York capture, bootstrap and current wake catch-up do not fabricate missed days; CPU Basic sleep prevents execution until wake. Backup/restart evidence and actual future scheduled execution remain independent. No paid resource or keepalive.
+This version persists fixed FRED daily observations in private SQLite; visitors see native values and stored query-day history under the user’s explicit public-display instruction. Raw CSV/DB and owner diagnostics stay private. Daily18:00 New York capture, bootstrap and current wake catch-up do not fabricate missed days; CPU Basic sleep prevents execution until wake. Backup/restart evidence and actual future scheduled execution remain independent. No paid resource or keepalive.
 
-候选：固定FRED观察保存私人SQLite，按用户明确确认启用访客数值与已存查询日历史；原始CSV／DB和管理员诊断仍私有。每日18:00美东、首次采集及唤醒补当前不补造过去，CPU Basic休眠期间不执行。备份／重启与未来真实定时执行分别验收，不启付费／保活。
+本版固定FRED观察保存私人SQLite，按用户明确确认启用访客数值与已存查询日历史；原始CSV／DB和管理员诊断仍私有。每日18:00美东、首次采集及唤醒补当前不补造过去，CPU Basic休眠期间不执行。备份／重启与未来真实定时执行分别验收，不启付费／保活。
