@@ -9,7 +9,7 @@ const source=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const inside=(parent,path)=>{const value=relative(parent,path);return value===''||!value.startsWith('..')&&!isAbsolute(value);};
 const denied=/^(?:\.env(?:\..*)?|.*\.(?:sqlite(?:3)?(?:-.*)?|db(?:-.*)?|dpapi|log|pem|key)|config\.json)$/i;
 const roots=['Dockerfile','.dockerignore','.gitignore','package.json','package-lock.json','LICENSE','AGENTS.md','README.en.md','README.zh-CN.md','start.cmd','start-local.mjs','drizzle.config.ts','.openai/hosting.json','deploy/huggingface/README.md','site/assets/dashboard.png','site/assets/history.png','site/assets/demo.gif'];
-const dirs={scripts:new Set(['.mjs','.py','.ps1']),worker:new Set(['.js']),web:new Set(['.html','.js','.css','.json']),drizzle:new Set(['.sql','.json']),docs:new Set(['.md']),db:new Set(['.ts'])};
+const dirs={scripts:new Set(['.mjs','.py','.ps1']),worker:new Set(['.js']),web:new Set(['.html','.js','.css','.json','.svg']),drizzle:new Set(['.sql','.json']),docs:new Set(['.md']),db:new Set(['.ts'])};
 
 export async function prepareHfSource(outputDirectory){
   if(typeof outputDirectory!=='string'||!isAbsolute(outputDirectory))throw Error('HF_OUTPUT_MUST_BE_ABSOLUTE');
