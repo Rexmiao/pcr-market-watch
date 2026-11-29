@@ -845,7 +845,7 @@ v0.2.14本阶段验证补充：后端14项、前端11项、新浏览器夹具19�
 | UI-019-013 | 登录页记住语言（v0.2.22）：私人工作台登录页与私人页面登录框跟随应用中最后使用的语言（经`pcr-lang`功能cookie），`?lang=`优先，首次无选择仍默认英文。规则见Release Spec REL-042。（v0.2.25起取消，登录页只按`?lang=`选语言，见UI-019-016。） |
 | UI-019-014 | 主站入口（v0.2.23）：全部应用页面导航最前面为指向 https://levyquant.ai/ 的“Lévy Quant 主站”（英文“Lévy Quant”）链接。规则见Release Spec REL-043。 |
 | UI-019-015 | 伽马分布图对比度（v0.2.24）：按行权价分布图Call／Put柱同列重叠加宽，夜间配色提亮、网格调暗，菱形与墙／现价标签更清晰；日间保留原配色。规则见Release Spec REL-044。 |
-| UI-019-016 | 默认英文、中文不跨访问保留与语言滑块（v0.2.25，按用户2026-11-29跨项目规则；本机已实现并测试，未发布）：每次新访问先显示英文，不按浏览器或系统语言切换。切到中文只在当前标签页本次访问有效（`sessionStorage`：应用`pcr-dashboard:language:session:v1`、介绍页`pcr-market-watch:site-language:session:v1`），同一标签页刷新与站内跳转仍为中文；关闭标签页或浏览器、退出后再登录均回到英文。不写`localStorage`、cookie、账户或服务器。页面加载时删除旧永久键`pcr-dashboard:language:v1`、`pcr-market-watch:site-language:v1`，并按原属性（Lax及内嵌分区两种）让旧`pcr-lang` cookie过期。`?lang=zh`直达链接可打开中文，同样只记在本次访问；应用内“管理员登录”链接带当前语言，登录页（无脚本）只按`?lang=`选语言，忽略残留cookie。整体市场Cboe面板跟随`getLanguage()`，默认英文（原先读旧键并回退中文）。语言切换改为“EN｜中”滑块：两端常显，滑块位于当前语言下，点击另一端、点击当前端或横向滑动均可切换，适用于全部6个应用页面与介绍页；登录页保持无脚本的链接形式。规则见Release Spec REL-045。 |
+| UI-019-016 | 默认英文、中文不跨访问保留与语言滑块（v0.2.25，按用户2026-11-29跨项目规则；2026-11-29已发布）：每次新访问先显示英文，不按浏览器或系统语言切换。切到中文只在当前标签页本次访问有效（`sessionStorage`：应用`pcr-dashboard:language:session:v1`、介绍页`pcr-market-watch:site-language:session:v1`），同一标签页刷新与站内跳转仍为中文；关闭标签页或浏览器、退出后再登录均回到英文。不写`localStorage`、cookie、账户或服务器。页面加载时删除旧永久键`pcr-dashboard:language:v1`、`pcr-market-watch:site-language:v1`，并按原属性（Lax及内嵌分区两种）让旧`pcr-lang` cookie过期。`?lang=zh`直达链接可打开中文，同样只记在本次访问；应用内“管理员登录”链接带当前语言，登录页（无脚本）只按`?lang=`选语言，忽略残留cookie。整体市场Cboe面板跟随`getLanguage()`，默认英文（原先读旧键并回退中文）。语言切换改为“EN｜中”滑块：两端常显，滑块位于当前语言下，点击另一端、点击当前端或横向滑动均可切换，适用于全部6个应用页面与介绍页；登录页保持无脚本的链接形式。规则见Release Spec REL-045。 |
 
 | 编号 | v0.2.19候选验收 |
 | --- | --- |
