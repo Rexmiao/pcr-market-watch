@@ -4,7 +4,7 @@
 
 日期：2026-11-29。范围：当前项目的自选名单、分组、PCR数据及变化摘要、历史比较、Gamma／Max Pain模型参考、利率与信用背景、本机与HF云端只读行情／每日OI诊断，以及GitHub Pages双语介绍页和文档入口。本文描述源码行为与本轮验收要求；源码完成、测试通过、本地运行和线上发布是不同状态。
 
-当前源码状态（2026-11-29）：v0.2.32候选将固定私人HY CSV地址从`/graph/graph.csv`（实际404）修正为`/graph/fredgraph.csv`。此前[Windows v0.2.31](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.31)已发布，但其mock来源／包检查不证明生产HY真实取源成功。所有者／访客边界、单位、日期和进程缓存行为不变；修正后的真实来源、新包、云端部署和原数据恢复分别举证，旧标签／资产保持。见[发布规格](RELEASE_SPEC.md)。
+当前发布状态（2026-11-29）：[Windows v0.2.32](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.32)已发布，修正私人HY固定CSV地址，由实际404的`/graph/graph.csv`改为`/graph/fredgraph.csv`。保留v0.2.31发行及真实取源失败证据，其mock／包测试不证明生产采集成功。所有者／访客、单位／日期及进程缓存规则保持；修正来源、固定包、实际云端采集和原数据恢复分别验收。旧标签／资产保持，见[发布规格](RELEASE_SPEC.md)。
 
 维护要求：每次功能、数据口径或发布方式变更，同一批改动必须更新相关中英文 Spec；具体文档分工及完成条件见 [项目维护规则](../AGENTS.md)。
 

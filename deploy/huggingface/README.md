@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source: **v0.2.32 candidate**, correcting the private CSV path after the actual v0.2.31 source request returned404. The official path is `/graph/fredgraph.csv`; an independent200/schema check does not yet prove production collection. Latest published Windows remains [v0.2.31](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.31). Preserve all private/guest boundaries and earlier assets; actual HF deployment/source capture/recovery remain independent. 当前源码**v0.2.32候选**修正v0.2.31实际404的私人CSV路径，官方路径为`/graph/fredgraph.csv`；独立200／结构检查还不能证明生产采集成功。最新Windows仍[v0.2.31](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.31)，私人／访客边界和旧资产保持，实际HF部署／取源／恢复分别验收。
+Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.32): **v0.2.32**, published2026-11-29, correcting the private source CSV to `/graph/fredgraph.csv` after the real v0.2.31 request returned404. All owner/guest and date/bp rules remain; actual HF deployment/source collection/original-data recovery need separate acceptance. Earlier tags/assets remain immutable. 当前源码及[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.32)为**v0.2.32**，已于2026-11-29发布；修正v0.2.31实际404的私人来源为`/graph/fredgraph.csv`，所有者／访客和日期／bp规则保持。实际HF部署／取源／原数据恢复独立验收，旧标签／资产保持不可变。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 
