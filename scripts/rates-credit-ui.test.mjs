@@ -59,6 +59,12 @@ class Element{
   querySelector(selector){return this.children.find(child=>child.tagName.toLowerCase()===selector)||null;}
 }
 const walk=(node,predicate)=>{if(predicate(node))return node;for(const child of node.children){const found=walk(child,predicate);if(found)return found;}return null;};
+async function settle(controller){
+  // Response body parsing can finish on a later event-loop turn across Node
+  // versions. Wait for the operation, rather than a fixed microtask count.
+  for(let attempt=0;attempt<100&&controller.state.busy;attempt++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(controller.state.busy,false,'The fixture request must finish before UI assertions.');
+}
 async function fixture({value=payload(),saved=null,blockedStorage=false}={}){
   let language='en',clock=1000;const main=new Element('main'),sentinel=new Element('div'),overview=new Element('section'),pcr=new Element('section');sentinel.id='market-sentinel';sentinel.className='market-overview-sentinel';overview.id='market-overview';pcr.id='pcr-summary';main.append(sentinel,overview,pcr);
   const requests=[],stored=new Map(),events={},timers=new Map();let sequence=0;
@@ -71,7 +77,7 @@ async function fixture({value=payload(),saved=null,blockedStorage=false}={}){
   let source=fs.readFileSync(new URL('../web/rates-credit.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/^export /gm,'');
   source+='\nglobalThis.mountUi=mountRatesCredit;';vm.runInContext(source,context);
   const app=context.mountUi({document:doc,window:win,storage,fetcher,now:()=>clock});
-  for(let n=0;n<8;n++)await Promise.resolve();
+  await settle(app.controller);
   return {app,main,doc,requests,stored,timers,changeLanguage(next){language=next;for(const callback of events['pcr-language-change']||[])callback();},emit(name,detail){for(const callback of events[name]||[])callback({detail});},advance(ms){clock+=ms;},card:id=>walk(app.root,node=>node.dataset.ratesCredit===id)};
 }
 
@@ -101,5 +107,5 @@ test('blocked optional storage leaves the details and bilingual controls usable'
   const f=await fixture({blockedStorage:true});assert.equal(f.app.details.open,true);f.app.details.open=false;assert.doesNotThrow(()=>f.app.details.emit('toggle'));f.changeLanguage('zh');assert.match(f.app.root.textContent,/利率与信用环境/);
   f.emit('pcr-access-change',{canRefresh:false});assert.equal(f.doc.getElementById('rates-credit-refresh').disabled,true);
   await f.app.controller.load(true);assert.equal(f.requests.length,1);
-  f.emit('pcr-data-refresh');for(let n=0;n<8;n++)await Promise.resolve();assert.equal(f.requests.length,2);assert.equal(f.requests.at(-1).method,'GET');
+  f.emit('pcr-data-refresh');await settle(f.app.controller);assert.equal(f.requests.length,2);assert.equal(f.requests.at(-1).method,'GET');
 });
