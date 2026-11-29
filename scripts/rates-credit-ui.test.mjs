@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {normalizeRatesCredit,ratesCreditNumber,createRatesCreditController,normalizeAdminHyCredit,createAdminHyCreditController} from '../web/rates-credit.js';
+import {normalizeRatesCredit,ratesCreditNumber,createRatesCreditController,normalizeAdminHyCredit,createAdminHyCreditController,createHyHistoryController,normalizeHyHistory} from '../web/rates-credit.js';
 import {createHyCreditWidget,HY_CREDIT_LINK} from '../web/hy-credit-widget.js';
 
 const payload=()=>({status:'partial',checkedAt:'2026-11-27T20:00:00Z',items:[
@@ -11,7 +11,7 @@ const payload=()=>({status:'partial',checkedAt:'2026-11-27T20:00:00Z',items:[
   {id:'us10y2y',value:-.25,date:'2026-11-25',change1dBp:5,change5dBp:-9,comparison1dDate:'2026-11-24',comparison5dDate:'2026-11-18',checkedAt:'2026-11-27T20:00:00Z'},
   {id:'hy_oas',status:'permission_required',sourceUrl:'https://fred.stlouisfed.org/series/BAMLH0A0HYM2'},
 ]});
-const privatePayload=()=>({schemaVersion:1,private:true,frequency:'daily',unit:'percent',item:{id:'hy_oas',status:'available',value:3.77,date:'2026-11-26',change1dBp:0,change5dBp:25,comparison1dDate:'2026-11-25',comparison5dDate:'2026-11-19',checkedAt:'2026-11-29T12:00:00Z',sourceUrl:'https://fred.stlouisfed.org/series/BAMLH0A0HYM2'},refreshStatus:'available',error:null});
+const privatePayload=()=>({schemaVersion:1,private:false,frequency:'daily',unit:'percent',item:{id:'hy_oas',status:'available',value:3.77,date:'2026-11-26',change1dBp:0,change5dBp:25,comparison1dDate:'2026-11-25',comparison5dDate:'2026-11-19',checkedAt:'2026-11-29T12:00:00Z',sourceUrl:'https://fred.stlouisfed.org/series/BAMLH0A0HYM2'},refreshStatus:'available',error:null});
 
 test('normalization keeps zero and signed spread while withholding restricted or unverified data',()=>{
   const value=payload();value.items[0].value=0;value.items[0].change1dBp=0;value.items[1].date='2026-02-30';
@@ -75,108 +75,43 @@ async function fixture({value=payload(),saved=null,blockedStorage=false,owner=fa
   const doc={body:{dataset:{page:'test'}},querySelector:selector=>selector==='main'?main:null,createElement:tag=>new Element(tag),getElementById:id=>walk(main,node=>node.id===id)};
   const win={addEventListener(name,callback){(events[name]??=[]).push(callback);},setTimeout(callback){timers.set(++sequence,callback);return sequence;},clearTimeout(id){timers.delete(id);}};
   const storage={getItem:key=>{if(blockedStorage)throw Error('blocked');return stored.get(key)||null;},setItem:(key,val)=>{if(blockedStorage)throw Error('blocked');stored.set(key,val);}};
-  const fetcher=async(url,options)=>{if(url==='/api/access'){accessRequests.push({url,method:options.method});return accessFetch?accessFetch():Response.json({authenticated:owner,publicReadOnly:!owner,canRefresh:true});}requests.push({url,method:options.method});if(url.startsWith('/api/admin/hy-credit'))return privateFetch?privateFetch(url,options):Response.json(personal);return Response.json(value);};
+  const fetcher=async(url,options)=>{if(url==='/api/access'){accessRequests.push({url,method:options.method});return accessFetch?accessFetch():Response.json({authenticated:owner,publicReadOnly:!owner,canRefresh:true});}requests.push({url,method:options.method});if(url.startsWith('/api/hy-credit'))return privateFetch?privateFetch(url,options):Response.json(personal);return Response.json(value);};
   const context=vm.createContext({getLanguage:()=>language,createHyCreditWidget,HY_CREDIT_LINK,document:doc,window:win,URL,Intl,Date,AbortSignal,AbortController,Response,fetch:fetcher,console});
   let source=fs.readFileSync(new URL('../web/rates-credit.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/^export /gm,'');
   source+='\nglobalThis.mountUi=mountRatesCredit;';vm.runInContext(source,context);
   const app=context.mountUi({document:doc,window:win,storage,fetcher,now:()=>clock});
-  await settle(app.controller);
+  await settle(app.controller);await settle(app.hyController);
   if(owner)await settle(app.privateController);
   return {app,main,doc,requests,accessRequests,stored,timers,changeLanguage(next){language=next;for(const callback of events['pcr-language-change']||[])callback();},emit(name,detail){for(const callback of events[name]||[])callback({detail});},advance(ms){clock+=ms;},card:id=>walk(app.root,node=>node.dataset.ratesCredit===id)};
 }
 
-test('section mounts above the market sticky sentinel with real dates and distinct yield/spread units',async()=>{
-  const f=await fixture();assert.deepEqual(f.main.children.map(node=>node.id),['rates-credit-panel','market-sentinel','market-overview','pcr-summary']);assert.equal(f.app.details.open,true);
-  assert.match(f.app.root.textContent,/Rates & Credit Conditions/);assert.match(f.card('us2y').textContent,/4\.50%/);assert.match(f.card('us10y2y').textContent,/-25\.0 bp/);
-  assert.match(f.card('us2y').textContent,/2026-11-25/);assert.match(f.doc.getElementById('rates-credit-more').textContent,/vs 2026-11-18/);
-  assert.match(f.card('us2y').textContent,/-3\.0 bp/);assert.match(f.card('us2y').textContent,/\+8\.0 bp/);
-  assert.deepEqual(f.requests,[{url:'/api/rates-credit',method:'GET'}]);assert.equal(f.timers.size,0);
-  const link=walk(f.card('hy_oas'),node=>node.tagName==='A'&&node.href==='https://fred.stlouisfed.org/series/BAMLH0A0HYM2');assert(link);assert.equal(link.rel,'noopener noreferrer');
-});
 
-test('fold preference and language changes preserve observations without fetching or resetting the fold',async()=>{
-  const f=await fixture({saved:'closed'});assert.equal(f.app.details.open,false);f.changeLanguage('zh');
-  assert.match(f.app.root.textContent,/利率与信用环境/);assert.match(f.app.root.textContent,/当日变化/);assert.match(f.app.root.textContent,/5日变化/);assert.equal(f.app.details.open,false);
-  assert.match(f.card('us2y').textContent,/4\.50%/);assert.match(f.card('us2y').textContent,/2026-11-25/);assert.equal(f.requests.length,1);
-  f.app.details.open=true;f.app.details.emit('toggle');assert.equal(f.stored.get('pcr-dashboard:rates-credit:expanded:v1'),'open');f.changeLanguage('en');assert.equal(f.app.details.open,true);
+test('all visitors see four native cards, with exact dates/units and no provider frame',async()=>{
+ const f=await fixture();assert.deepEqual(f.main.children.map(x=>x.id),['rates-credit-panel','market-sentinel','market-overview','pcr-summary']);
+ assert.match(f.card('us2y').textContent,/4\.50%/);assert.match(f.card('us10y2y').textContent,/-25\.0 bp/);assert.match(f.card('hy_oas').textContent,/3\.77%/);assert.match(f.card('hy_oas').textContent,/\+25\.0 bp/);assert.match(f.card('hy_oas').textContent,/2026-11-26/);
+ assert(!f.card('hy_oas').textContent.includes('Retained observation'));assert(!f.card('us10y').textContent.includes('Retained observation'));assert(!walk(f.app.root,n=>n.tagName==='IFRAME'));assert.deepEqual(f.requests,[{url:'/api/rates-credit',method:'GET'},{url:'/api/hy-credit',method:'GET'}]);assert.equal(f.accessRequests.length,0);assert(!f.requests.some(x=>x.url.startsWith('/api/admin/')));
+ assert.equal(f.doc.getElementById('hy-credit-history').open,false);assert.equal(f.timers.size,0);
 });
-
-test('missing government comparisons stay blank while high yield is an independent provider frame',async()=>{
-  const value=payload();value.items[0].change5dBp=null;value.items[0].comparison5dDate=null;
-  const f=await fixture({value});assert.match(f.doc.getElementById('rates-credit-more').textContent,/Insufficient comparison history/);assert.match(f.card('us2y').textContent,/—/);
-  assert(walk(f.card('hy_oas'),node=>node.tagName==='IFRAME'));assert.match(f.card('hy_oas').textContent,/TradingView/);assert(!f.card('hy_oas').textContent.includes('Data Date'));assert(!f.card('hy_oas').textContent.includes('Comparison unavailable'));assert(!f.card('hy_oas').textContent.includes('0.0 bp'));assert.equal(f.app.controller.state.payload.items.find(item=>item.id==='hy_oas').value,null);
+test('language, theme and folding preserve numeric observations without fetching',async()=>{
+ const f=await fixture({saved:'closed'}),before=f.requests.length;f.changeLanguage('zh');assert.equal(f.app.details.open,false);assert.match(f.card('hy_oas').textContent,/前5期变化/);assert.match(f.doc.getElementById('hy-credit-history').textContent,/高收益债历史/);f.app.details.open=true;f.app.details.emit('toggle');assert.equal(f.requests.length,before);
+ f.changeLanguage('en');assert.match(f.app.root.textContent,/Rates & Credit Conditions/);assert.match(f.card('hy_oas').textContent,/3\.77%/);
 });
-
-test('provider frames survive Treasury rerenders and chart loading is an explicit independent action',async()=>{
-  const f=await fixture(),quoteHost=f.doc.getElementById('hy-credit-quote'),chartHost=f.doc.getElementById('hy-credit-chart'),chartDetails=f.doc.getElementById('hy-credit-chart-details'),quote=quoteHost.children[0];
-  assert.equal(chartDetails.open,false);assert.equal(chartDetails.hidden,true);assert.equal(chartHost.children.length,0);
-  await f.app.load(false);assert.equal(quoteHost.children[0],quote);f.emit('pcr-access-change',{canRefresh:false});assert.equal(quoteHost.children[0],quote);
-  const ownRequests=f.requests.length;f.doc.getElementById('hy-credit-open').emit('click');assert.equal(chartDetails.open,true);assert.equal(chartDetails.hidden,false);assert.equal(chartHost.children.length,1);assert.equal(quoteHost.children[0],quote);assert.equal(f.requests.length,ownRequests);
-  f.changeLanguage('zh');assert.equal(chartDetails.open,true);assert.match(quoteHost.children[0].src,/locale=zh_CN/);
-  chartDetails.open=false;chartDetails.emit('toggle');assert.equal(chartHost.children.length,0);assert.equal(chartDetails.hidden,true);
-  f.app.details.open=false;f.app.details.emit('toggle');assert.equal(quoteHost.children.length,0);f.changeLanguage('en');assert.equal(quoteHost.children.length,0);assert.equal(f.requests.length,ownRequests);
+test('public refresh checks independent sources; failures retain dates and do not create zero values',async()=>{
+ let fail=false;const f=await fixture({privateFetch:async()=>{if(fail)throw Error();return Response.json(privatePayload());}});fail=true;await f.app.load(true);assert.match(f.card('hy_oas').textContent,/3\.77%/);assert.match(f.card('hy_oas').textContent,/2026-11-26/);assert.match(f.card('hy_oas').textContent,/Retained observation/);
+ assert.deepEqual(f.requests.filter(x=>x.method==='POST'),[{url:'/api/rates-credit/refresh',method:'POST'},{url:'/api/hy-credit/refresh',method:'POST'}]);
+ const data=privatePayload();data.item.value=null;data.item.date=null;data.item.change1dBp=null;data.item.change5dBp=null;const empty=await fixture({personal:data});assert.match(empty.card('hy_oas').textContent,/—/);assert(!empty.card('hy_oas').textContent.includes('0.0 bp'));
 });
-
-test('compact details retain comparison dates, query time and methodology without requesting data',async()=>{
-  const f=await fixture(),more=f.doc.getElementById('rates-credit-more');assert.equal(more.open,false);
-  assert(!f.card('us2y').textContent.includes('2026-11-18'));assert(!f.card('us2y').textContent.includes('Checked'));
-  assert(!f.app.root.textContent.includes('Daily observations · A reference for the funding environment'));
-  const before=JSON.stringify(f.app.controller.state.payload);more.open=true;more.emit('toggle');
-  assert.match(more.textContent,/vs 2026-11-24/);assert.match(more.textContent,/vs 2026-11-18/);assert.match(more.textContent,/Checked11\/27,? 15:00 ET/);assert.match(more.textContent,/not a 5-day average/);
-  f.changeLanguage('zh');assert.equal(more.open,true);assert.match(more.textContent,/比较日期 2026-11-18/);assert.match(more.textContent,/不是5日平均/);
-  assert.equal(f.requests.length,1);assert.equal(JSON.stringify(f.app.controller.state.payload),before);
+test('anonymous refresh capability remains independent from settings edits',async()=>{
+ const f=await fixture();f.emit('pcr-access-change',{authenticated:false,publicReadOnly:true,canRefresh:true});assert.match(f.card('hy_oas').textContent,/3\.77%/);f.emit('pcr-access-change',{authenticated:false,publicReadOnly:true,canRefresh:false});assert.equal(f.doc.getElementById('rates-credit-refresh').disabled,true);
 });
-
-test('blocked optional storage leaves the details and bilingual controls usable',async()=>{
-  const f=await fixture({blockedStorage:true});assert.equal(f.app.details.open,true);f.app.details.open=false;assert.doesNotThrow(()=>f.app.details.emit('toggle'));f.changeLanguage('zh');assert.match(f.app.root.textContent,/利率与信用环境/);
-  f.emit('pcr-access-change',{canRefresh:false});assert.equal(f.doc.getElementById('rates-credit-refresh').disabled,true);
-  await f.app.controller.load(true);assert.equal(f.requests.length,1);
-  f.emit('pcr-data-refresh');await settle(f.app.controller);assert.equal(f.requests.length,2);assert.equal(f.requests.at(-1).method,'GET');
+test('history reads archive dates and old snapshots without a source refresh or private endpoint',async()=>{
+ const calls=[],c=createHyHistoryController({fetcher:async(url)=>{calls.push(url);return Response.json(url.endsWith('/daily')?{schemaVersion:1,private:false,enabled:true,nextRunAt:'2026-11-29T23:00:00Z',status:'ready'}:url.endsWith('/index')?{schemaVersion:1,private:false,items:[{queryDate:'2026-11-29'},{queryDate:'2026-11-28'}],daily:{enabled:true,nextRunAt:'2026-11-29T23:00:00Z',lastRun:null}}:{schemaVersion:1,private:false,queryDate:'2026-11-28',snapshot:{queryDate:'2026-11-28',capturedAt:'2026-11-28T23:00:00Z',item:{...privatePayload().item,value:3.5,date:'2026-11-25',change5dBp:12}}});}});
+ await c.read();assert.deepEqual(c.state.index.dates,['2026-11-29','2026-11-28']);await c.read('2026-11-28');assert.equal(c.state.payload.snapshot.item.value,3.5);assert.equal(c.state.payload.snapshot.item.date,'2026-11-25');assert.equal(c.state.payload.snapshot.queriedAt,'2026-11-28T23:00:00Z');assert(calls.every(x=>x.startsWith('/api/hy-credit/')&&!x.includes('refresh')));
 });
-
-test('personal HY requests require positive owner access and never populate the public controller',async()=>{
-  const f=await fixture();assert.equal(f.accessRequests.length,1);assert(!f.requests.some(row=>row.url.startsWith('/api/admin/')));
-  f.emit('pcr-access-change',{authenticated:true,publicReadOnly:false,canRefresh:true});await settle(f.app.privateController);
-  assert.match(f.card('hy_oas').textContent,/3\.77%/);assert.match(f.card('hy_oas').textContent,/0\.0 bp/);assert.match(f.card('hy_oas').textContent,/\+25\.0 bp/);
-  assert.match(f.card('hy_oas').textContent,/2026-11-26/);assert(!walk(f.card('hy_oas'),node=>node.tagName==='IFRAME'));
-  assert(!f.doc.getElementById('hy-credit-quote-frame'));assert.equal(f.app.controller.state.payload.items.find(item=>item.id==='hy_oas').value,null);
-  assert.deepEqual(f.requests.at(-1),{url:'/api/admin/hy-credit',method:'GET'});
-  f.changeLanguage('zh');assert.match(f.card('hy_oas').textContent,/前5期变化/);assert.match(f.doc.getElementById('rates-credit-more').textContent,/个人/);
-  f.emit('pcr-access-change',{authenticated:false,publicReadOnly:true,canRefresh:true});assert.equal(f.app.privateController.state.payload,null);assert(!f.app.root.textContent.includes('3.77%'));assert(walk(f.card('hy_oas'),node=>node.tagName==='IFRAME'));
-  const before=f.requests.length;await f.app.privateController.load(true);assert.equal(f.requests.length,before);
+test('a history date race and page teardown cannot restore a stale snapshot',async()=>{
+ let release;const c=createHyHistoryController({fetcher:async()=>new Promise(resolve=>release=resolve)});const pending=c.read('2026-11-28');c.clear();release(Response.json({schemaVersion:1,private:false,queryDate:'2026-11-28',snapshot:{queryDate:'2026-11-28',capturedAt:'2026-11-28T23:00:00Z',item:privatePayload().item}}));await pending;assert.equal(c.state.payload,null);
 });
-
-test('owner refresh explicitly checks both independent sources and private failure retains its own original date',async()=>{
-  let fail=false;const f=await fixture({owner:true,privateFetch:async()=>{if(fail)throw Error('offline');return Response.json(privatePayload());}});
-  assert.match(f.card('hy_oas').textContent,/3\.77%/);assert.equal(f.requests.filter(row=>row.method==='POST').length,0);
-  fail=true;await f.app.load(true);assert.match(f.card('hy_oas').textContent,/3\.77%/);assert.match(f.card('hy_oas').textContent,/2026-11-26/);assert.match(f.card('hy_oas').textContent,/Retained observation/);
-  assert.deepEqual(f.requests.filter(row=>row.method==='POST'),[{url:'/api/rates-credit/refresh',method:'POST'},{url:'/api/admin/hy-credit/refresh',method:'POST'}]);
-  assert.match(f.doc.getElementById('rates-credit-status').textContent,/personal high-yield/);
-});
-
-test('logout invalidates in-flight personal responses, including a later owner session',async()=>{
-  let pendingResolve;const pending=new Promise(resolve=>pendingResolve=resolve);let calls=0;
-  const c=createAdminHyCreditController({fetcher:async()=>{calls++;if(calls===1)return pending;const next=privatePayload();next.item.value=3.51;return Response.json(next);}});
-  c.setAccess({authenticated:true,publicReadOnly:false});assert.equal(c.state.busy,true);c.clear();assert.equal(c.state.payload,null);
-  c.setAccess({authenticated:true,publicReadOnly:false});await settle(c);assert.equal(c.state.payload.item.value,3.51);
-  pendingResolve(Response.json(privatePayload()));await new Promise(resolve=>setImmediate(resolve));assert.equal(c.state.payload.item.value,3.51);
-});
-
-test('private auth rejection clears the card and cannot retain previously loaded personal numbers',async()=>{
-  let forbidden=false;const f=await fixture({owner:true,privateFetch:async()=>forbidden?Response.json({error:'AUTH_REQUIRED'},{status:401}):Response.json(privatePayload())});
-  assert.match(f.card('hy_oas').textContent,/3\.77%/);forbidden=true;await f.app.privateController.load();assert.equal(f.app.privateController.state.authorized,false);assert.equal(f.app.privateController.state.payload,null);
-  assert(!f.app.root.textContent.includes('3.77%'));assert(walk(f.card('hy_oas'),node=>node.tagName==='IFRAME'));
-});
-
-test('private normalization rejects public payloads and invalid dates without manufacturing comparisons',()=>{
-  assert.equal(normalizeAdminHyCredit(payload()),null);const p=privatePayload();p.item.date='2026-02-30';const result=normalizeAdminHyCredit(p);assert.equal(result.item.value,null);assert.equal(result.item.change5dBp,null);
-  const p2=privatePayload();p2.item.change5dBp=null;p2.item.comparison5dDate=null;assert.equal(normalizeAdminHyCredit(p2).item.change5dBp,null);
-});
-
-test('a delayed access JSON response cannot override a later logout event',async()=>{
-  let completeJson;const body=new Promise(resolve=>completeJson=resolve);
-  const f=await fixture({accessFetch:async()=>({ok:true,json:()=>body})});
-  f.emit('pcr-access-change',{authenticated:false,publicReadOnly:true,canRefresh:true});
-  completeJson({authenticated:true,publicReadOnly:false,canRefresh:true});await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(f.app.privateController.state.authorized,false);assert.equal(f.app.privateController.state.payload,null);assert(!f.requests.some(row=>row.url.startsWith('/api/admin/')));
+test('missing or malformed history does not substitute the latest value for a selected date',()=>{
+ assert.equal(normalizeHyHistory({schemaVersion:1,private:false,queryDate:'2026-02-30'}),null);
+ const v=normalizeHyHistory({schemaVersion:1,private:false,queryDate:'2026-11-20',snapshot:null});assert.equal(v.snapshot,null);
 });

@@ -4,7 +4,7 @@
 
 Date: 2026-11-29. Scope: the current project's watchlists, groups, PCR data/change summary, historical comparisons, Gamma/Max Pain model references, rates/credit context, local/HF cloud read-only market data and daily OI diagnostics, plus bilingual GitHub Pages showcase/documentation entry points. This document describes source-code behavior and acceptance requirements for this iteration. Completed source changes, passing tests, local operation, and a published deployment are separate states.
 
-Current publication status (2026-11-29): [Windows v0.2.32](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.32) is published, correcting the fixed private HY CSV address from `/graph/graph.csv` (actual404) to `/graph/fredgraph.csv`. Preserve the preceding v0.2.31 release and its failed real-source evidence; its mocked/package checks did not prove successful production collection. Owner/guest boundaries, units, dates and process-cache behavior remain. Corrected source, fixed package, actual cloud collection and original-data recovery each have independent acceptance. Earlier tags/assets stay intact; see the [Release Spec](RELEASE_SPEC.en.md).
+Current source status (2026-11-29): v0.2.33 is a candidate for daily HY persistence and public numerical/history cards at the user’s explicit instruction. v0.2.32 tags/assets remain unchanged; source, live capture, publication, actual scheduled execution and original-data restoration have separate evidence.
 
 Maintenance requirement: changes to features, data methodology, or publication must update the affected Chinese and English specifications in the same change. See [project maintenance rules](../AGENTS.md) for documentation responsibilities and completion criteria.
 
@@ -952,3 +952,21 @@ Actual private-source warm-up found that v0.2.31 requested `/graph/graph.csv`, w
 | --- | --- |
 | RATES-032-001 | Change only the fixed source path to `https://fred.stlouisfed.org/graph/fredgraph.csv`, preserving the fixed BAMLH0A0HYM2 series and existing query bounds, authentication, private process-memory/no-store cache, public null and native guest-widget behavior. Add an exact-path regression assertion; do not accept any arbitrary source URL or silently switch series. |
 | RATES-032-002 | A mocked fetch/unit pass proves the request contract, not real source availability. Independently verify an official200 response with the expected CSV schema, and after publication verify an explicit authenticated private refresh yields a valid dated observation and1/5-period comparisons. Retain the original failed404 evidence. Do not publish private HY observations or call a fixture, government refresh or package release proof that the production private feed is connected. All RATES-031/RUI-031 rules continue. |
+
+
+## v0.2.33: Daily high-yield history and public numerical cards
+
+The candidate enables public values/history at the user's explicit instruction, without claiming independently verified written ICE permission. These clauses only supersede v31/32 manual, process-memory and owner-display-only limits; other private permissions remain.
+
+| ID | Data, interface and acceptance |
+| --- | --- |
+| HYARCH-033-001 | Use only fixed FRED BAMLH0A0HYM2 `/graph/fredgraph.csv`, bounded requests and actual dates, not TradingView extraction or a government/ETF substitute. Public output is normalized values/dates/changes; raw CSV and full database stay private. |
+| HYARCH-033-002 | Append immutable SQLite snapshots retaining New York queryDate, capturedAt, firstSeenAt, source dates and returned rows; revisions append. History selects the last successful snapshot on that query day; absent days stay empty. Older rows returned on first query do not establish earlier capture/tradability. |
+| HYARCH-033-003 | Default18:00 America/New_York with DST; initial startup may bootstrap, restart/wake catches the current due check, sleeping processes do not run or invent past captures. Keep manual/bootstrap/catch_up/scheduled evidence distinct; a plan is not execution. |
+| HYARCH-033-004 | Public GET `/api/hy-credit`, `/history/index`, `/history?date=YYYY-MM-DD`, `/daily` read slim projections only; POST `/refresh` keeps empty-JSON/bounds/cooldown/coalescing. Authenticate `/api/admin/hy-credit` aliases. Omit raw rows/captureId/mode/runId/full lastRun publicly; owner diagnostics stay protected and no route exports CSV. |
+| HYARCH-033-005 | Current/history are OAS percent and differences versus exactly1/5 prior valid published observations×100 bp;0.01pp=1bp, not relative returns/averages. Compute from rows saved then, never later revisions; insufficient history stays null and source/comparison/query dates stay separate. |
+| HYARCH-033-006 | Private SQLite/existing Bucket backups include snapshots/runs/state; GET-only restart verification checks content/original clocks, never re-fetches as restoration. No DB/CSV in public source/seeds/installers; preserve OI/structure archives and paid-resource boundaries. |
+| RUI-033-001 | All visitors see native cards without HY TradingView quote/chart iframes, retaining source links. Keep HY projection separate from government public caches, compact4/2 columns, large values, fresh English/session Chinese. |
+| RUI-033-002 | A separate HY History fold starts closed; select stored query days and view value/bp/actual source and comparison dates/capture/first-seen times. Preserve PCR selection; distinguish missing/failure/retention. |
+| RUI-033-003 | Show next plan/status/sleep limits, safe guest summary and protected owner details. Logout/401/late responses clear private diagnostics while public values remain; no continuous market polling/performance maintenance. |
+| RUI-033-004 | Cover guest/owner/revisions/missing days/insufficient comparisons/DST/wake catch-up/restart/failure/cooldown and EN/ZH×day/night×desktop/phone. Actual later18:00 scheduled execution needs separate evidence; manual/early tests cannot establish it. |

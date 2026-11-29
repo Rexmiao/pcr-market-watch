@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.32): **v0.2.32**, published2026-11-29, correcting the private source CSV to `/graph/fredgraph.csv` after the real v0.2.31 request returned404. All owner/guest and date/bp rules remain; actual HF deployment/source collection/original-data recovery need separate acceptance. Earlier tags/assets remain immutable. 当前源码及[Windows发行](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.32)为**v0.2.32**，已于2026-11-29发布；修正v0.2.31实际404的私人来源为`/graph/fredgraph.csv`，所有者／访客和日期／bp规则保持。实际HF部署／取源／原数据恢复独立验收，旧标签／资产保持不可变。
+Current source: **v0.2.33 candidate** adds daily HY persistence and a native public numerical/history projection at the owner’s explicit instruction. Private database/raw CSV and owner diagnostics remain separated. CPU Basic sleep and18:00 New York scheduling do not imply guaranteed wall-clock execution. 发布／恢复另验；此前Windows v0.2.32保持原样。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 
@@ -212,3 +212,10 @@ The hosted gateway authenticates the existing single owner before `/api/admin/hy
 Only the fixed source path changes from `/graph/graph.csv` (actual404) to `/graph/fredgraph.csv`. This new source version preserves the owner-only process-memory/no-store API, guest widget/public nulls, observation/bp calculations and all archives. A source200/schema test, actual authenticated refresh, anonymous isolation and original-data restoration require separate proofs; do not describe v0.2.31's failed source check as connected. Earlier release assets remain immutable.
 
 仅把固定来源路径从实际404的`/graph/graph.csv`修正为`/graph/fredgraph.csv`，作为新源码版本交付；所有者进程内／no-store API、访客组件／公开空值、观察／bp计算和所有归档保留。来源200／结构测试、实际认证更新、匿名隔离及原数据恢复分别举证，不把v0.2.31失败取源写成已接通。旧发行资产保持不可变。
+
+
+## v0.2.33: HY daily archive / 高收益债每日历史
+
+Candidate: fixed FRED daily observations persist in private SQLite; visitors see native values and stored query-day history under the user’s explicit public-display instruction. Raw CSV/DB and owner diagnostics stay private. Daily18:00 New York capture, bootstrap and current wake catch-up do not fabricate missed days; CPU Basic sleep prevents execution until wake. Backup/restart evidence and actual future scheduled execution remain independent. No paid resource or keepalive.
+
+候选：固定FRED观察保存私人SQLite，按用户明确确认启用访客数值与已存查询日历史；原始CSV／DB和管理员诊断仍私有。每日18:00美东、首次采集及唤醒补当前不补造过去，CPU Basic休眠期间不执行。备份／重启与未来真实定时执行分别验收，不启付费／保活。

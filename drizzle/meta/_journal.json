@@ -64,6 +64,13 @@
       "when": 1795774800000,
       "tag": "0008_structure_archive",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795957200000,
+      "tag": "0009_hy_credit_archive",
+      "breakpoints": true
     }
   ]
 }

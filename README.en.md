@@ -10,9 +10,11 @@ Explore U.S. options activity through daily Put/Call Ratios, 5-, 20- and 60-sess
 
 ![PCR Market Watch: market aggregates, source dates, and historical trends](site/assets/dashboard.png)
 
-**Latest Windows release: [v0.2.32](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.32)**, published2026-11-29. Corrects the private HY CSV source to `/graph/fredgraph.csv` after the v0.2.31 address returned404 in a real source check. Keeps the owner-only numerical card, prior1/5-observation bp changes and actual dates, guest TradingView view and public HY API nulls. Private values remain process-memory only, with explicit refresh and no new archive/schedule. Actual cloud collection and original-data recovery require separate evidence. Earlier release assets stay unchanged.
+**Current source: v0.2.33 candidate.** Adds automatic daily high-yield OAS capture at18:00 New York time, durable history and native numerical cards/history for visitors, enabled at the owner's explicit instruction. Source observations, query dates, comparison dates and capture times remain distinct. The storage Bucket and scheduler diagnostics stay private; public endpoints expose only the display projection. CPU Basic can sleep; wake-up captures current data rather than fabricating missed snapshots. The latest immutable Windows release remains [v0.2.32](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.32); runtime/publication proof is separate.
 
 ## Features
+
+- **Daily HY archive and native visitor view (v0.2.33 candidate):** Daily18:00 ET collection plus current-data catch-up after startup/wake; persistent query-date snapshots keep the actual OAS date, prior1/5 valid-observation bp changes and their comparison dates. Visitors see numbers and saved history without an embedded quote widget. Detailed schedule diagnostics remain owner-only; raw CSV, private database and backups are not public. [History and scheduling rules](docs/PRODUCT_SPEC.en.md#v0233-daily-high-yield-history-and-public-number-cards).
 
 - **Market references:** Cboe INDEX, TOTAL, ETF/ETP, and EQUITY categories, plus stocks or ETFs you add. Every initial recommendation can be removed.
 - **Quote-overview shortcuts (v0.2.11):** Jump to Market PCR, Index ETFs, Watchlist or Symbol history from the quote card.

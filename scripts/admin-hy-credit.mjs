@@ -1,10 +1,16 @@
-// ICE's FRED series is for the owner's personal/internal use. Keep this handler
-// outside the public worker and its durable/public caches. No observations are
-// written to SQLite, exports, seeds or static assets.
+// Fixed FRED observations are archived privately. Public projection is enabled
+// explicitly by this deployment; raw CSV, database and run diagnostics stay private.
+import {randomUUID} from 'node:crypto';
+import {createHyCreditArchive} from './admin-hy-archive.mjs';
 export const ADMIN_HY_SOURCE='https://fred.stlouisfed.org/series/BAMLH0A0HYM2';
 const PATH='/api/admin/hy-credit',SERIES='BAMLH0A0HYM2',COOLDOWN_MS=30000,MAX_BYTES=524288;
 const date=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
 const rounded=value=>Math.round((value+Number.EPSILON)*1e6)/1e6;
+export const HY_DAILY_TIME='18:00',HY_DAILY_ZONE='America/New_York';
+const clockParts=value=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:HY_DAILY_ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(value)).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+export function hyQueryDate(value){const p=clockParts(value);return `${p.year}-${p.month}-${p.day}`;}
+export function hyDailyAt(day){const target=Date.parse(day+'T18:00:00Z');let guess=target;for(let n=0;n<4;n++){const p=clockParts(guess);guess+=target-Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:00Z`);}return guess;}
+const nextDay=day=>new Date(Date.parse(day+'T00:00:00Z')+86400000).toISOString().slice(0,10);
 const json=(value,status=200,headers={})=>Response.json(value,{status,headers:{'cache-control':'private, no-store','pragma':'no-cache','vary':'Cookie, Authorization, X-PCR-Authorization','x-content-type-options':'nosniff','referrer-policy':'no-referrer',...headers}});
 
 export function parseAdminHyCsv(text,{through}={}){
@@ -40,36 +46,74 @@ async function boundedText(response){
   return Buffer.concat(chunks).toString('utf8');
 }
 
-export function createAdminHyCreditHandler({fetcher=(...args)=>fetch(...args),now=()=>Date.now(),allowedOrigins=[]}={}){
-  let item=emptyItem(),lastAttempt=null,pending=null,lastRefresh='not_checked',lastError=null;
-  const payload=(refreshStatus=lastRefresh)=>({schemaVersion:1,private:true,frequency:'daily',unit:'percent',item:{...item},refreshStatus,retryAfterSeconds:lastAttempt===null?0:Math.max(0,Math.ceil((lastAttempt+COOLDOWN_MS-now())/1000)),error:lastError});
-  async function refresh(){
-    lastAttempt=now();
-    try{
-      const through=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now()));
-      const start=new Date(through+'T00:00:00Z');start.setUTCDate(start.getUTCDate()-180);
-      const source=new URL('https://fred.stlouisfed.org/graph/fredgraph.csv');source.searchParams.set('id',SERIES);source.searchParams.set('cosd',start.toISOString().slice(0,10));source.searchParams.set('coed',through);
-      const response=await fetcher(source.href,{headers:{accept:'text/csv'},redirect:'error',signal:AbortSignal.timeout(15000)});
-      const rows=parseAdminHyCsv(await boundedText(response),{through});
-      item=observationItem(rows,new Date(now()).toISOString());lastRefresh='updated';lastError=null;
-    }catch{item={...item,stale:item.value!==null};lastRefresh='failed';lastError='HY_REFRESH_FAILED';}
+export function createAdminHyCreditHandler({fetcher=(...args)=>fetch(...args),now=()=>Date.now(),allowedOrigins=[],database,automatic=false,publicDisplay=false}={}){
+  const archive=createHyCreditArchive(database);
+  let item=emptyItem(),lastAttempt=null,pending=null,lastRefresh='not_checked',lastError=null,init=null,state=null;
+  async function initialize(){
+    if(init)return init;
+    init=(async()=>{state=await archive.state()||{monitoringSince:new Date(now()).toISOString(),lastRun:null,attemptDate:null,attempts:0,autoAttemptDate:null,autoAttempts:0,lastAutoRun:null};const latest=await archive.latest();if(latest){item={...latest.item};lastRefresh='restored';}if(state.lastRun?.status==='failed'){item={...item,stale:item.value!==null};lastRefresh='failed';lastError=state.lastRun.error;}})();
+    try{return await init;}catch(e){init=null;throw e;}
   }
-  return async function handleAdminHyCredit(request,{authenticated=false}={}){
-    const url=new URL(request.url);if(![PATH,PATH+'/refresh'].includes(url.pathname))return null;
-    // Caller authority is an explicit server-side argument, never a request
-    // header, query flag, bearer/HF token, cookie or claimed user identity.
-    if(authenticated!==true)return json({error:'AUTH_REQUIRED'},401);
-    if([...url.searchParams].length)return json({error:'INVALID_PARAMS'},400);
-    const refreshRoute=url.pathname===PATH+'/refresh';
-    if(request.method!==(refreshRoute?'POST':'GET'))return json({error:'METHOD_NOT_ALLOWED'},405,{allow:refreshRoute?'POST':'GET'});
-    const origin=request.headers.get('origin');
-    if(origin&&!allowedOrigins.includes(origin)||request.headers.get('sec-fetch-site')==='cross-site')return json({error:'ORIGIN_DENIED'},403);
-    if(!refreshRoute)return json(payload());
+  const payload=(refreshStatus=lastRefresh)=>({schemaVersion:1,private:true,frequency:'daily',unit:'percent',item:{...item},refreshStatus,retryAfterSeconds:lastAttempt===null?0:Math.max(0,Math.ceil((lastAttempt+COOLDOWN_MS-now())/1000)),error:lastError});
+  async function capture(mode){
+    lastAttempt=now();const startedAt=new Date(now()).toISOString(),queryDate=hyQueryDate(now());let snapshot=null,error=null;
+    try{
+      const start=new Date(queryDate+'T00:00:00Z');start.setUTCDate(start.getUTCDate()-180);
+      const source=new URL('https://fred.stlouisfed.org/graph/fredgraph.csv');source.searchParams.set('id',SERIES);source.searchParams.set('cosd',start.toISOString().slice(0,10));source.searchParams.set('coed',queryDate);
+      const response=await fetcher(source.href,{headers:{accept:'text/csv'},redirect:'error',signal:AbortSignal.timeout(15000)});
+      const rows=parseAdminHyCsv(await boundedText(response),{through:queryDate}),at=new Date(now()).toISOString();
+      snapshot={captureId:randomUUID(),queryDate,capturedAt:at,mode,firstSeenAt:at,item:observationItem(rows,at),rows};
+    }catch{error='HY_REFRESH_FAILED';}
+    const completedAt=new Date(now()).toISOString(),run={runId:randomUUID(),queryDate,mode,startedAt,completedAt,status:snapshot?'success':'failed',error};
+    const automaticRun=['bootstrap','scheduled','catch_up'].includes(mode);
+    const nextState={...state,lastRun:run,attemptDate:queryDate,attempts:(state.attemptDate===queryDate?state.attempts:0)+1,...(automaticRun?{autoAttemptDate:queryDate,autoAttempts:(state.autoAttemptDate===queryDate?state.autoAttempts:0)+1,lastAutoRun:run}:{}),updatedAt:completedAt};
+    try{await archive.save({snapshot,run,state:nextState});state=nextState;}catch{snapshot=null;error='HY_ARCHIVE_SAVE_FAILED';}
+    if(snapshot){item={...snapshot.item};lastRefresh='updated';lastError=null;}
+    else{item={...item,stale:item.value!==null};lastRefresh='failed';lastError=error;}
+    return {captured:!!snapshot,status:snapshot?'success':'failed'};
+  }
+  async function refresh(mode='manual'){
+    await initialize();if(pending)return pending;
+    if(lastAttempt!==null&&now()<lastAttempt+COOLDOWN_MS)return {captured:false,status:'cooldown'};
+    pending=capture(mode);try{return await pending;}finally{pending=null;}
+  }
+  async function daily(){
+    await initialize();const today=hyQueryDate(now()),records=await archive.index(),todaySaved=records.some(row=>row.queryDate===today&&Date.parse(row.lastCapturedAt)>=hyDailyAt(today)),last=state.lastRun,attempts=state.autoAttemptDate===today?state.autoAttempts:0;
+    const next=now()<hyDailyAt(today)?hyDailyAt(today):todaySaved||attempts>=3?hyDailyAt(nextDay(today)):last?Math.max(now(),Date.parse(last.completedAt)+900000):now();
+    return {schemaVersion:1,private:true,enabled:automatic,timeZone:HY_DAILY_ZONE,scheduledTime:HY_DAILY_TIME,nextRunAt:automatic?new Date(next).toISOString():null,status:pending?'running':!automatic?'disabled':last?.status==='failed'?'failed':todaySaved?'success':'waiting',running:!!pending,lastRun:last,monitoringSince:state.monitoringSince,snapshotCount:records.reduce((n,r)=>n+r.snapshotCount,0),archiveDays:records.length};
+  }
+  async function runDaily({startup=false}={}){
+    await initialize();if(!automatic)return {captured:false,status:'disabled'};
+    const today=hyQueryDate(now()),records=await archive.index(),last=state.lastRun;
+    if(records.some(row=>row.queryDate===today&&Date.parse(row.lastCapturedAt)>=hyDailyAt(today)))return {captured:false,status:'already_saved'};
+    if(state.autoAttemptDate===today&&state.autoAttempts>=3)return {captured:false,status:'attempt_limit'};
+    if(last&&now()<Date.parse(last.completedAt)+900000)return {captured:false,status:'retry_wait'};
+    if(startup&&records.length===0)return refresh('bootstrap');
+    const latestDue=now()>=hyDailyAt(today)?today:new Date(Date.parse(today+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+    if(startup&&(records[0]?.queryDate<latestDue||records[0]?.queryDate===latestDue&&Date.parse(records[0].lastCapturedAt)<hyDailyAt(latestDue)))return refresh('catch_up');
+    if(now()<hyDailyAt(today))return {captured:false,status:'not_due'};
+    return refresh(startup?'catch_up':'scheduled');
+  }
+  const projectDaily=value=>({schemaVersion:1,private:false,enabled:value.enabled,timeZone:value.timeZone,scheduledTime:value.scheduledTime,nextRunAt:value.nextRunAt,status:value.status,running:value.running});
+  const projection=value=>({...value,private:false,...(value.daily?{daily:projectDaily(value.daily)}:{})});
+  const validRoutes=new Set([PATH,PATH+'/refresh',PATH+'/history',PATH+'/history/index',PATH+'/daily']),publicPath='/api/hy-credit';
+  const handler=async function handleAdminHyCredit(request,{authenticated=false}={}){
+    const url=new URL(request.url),isPublic=url.pathname===publicPath||url.pathname.startsWith(publicPath+'/'),route=isPublic?PATH+url.pathname.slice(publicPath.length):url.pathname;
+    if(!validRoutes.has(route))return null;
+    if(isPublic?!publicDisplay:authenticated!==true)return json({error:isPublic?'PUBLIC_DISPLAY_DISABLED':'AUTH_REQUIRED'},isPublic?403:401);
+    const historyRoute=route===PATH+'/history',keys=[...url.searchParams.keys()];
+    if(historyRoute?(keys.length!==1||keys[0]!=='date'||url.searchParams.getAll('date').length!==1||!date(url.searchParams.get('date'))):keys.length)return json({error:'INVALID_PARAMS'},400);
+    const refreshRoute=route===PATH+'/refresh';if(request.method!==(refreshRoute?'POST':'GET'))return json({error:'METHOD_NOT_ALLOWED'},405,{allow:refreshRoute?'POST':'GET'});
+    const origin=request.headers.get('origin');if(origin&&!allowedOrigins.includes(origin)||request.headers.get('sec-fetch-site')==='cross-site')return json({error:'ORIGIN_DENIED'},403);
+    try{await initialize();}catch{return json({error:'HY_STORAGE_UNAVAILABLE'},503);}
+    if(route===PATH+'/history/index'){const rows=await archive.index();const value={schemaVersion:1,private:true,dates:rows.map(r=>r.queryDate),items:rows,count:rows.length,daily:await daily()};return json(isPublic?projection(value):value);}
+    if(historyRoute){const stored=await archive.forDate(url.searchParams.get('date')),snapshot=stored?{...(!isPublic?{captureId:stored.captureId,mode:stored.mode}:{}),queryDate:stored.queryDate,capturedAt:stored.capturedAt,firstSeenAt:stored.firstSeenAt,item:stored.item}:null;return json({schemaVersion:1,private:!isPublic,available:!!snapshot,selection:'query_date',queryDate:url.searchParams.get('date'),snapshot});}
+    if(route===PATH+'/daily'){const value=await daily();return json(isPublic?{schemaVersion:1,private:false,enabled:value.enabled,timeZone:value.timeZone,scheduledTime:value.scheduledTime,nextRunAt:value.nextRunAt,status:value.running?'running':value.lastRun?.status||'waiting',running:value.running}:value);}
+    if(!refreshRoute)return json(isPublic?projection(payload()):payload());
     if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')||''))return json({error:'INVALID_BODY'},400);
     if(Number(request.headers.get('content-length')||0)>512)return json({error:'BODY_TOO_LARGE'},413);
-    let raw;try{raw=await request.text();if(Buffer.byteLength(raw)>512)return json({error:'BODY_TOO_LARGE'},413);const body=JSON.parse(raw);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length)throw Error();}catch{return json({error:'INVALID_BODY'},400);}
-    if(pending){await pending;return json(payload());}
-    if(lastAttempt!==null&&now()<lastAttempt+COOLDOWN_MS){const value=payload('cooldown');return json(value,429,{'retry-after':String(value.retryAfterSeconds)});}
-    pending=refresh();try{await pending;return json(payload());}finally{pending=null;}
+    try{const raw=await request.text();if(Buffer.byteLength(raw)>512)return json({error:'BODY_TOO_LARGE'},413);const body=JSON.parse(raw);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length)throw Error();}catch{return json({error:'INVALID_BODY'},400);}
+    const result=await refresh(isPublic?'public_refresh':'manual'),value={...payload(result.status==='cooldown'?'cooldown':lastRefresh),daily:await daily()};return json(isPublic?projection(value):value,result.status==='cooldown'?429:200,result.status==='cooldown'?{'retry-after':String(value.retryAfterSeconds)}:{});
   };
+  return Object.assign(handler,{initialize,runDaily,refresh,daily,waitForIdle:()=>pending||Promise.resolve()});
 }

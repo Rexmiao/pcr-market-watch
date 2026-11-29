@@ -1,8 +1,8 @@
-# Release and Installation Specification (v0.2.32 source and Windows release)
+# Release and Installation Specification (v0.2.33 candidate source)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
-The current source and published Windows package are [v0.2.32](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.32), correcting the private FRED CSV path after an actual404 in v0.2.31. Preserve v0.2.31 release/tag/checksums and its failed real-source record; mocked passes did not prove successful production connectivity. The new fixed package is verified, while actual owner cloud collection, HF deployment and original-data recovery have separate acceptance.
+Candidate v0.2.33 adds daily durable HY history and public numerical cards. Latest published Windows release remains v0.2.32. Protect existing data, source dates, backups and immutable historical artifacts; cloud publication/execution are separately verified.
 
 The preceding public Windows release was [v0.2.30](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.30), only fitting the complete native HY quote frame to69px without cropping branding; v0.2.29 adding native TradingView HY display with a lazy daily/MOM1/MOM5 chart and last-bar dates, while the raw HY API stays null without local-data sync; v0.2.28 added compact four-card rates and native Details, large/default core values retained and no visible subtitle; v0.2.27 added the separate rates/credit section with three numerical measures/HY permission link, basis-point changes/actual dates and the two-row six-quote layout; v0.2.26 shows the Lévy Quant tab icon; v0.2.25 starts every visit in English, keeps Chinese only for the current tab visit and uses an "EN | 中" slider; v0.2.24 has a clearer Gamma distribution-by-strike chart; v0.2.23 added a link back to the Lévy Quant main site; v0.2.22 made the sign-in page remember the language; v0.2.21 added custom-domain origin support; v0.2.20 added a Day/Night switch on top of v0.2.19, which added the dark theme, PCR snapshot strip and summary-table refresh on top of v0.2.18's Gamma/Max Pain, 30-day per-expiry archives/history and English-on-first-use runtime support. Personal databases, credentials and task configuration are not bundled. Historical v0.2.3 tags/assets remain unchanged.
 
@@ -513,3 +513,14 @@ The v0.2.32 source is implemented and its Windows package is published; earlier 
 
 
 v0.2.32 actual Windows release: all three CI workflows succeeded, with publication at2026-11-29T13:03:54Z (08:03:54 New York) from tag/target commit [363a73e2c09b23872a55db6d8f55b8245574a9f6](https://github.com/Rexmiao/pcr-market-watch/commit/363a73e2c09b23872a55db6d8f55b8245574a9f6). The ZIP is3,876,291bytes, SHA-256 `c9141a3c0f152497c06876666820856821dad0a7b3ba0acc16df5501e4cc04c3`. All256 entries passed CRC/privacy checks and17 key files matched the fixed tag. Official `fredgraph.csv` path correction and preservation of other v0.2.31 behavior passed; the v0.2.31 tag/assets are unchanged. This is fixed-installer evidence, not proof that the new owner cloud source refresh or original-data recovery has completed.
+
+
+## v0.2.33: Daily durable HY history delivery
+
+| ID | Release and acceptance |
+| --- | --- |
+| REL-053-001 | Add HY snapshots/runs/state to private SQLite/existing backups; do not publish DB/CSV/accounts. Verify latest backup, observe PAUSED before upload, then GET-check original OI/structure/Core/Cboe and HY dates/content. Record new captures/migration writes separately, never re-fetch as restoration. |
+| REL-053-002 | Enable public numbers at the user's explicit instruction without claiming independently verified ICE permission. Public routes are slim, no TV; detailed diagnostics remain authenticated. Retain separate tests/anonymous HTTP/real-browser/history/backup/later scheduled evidence. CPU Basic sleep stops execution; no paid Jobs/keepalive/upgrade. |
+| REL-053-003 | Publish v0.2.33 for new behavior, preserving v32/earlier tags/ZIP/SHA. Sync bilingual Specs/README/showcase/D source while retaining private config. Check real source,1/5 units, original dates, durable restart and EN/ZH layouts; mocks or Windows packaging do not prove cloud operation. |
+
+v0.2.33 is a candidate; record actual release/cloud evidence only after verification, never claim future18:00 execution.

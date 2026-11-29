@@ -111,7 +111,7 @@ test('GET metadata has no activation or provider calls; routes reject ambiguous 
 });
 
 test('migration is additive and existing archives/private state stay untouched',async()=>{
-  const journal=JSON.parse(await readFile(new URL('../drizzle/meta/_journal.json',import.meta.url),'utf8'));assert.equal(journal.entries.at(-1).tag,'0008_structure_archive');
+  const journal=JSON.parse(await readFile(new URL('../drizzle/meta/_journal.json',import.meta.url),'utf8'));assert.equal(journal.entries.find(entry=>entry.idx===8).tag,'0008_structure_archive');
   const f=await fixture();assert.equal((await f.database.prepare('SELECT COUNT(*) n FROM oi_summary_snapshots').first()).n,0);assert.equal((await f.database.prepare('SELECT COUNT(*) n FROM worker_cache').first()).n,0);assert.equal((await f.database.prepare('SELECT COUNT(*) n FROM structure_snapshots').first()).n,0);
   assert.equal(STRUCTURE_ARCHIVE_LIMITS.minGapMs,2000);
 });

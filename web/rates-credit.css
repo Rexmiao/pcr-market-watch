@@ -47,3 +47,13 @@
 .hy-credit-open:focus-visible{outline:3px solid var(--focus,#80a7e8);outline-offset:3px}
 @media(max-width:760px){.rates-credit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rates-credit-contexts{grid-template-columns:1fr}}
 @media(max-width:340px){.rates-credit-grid{grid-template-columns:1fr}.rates-credit-summary{padding:10px 12px}.rates-credit-content{padding:0 11px 10px}}
+.hy-credit-history{margin:8px 0 0;padding:0;border:0;background:transparent}
+.hy-credit-history>summary{width:max-content;max-width:100%;font-size:.8125rem;line-height:1.5;color:var(--link,#3c5c89);cursor:pointer}
+.hy-credit-history-content{padding-top:5px}
+.hy-credit-history-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.hy-credit-history-controls label{font-size:.8125rem;color:var(--muted,#53647d)}
+.hy-credit-history-controls select{max-width:100%;min-width:145px;min-height:32px;padding:5px 8px;font-size:.8125rem}
+.hy-credit-history-controls .button{min-height:30px;padding:5px 9px;font-size:.75rem}
+.hy-credit-history-snapshot{margin-top:8px}
+.hy-credit-history-snapshot>.rates-credit-card{max-width:330px}
+.hy-credit-history-snapshot .rates-credit-help{font-size:.75rem;overflow-wrap:anywhere}
