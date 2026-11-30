@@ -91,6 +91,15 @@ export function monthBounds(events,today){
   return {min,max};
 }
 
+// First and last selectable dates for the date picker: whole months within monthBounds.
+export function dateBounds({min,max}){
+  return {first:monthKey(min)+'-01',last:new Date(Date.UTC(max.year,max.month,0)).toISOString().slice(0,10)};
+}
+// A date typed or picked by the visitor: valid ISO date inside the bounds, else null.
+export function jumpTarget(value,bounds){
+  return validDate(value)&&value>=bounds.first&&value<=bounds.last?value:null;
+}
+
 // Weeks start on Sunday (U.S. convention). Every cell carries its ISO date.
 export function monthGrid({year,month}){
   const first=new Date(Date.UTC(year,month-1,1)),start=new Date(first);

@@ -13,6 +13,16 @@
 .ec-nav-button{min-width:40px;padding:6px 10px;font-size:1.1rem;line-height:1}
 .ec-toolbar [data-shift="today"]{margin-left:auto}
 .ec-toolbar .button:disabled{opacity:.45;cursor:default}
+/* Date lookup: a native date picker; typed or picked dates open that day. */
+.ec-jump{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 14px}
+.ec-jump[hidden]{display:none}
+.ec-jump label{font-size:.875rem;font-weight:600;color:var(--muted,#536580)}
+.ec-jump-input{font:inherit;font-size:.9rem;padding:6px 10px;border:1px solid var(--line-strong,#b8c7db);border-radius:8px;background:var(--card,#fff);color:var(--ink,#182b49);color-scheme:inherit}
+.ec-jump-input:focus-visible{outline:3px solid #85a8d8;outline-offset:1px}
+.ec-jump-input[aria-invalid="true"]{border-color:#c2410c}
+.ec-jump-note{font-size:.8125rem;color:#b4232c}
+:root[data-theme="dark"] .ec-jump-input{background:var(--surface-2,#0f1620);border-color:var(--line-strong,#2e3b4a);color:var(--ink,#e8edf3)}
+:root[data-theme="dark"] .ec-jump-note{color:#ff929b}
 
 .ec-grid-wrap{max-width:100%;overflow-x:auto}
 .ec-grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px}

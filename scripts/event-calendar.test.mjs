@@ -115,3 +115,21 @@ test('guests can open the event calendar page through the public gateway rules',
   assert.equal(page.status,200);assert.equal(await page.text(),'ok:/event-calendar.html');
   assert.equal(await handler(new Request('https://pcr.example/event-calendar.html',{method:'POST'})),null,'no public writes');
 });
+
+test('the date lookup accepts any valid date inside the calendar window and rejects the rest',()=>{
+  const bounds=cal.dateBounds({min:{year:2026,month:11},max:{year:2027,month:12}});
+  assert.deepEqual(bounds,{first:'2026-11-01',last:'2027-12-31'});
+  assert.deepEqual(cal.dateBounds({min:{year:2028,month:2},max:{year:2028,month:2}}),{first:'2028-02-01',last:'2028-02-29'},'Leap-year February ends on the 29th');
+  for(const date of ['2026-11-01','2026-12-09','2027-06-15','2027-12-31'])assert.equal(cal.jumpTarget(date,bounds),date);
+  for(const value of ['2026-10-31','2028-01-01','2027-02-30','2027-13-01','20270101','',null,'2027-1-1'])assert.equal(cal.jumpTarget(value,bounds),null,String(value));
+});
+
+test('the page has a fixed date picker outside the re-rendered calendar, wired to the lookup',()=>{
+  const html=fs.readFileSync(new URL('../web/event-calendar.html',import.meta.url),'utf8');
+  const jumpAt=html.indexOf('id="ec-jump"'),calendarAt=html.indexOf('id="event-calendar"');
+  assert(jumpAt>0&&jumpAt<calendarAt,'The picker sits before, not inside, #event-calendar');
+  assert.match(html,/<label for="ec-jump-input" data-i18n="calendarJumpLabel">/);assert.match(html,/<input type="date" id="ec-jump-input"/);
+  const js=fs.readFileSync(new URL('../web/event-calendar.js',import.meta.url),'utf8');
+  assert(js.includes("jumpInput?.addEventListener('change'"));assert(js.includes('jumpTarget('));assert(js.includes("calendarJumpLabel:['跳到日期','Go to date']"));
+  assert(js.includes("history.replaceState(null,'',location.pathname+location.search+'#'+date)"),'The chosen day is kept in the address');
+});

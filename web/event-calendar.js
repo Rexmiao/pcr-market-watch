@@ -2,7 +2,7 @@
 // key-dates calendar. The browser reads the public JSON directly (CORS *); nothing is
 // written, stored or proxied by PCR Market Watch, for guests and the owner alike.
 import {setLanguage,t,getLanguage,initLanguageToggle,registerTranslations} from './i18n.js';
-import {CALENDAR_URL,normalizeCalendar,eventsByDate,dayLevel,newYorkDate,monthOf,monthKey,shiftMonth,compareMonths,monthBounds,monthGrid,defaultSelection,shortLabel,eventTitle,localized,categoryLabel,timeLabel} from './event-calendar-model.js';
+import {CALENDAR_URL,normalizeCalendar,eventsByDate,dayLevel,newYorkDate,monthOf,monthKey,shiftMonth,compareMonths,monthBounds,dateBounds,jumpTarget,validDate,monthGrid,defaultSelection,shortLabel,eventTitle,localized,categoryLabel,timeLabel} from './event-calendar-model.js';
 
 registerTranslations({
   calendarDocumentTitle:['事件日历 · PCR 观察台','Event calendar · PCR Watch'],
@@ -12,6 +12,8 @@ registerTranslations({
   calendarPrev:['上个月','Previous month'],
   calendarNext:['下个月','Next month'],
   calendarToday:['回到本月','This month'],
+  calendarJumpLabel:['跳到日期','Go to date'],
+  calendarJumpOut:['请选择 {first} 至 {last} 之间的日期。','Choose a date from {first} to {last}.'],
   calendarLoading:['正在读取事件日历…','Loading the event calendar…'],
   calendarFailed:['事件日历暂时无法读取，请稍后重试。','The event calendar could not be loaded. Try again later.'],
   calendarRetry:['重试','Retry'],
@@ -49,7 +51,7 @@ if(linkedLanguage==='zh'||linkedLanguage==='en')setLanguage(linkedLanguage);
 initLanguageToggle();
 
 const root=document.getElementById('event-calendar');
-const state={calendar:null,byDate:new Map(),today:newYorkDate(),month:null,selected:null,error:null,loading:true};
+const state={calendar:null,byDate:new Map(),today:newYorkDate(),month:null,selected:null,error:null,loading:true,jumpRejected:false};
 
 function el(tag,attributes={},...children){
   const node=document.createElement(tag);
@@ -112,9 +114,25 @@ function renderGrid(){
   return el('table',{class:'ec-grid','aria-label':t('calendarGridLabel',{month:monthName(state.month,language)})},head,body);
 }
 
+// Date lookup lives outside the re-rendered area (#ec-jump in the page), so typing a
+// date segment by segment never loses focus; render only refreshes its labels and range.
+const jumpBox=document.getElementById('ec-jump'),jumpInput=document.getElementById('ec-jump-input'),jumpNote=document.getElementById('ec-jump-note');
+function syncJump(bounds){
+  if(!jumpBox||!jumpInput)return;
+  jumpBox.hidden=!bounds;
+  const label=jumpBox.querySelector('label');if(label)label.textContent=t('calendarJumpLabel');
+  if(!bounds)return;
+  jumpInput.min=bounds.first;jumpInput.max=bounds.last;
+  if(document.activeElement!==jumpInput&&state.selected)jumpInput.value=state.selected;
+  if(jumpNote){jumpNote.hidden=!state.jumpRejected;jumpNote.textContent=state.jumpRejected?t('calendarJumpOut',{first:bounds.first,last:bounds.last}):'';}
+  if(state.jumpRejected){jumpInput.setAttribute('aria-invalid','true');jumpInput.setAttribute('aria-describedby','ec-jump-note');}
+  else{jumpInput.removeAttribute('aria-invalid');jumpInput.removeAttribute('aria-describedby');}
+}
+
 function render(){
   document.title=t('calendarDocumentTitle');
   if(!root)return;
+  if(!state.calendar)syncJump(null);
   if(state.loading&&!state.calendar){root.replaceChildren(el('p',{class:'status',role:'status',text:t('calendarLoading')}));return;}
   if(!state.calendar){
     const retry=el('button',{type:'button',class:'button secondary',text:t('calendarRetry')});retry.addEventListener('click',()=>void load());
@@ -125,6 +143,7 @@ function render(){
   const next=el('button',{type:'button',class:'button secondary ec-nav-button','data-shift':'1','aria-label':t('calendarNext'),disabled:compareMonths(state.month,max)>=0},'›');
   const current=monthOf(state.today),thisMonth=el('button',{type:'button',class:'button secondary','data-shift':'today',disabled:compareMonths(state.month,current)===0,text:t('calendarToday')});
   const toolbar=el('div',{class:'ec-toolbar'},prev,el('h2',{class:'ec-month',id:'ec-month','aria-live':'polite',text:monthName(state.month,language)}),next,thisMonth);
+  syncJump(dateBounds({min,max}));
   const legend=el('ul',{class:'ec-legend','aria-label':t('calendarLegendLabel')},
     el('li',{},el('span',{class:'ec-swatch level-strong','aria-hidden':'true'}),'1 · '+t('calendarLegendStrong')),
     el('li',{},el('span',{class:'ec-swatch level-light','aria-hidden':'true'}),'2 · '+t('calendarLegendLight')),
@@ -148,7 +167,9 @@ function showMonth(month,{focus=false}={}){
 function select(date,{focus=false}={}){
   const month=monthOf(date);
   if(compareMonths(month,state.month)!==0){const {min,max}=monthBounds(state.calendar.events,state.today);if(compareMonths(month,min)<0||compareMonths(month,max)>0)return;state.month=month;}
-  state.selected=date;render();
+  state.selected=date;state.jumpRejected=false;render();
+  // Keep the chosen day in the address (#YYYY-MM-DD) so it can be shared or reloaded.
+  try{history.replaceState(null,'',location.pathname+location.search+'#'+date);}catch{}
   if(focus)root.querySelector('.ec-cell[aria-pressed="true"]')?.focus();
 }
 function addDays(date,days){const value=new Date(date+'T12:00:00Z');value.setUTCDate(value.getUTCDate()+days);return value.toISOString().slice(0,10);}
@@ -165,6 +186,13 @@ root?.addEventListener('keydown',event=>{
   const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[event.key];
   if(step){event.preventDefault();select(addDays(cell.dataset.date,step),{focus:true});}
 });
+jumpInput?.addEventListener('change',()=>{
+  if(!state.calendar)return;
+  const value=jumpInput.value;if(!value)return;
+  const target=jumpTarget(value,dateBounds(monthBounds(state.calendar.events,state.today)));
+  if(target){if(target!==state.selected)select(target);}
+  else{state.jumpRejected=true;render();}
+});
 window.addEventListener('pcr-language-change',render);
 
 async function load(){
@@ -179,7 +207,8 @@ async function load(){
     state.calendar=normalizeCalendar(JSON.parse(text));state.byDate=eventsByDate(state.calendar.events);
     state.today=newYorkDate();state.loading=false;
     const requested=/^#(\d{4}-\d{2}-\d{2})$/.exec(location.hash)?.[1];
-    if(requested&&state.byDate.has(requested)){state.month=monthOf(requested);state.selected=requested;render();}
+    const linked=requested&&validDate(requested)?jumpTarget(requested,dateBounds(monthBounds(state.calendar.events,state.today))):null;
+    if(linked){state.month=monthOf(linked);state.selected=linked;render();}
     else showMonth(monthOf(state.today));
   }catch(error){state.loading=false;state.error=error?.message==='rate'?'rate':'failed';if(!state.calendar)render();}
 }
