@@ -1,4 +1,4 @@
-# Release and Installation Specification (v0.2.36 source and fixed Windows release)
+# Release and Installation Specification (v0.2.37 source and fixed Windows release)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
@@ -561,3 +561,5 @@ Verified release: [v0.2.36](https://github.com/Rexmiao/pcr-market-watch/releases
 | --- | --- |
 | REL-057-001 | At the user's request in this session (the calendar should have a date lookup to pick a date), deliver CAL-037-001 as a new v0.2.37 release: `web/event-calendar.html` adds a fixed native "Go to date" date control, `event-calendar.js` reads the picked or typed date, jumps to it and keeps the day in `#YYYY-MM-DD`, `event-calendar-model.js` adds `dateBounds`/`jumpTarget`, and `event-calendar.css` adds its styles; package/lock versions are synchronized and v0.2.36 and earlier tags/ZIP/SHA are not overwritten. The data is still only read in the browser from the Lévy Quant briefing's public JSON, with no new requests. |
 | REL-057-002 | Acceptance: the 13 event-calendar tests, the full npm test and validate pass; a local preview checks picking and keyboard entry with focus kept, the out-of-range note, the no-events message, the day kept across reloads, and English/phone/day display. After release, the date lookup and address deep link are re-checked as a guest on the custom domain. |
+
+Verified release: [v0.2.37](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.37), commit `1ddbe84`, published by CI at 2026-11-30T13:43:39Z (build and packaging succeeded), ZIP 3,987,883 bytes, SHA256 `fbf915c5f8e4f0aeade8ebbe27d6d84e33353c026d472a168b1be1c9ff870669`. HF: the 730 backup manifests were unchanged around the pause (no new writes since v0.2.36); the Space moved from `902ad2f` to `2501256`, both domains READY; GET-only checks after the restart matched (the Cboe history `checkedAt` alternates between the stored 13:10:35.653Z and .762Z values with the same data date, confirming two stored records rather than a re-fetch). 14 domain, 9 language, 14 icon, 11 event-calendar and hub-link checks passed; a real browser as a guest checked that a `#2027-01-29` link opens that day and that Go to date with 2027-06-16 moves to June 2027, shows the no-events message and updates the address.
