@@ -4,6 +4,7 @@ import {createMarketSettingsController,marketEntryId,normalizeMarketEntry,MARKET
 import {interpretPcr} from './pcr-interpretation.js';
 import {renderPcrInterpretation} from './pcr-interpretation-view.js';
 import {getLanguage} from './i18n.js';
+import {loadKeyDates,eventsInRange,renderKeyDates} from './key-dates.js';
 
 const viewKey='pcr-dashboard:cboe-view:v1';
 const cboeSource='https://www.cboe.com/markets/us/options/market-statistics/daily';
@@ -33,12 +34,14 @@ export function mountMarketPcrPanel(root,text){
     <div id="market-etf-reference" class="pcr-navigation-target" role="region" aria-labelledby="cboe-trend-title" tabindex="-1"><div id="cboe-trend" class="cboe-trend"><h3 id="cboe-trend-title"></h3><div class="controls cboe-history-controls"><label><span id="cboe-metric-label"></span><select id="cboe-metric"></select></label><label><span id="cboe-range-label"></span><select id="cboe-range"><option value="126"></option><option value="252"></option><option value="all"></option></select></label></div>
     <p id="cboe-active-source" class="cboe-small" aria-live="polite"></p><p id="cboe-history-date" class="cboe-small" aria-live="polite"></p><p id="cboe-history-status" class="cboe-small cboe-empty" role="status" aria-live="polite" hidden></p><p id="cboe-history-anchor" class="cboe-small cboe-history-anchor"></p>
     <div class="stats pcr-four-stats cboe-history-stats"><div><span id="cboe-daily-label"></span><strong id="cboe-history-daily">—</strong></div><div><span id="cboe-p5-label"></span><strong id="cboe-history-p5">—</strong></div><div><span id="cboe-p20-label"></span><strong id="cboe-history-p20">—</strong></div><div><span id="cboe-p60-label"></span><strong id="cboe-history-p60">—</strong></div></div>
-    <div id="cboe-pcr-reading" class="pcr-reading" aria-live="polite"></div><div id="cboe-history-chart" class="chart-host cboe-history-chart"></div><p id="cboe-history-method" class="metric-note"></p><p id="cboe-history-coverage" class="cboe-small cboe-source-line"></p></div></div>
+    <div id="cboe-pcr-reading" class="pcr-reading" aria-live="polite"></div><div id="cboe-history-chart" class="chart-host cboe-history-chart"></div><div id="cboe-history-events" class="key-dates" aria-live="polite" hidden></div><p id="cboe-history-method" class="metric-note"></p><p id="cboe-history-coverage" class="cboe-small cboe-source-line"></p></div></div>
     <p class="cboe-small cboe-source-line"><a id="cboe-source" target="_blank" rel="noopener noreferrer"></a></p>`;
   root.append(content);
   const find=id=>root.querySelector('#'+id);
   let language=getLanguage()==='zh'?'zh':'en',metric=null,preferred=null,range='252',requestedDate=null,adding=false,notice=null,personalSymbols=[],personalLoaded=false,personalBusy=false;
   try{const saved=JSON.parse(localStorage.getItem(viewKey)||'null');if(saved?.metric)preferred=marketEntryId(marketMetricEntry(saved.metric));if(['126','252','all'].includes(saved?.range))range=saved.range;}catch{}
+  // Shared key-dates calendar for the list under the history chart (v0.2.39); declared before the first render.
+  let keyDates=null;
   let snapshotData=null,snapshotBusy=false,snapshotGeneration=0,snapshotKey=null,historyData=null,historyBusy=false,historyError=false,historyRefresh=null,historyGeneration=0,historyKey=null,chart=null,chartLoader=null,chartGeneration=0,initialSelection=true;
   const comparison=createHistoryComparison({root:find('cboe-trend'),onChange:()=>render()});
   const snapshots=new Map(),histories=new Map(),symbolStates=new Map();
@@ -94,6 +97,7 @@ export function mountMarketPcrPanel(root,text){
     find('market-pcr-notice').textContent=notice?say(notice.key,notice.params):'';
   }
   function publishNavigation(){window.dispatchEvent(new CustomEvent('pcr-market-navigation',{detail:{ready:settings.state.ready&&!settings.state.loading,failed:settings.state.error==='load',macro:macroItems().map(marketEntryId),etf:settings.state.items.filter(item=>item.type==='symbol'&&['SPY','QQQ','DIA'].includes(item.symbol)).map(marketEntryId),selection:metric}}));}
+  void loadKeyDates().then(calendar=>{if(calendar){keyDates=calendar;render();}});
   function render(){
     publishNavigation();
     window.dispatchEvent(new CustomEvent('pcr-summary-market',{detail:{items:settings.state.items,ready:settings.state.ready,failed:settings.state.error==='load',history:historyData,historyBusy,historyFailed:historyError,symbols:Object.fromEntries([...symbolStates].flatMap(([symbol,slot])=>slot.payload?[[symbol,slot.payload]]:[]))}}));
@@ -113,8 +117,9 @@ export function mountMarketPcrPanel(root,text){
     find('cboe-status').textContent=status;find('cboe-status').hidden=!status;
     const reference=active?.type==='symbol',symbolStatus=reference?symbolState(active.symbol):null;
     find('cboe-refresh').disabled=settings.state.canRefresh===false||!active||(reference?symbolStatus.busy:historyBusy||snapshotBusy);find('cboe-latest').disabled=find('cboe-refresh').disabled;
-    if(!active){find('cboe-source').parentElement.hidden=true;renderChart(null);return;}
+    if(!active){find('cboe-source').parentElement.hidden=true;renderChart(null);renderKeyDates(find('cboe-history-events'),[],language);return;}
     const payload=activeHistory(),options={metric,range,date:day,language},view=cboeHistoryView(payload,options);
+    renderKeyDates(find('cboe-history-events'),eventsInRange(keyDates,view.visible[0]?.date,view.visible.at(-1)?.date,language),language);
     find('cboe-active-source').textContent=say('sourceThrough',{source:reference?'OCC':'Cboe',date:payload?.asof||'—',checked:checked(payload?.checkedAt)});
     find('cboe-source').parentElement.hidden=false;find('cboe-source').href=reference?payload.sourceUrl:(day?cboeSource+'?dt='+encodeURIComponent(day):cboeSource);find('cboe-source').textContent=copy[reference?'occSource':'cboeSource'];
     find('cboe-history-method').textContent=reference?copy.occMethod+(['SPY','QQQ','DIA'].includes(active.symbol)?' '+copy.proxyNote:''):copy.methodology+(active.key==='equity'?' '+copy.equityDerived:'');

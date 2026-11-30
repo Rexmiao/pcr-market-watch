@@ -31,7 +31,7 @@ async function start(server,legacy={}){
   const context=vm.createContext({
     // This fixture owns watchlist behavior; use the real pure OI/PCR models
     // while their dedicated view tests cover the interpretation DOM.
-    ...model,...oi,...watch,...searchModel,interpretPcr,renderPcrInterpretation(){},t:(key,params)=>t(key,params,'zh'),getLanguage:()=> 'zh',translatePage(){},initLanguageToggle(){},createCalendar:()=>({render(){}}),mountChart:(_host,config)=>({config}),
+    ...model,...oi,...watch,...searchModel,interpretPcr,renderPcrInterpretation(){},t:(key,params)=>t(key,params,'zh'),getLanguage:()=> 'zh',translatePage(){},initLanguageToggle(){},loadKeyDates:()=>Promise.resolve(null),eventsInRange:()=>[],renderKeyDates(){},createCalendar:()=>({render(){}}),mountChart:(_host,config)=>({config}),
     document:{addEventListener(){},getElementById:id=>{assert.ok(elements.has(id),'Missing HTML element '+id);return elements.get(id);},createElement:tag=>new Element(tag),querySelector:()=>historyPanel},
     window:{dispatchEvent(){},addEventListener(){}},CustomEvent:class{constructor(type,options){this.type=type;this.detail=options?.detail;}},
     localStorage:{getItem:key=>local.get(key)??null,setItem:(key,value)=>local.set(key,value)},

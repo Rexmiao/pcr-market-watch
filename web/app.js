@@ -7,6 +7,7 @@ import {moveSearchSelection,selectedSearchSymbol} from './search-model.js';
 import {DEFAULT_SYMBOLS,DEFAULT_GROUPS,WATCHLIST_LIMIT,GROUP_LIMIT,normalizeTicker,defaultCategory,initialWatchItems,readWatchSettings,cleanWatchItems,cleanGroups,hasWatchSymbol,changedCategory,withoutGroup} from './watchlist-model.js';
 import {interpretPcr} from './pcr-interpretation.js';
 import {renderPcrInterpretation} from './pcr-interpretation-view.js';
+import {loadKeyDates,eventsInRange,renderKeyDates} from './key-dates.js';
 
 const $=id=>document.getElementById(id),CORE=DEFAULT_SYMBOLS;
 const controls=Object.fromEntries(['date','volume','symbol','range','latest','today','refresh'].map(id=>[id,$(id)]));
@@ -16,6 +17,8 @@ const charts=[];
 let baseData=null,data=null,busy=false,adding=null,searchTimer,searchController,lastDateEvent,pendingSymbol=null;
 let items=[],groups=[],revision=0,settingsStorage=null,settingsReady=false,settingsSaving=false,settingsLoadError=false,settingsLoading=false,settingsReadOnly=false,visitorCanRefresh=true;
 let extras=readSaved(EXTRA_KEY)||{},state={symbol:null,range:'252',volumeWindow:'day',date:null};
+// Shared key-dates calendar for the list under the history chart; the page renders without it and refreshes once it loads.
+let keyDates=null;
 if(!extras||typeof extras!=='object'||Array.isArray(extras))extras={};
 let noticeState=null,searchStatusState=null,searchResults=[],activeSearchResult=-1,searchOpen=false;
 let oiSource=readOiSource(readSaved(OI_SOURCE_KEY)),oiRows=new Map(),oiPayload=null,oiBusy=false,oiFailed=false,oiCooldown=0,oiGeneration=0,oiController=null,oiListSignature=null,oiSelectionSignature=null,oiRowsDate=null,oiArchiveIndex={dates:[],coverageByDate:{}},oiArchiveIndexFailed=false;
@@ -137,12 +140,14 @@ function freshnessText(){const info=baseData.freshness;if(info?.status==='pendin
 function renderAccess(){
   for(const id of ['search-form','search-results','search-status','category-editor-label','group-form','group-delete-hint']){const element=$(id);if(element)element.hidden=settingsReadOnly;}
 }
+void loadKeyDates().then(calendar=>{if(calendar){keyDates=calendar;render();}});
 function render(){
   renderAccess();if(!baseData){updateButtons();return;}
   compose();const selected=visibleSymbols();if(selected.length&&!selected.includes(state.symbol))state.symbol=selected[0];const language=getLanguage();
   $('overview').hidden=!selected.length;$('category-empty').hidden=!!selected.length;document.querySelector('section[aria-labelledby="history-heading"]').hidden=!selected.length;
   if(selected.length){
     const view=getView(data,state),configs=buildConfigs(data,{...state,language,symbols:selected});
+    renderKeyDates($('history-events'),eventsInRange(keyDates,view.visible[0]?.date,view.visible.at(-1)?.date,language),language);
     configs.forEach((config,index)=>{if(charts[index])charts[index].config=config;else charts[index]=mountChart(index?$('history'):$('overview'),config);});
     $('overview-caption').textContent=windowLabel(state.volumeWindow,language)+' · '+view.actualDate;
     $('date-note').textContent=t(!view.hasVolumeDate?'dateNoVolume':state.date===view.actualDate?'dateExact':'dateFallback',{date:state.date,actual:view.actualDate});

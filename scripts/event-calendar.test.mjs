@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as cal from '../web/event-calendar-model.js';
+import * as keyDates from '../web/key-dates.js';
 import {t} from '../web/i18n.js';
 import {publicStaticPath,createPublicAccessHandler} from './public-access.mjs';
 
@@ -167,4 +168,53 @@ test('the page has static search and filter controls outside the re-rendered cal
   assert(js.includes("calendarSearchLabel:['搜索','Search']"));assert(js.includes("calendarClear:['清除','Clear']"));
   assert(js.includes('applyFilters({moveToResults:true})'),'A search moves to the first match when the shown month has none');
   assert(js.includes('calendarHiddenByFilter'),'The day panel says how many events the filters hide');
+});
+
+// Key events under the PCR history charts (v0.2.39).
+const fakeDocument=()=>{const make=tag=>({tagName:tag,className:'',textContent:'',title:'',href:'',hidden:false,children:[],append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;}});return {createElement:make,createTextNode:text=>({tagName:'#text',textContent:text})};};
+const textOf=node=>node.tagName==='#text'?node.textContent:(node.textContent||'')+(node.children||[]).map(textOf).join('');
+
+test('key events in a chart range keep importance 1-2, sort by date and mark tentative dates once',()=>{
+  const calendar=cal.normalizeCalendar(doc([
+    event({id:'cpi',date:'2026-11-13'}),
+    event({id:'minor',date:'2026-11-14',importance:3,title_en:'Minor',title_zh:'次要'}),
+    event({id:'gdp',date:'2026-11-25',category:'gdp',importance:2,title_en:'GDP',title_zh:'国内生产总值'}),
+    event({id:'est',date:'2026-11-20',status:'tentative',importance:2,title_en:'NVDA 10-Q deadline (estimated)',title_zh:'NVDA 季报截止日（估算）'}),
+    event({id:'est2',date:'2026-11-21',status:'tentative',importance:2,title_en:'Retail sales',title_zh:'零售销售'}),
+    event({id:'after',date:'2026-12-10'}),
+  ]));
+  const zh=keyDates.eventsInRange(calendar,'2026-11-01','2026-11-25','zh');
+  assert.deepEqual(zh.map(item=>item.date),['2026-11-13','2026-11-20','2026-11-21','2026-11-25']);
+  assert.equal(zh[1].title,'NVDA 季报截止日（估算）','No second estimated mark');
+  assert.equal(zh[2].title,'零售销售（估算）');
+  const en=keyDates.eventsInRange(calendar,'2026-11-01','2026-11-25','en');
+  assert.equal(en[1].title,'NVDA 10-Q deadline (estimated)');assert.equal(en[2].title,'Retail sales (estimated)');
+  assert.deepEqual(keyDates.eventsInRange(calendar,'2026-10-01','2026-10-31','en'),[]);
+  assert.deepEqual(keyDates.eventsInRange(null,'2026-11-01','2026-11-30','en'),[]);
+  assert.deepEqual(keyDates.eventsInRange(calendar,undefined,undefined,'en'),[]);
+});
+
+test('the key events list links each day to the event calendar, caps its length and hides when empty',()=>{
+  const host={...fakeDocument().createElement('div'),ownerDocument:fakeDocument(),hidden:true};
+  const items=Array.from({length:keyDates.KEY_DATES_LIMIT+3},(_,index)=>({date:`2026-11-${String(index+1).padStart(2,'0')}`,title:'Event '+(index+1)}));
+  keyDates.renderKeyDates(host,items,'en');
+  assert.equal(host.hidden,false);
+  const [title,list,note]=host.children;
+  assert.equal(title.textContent,'Key events in the chart range:');
+  assert.equal(list.children.length,keyDates.KEY_DATES_LIMIT+1);
+  assert.equal(list.children[0].href,'/event-calendar.html#2026-11-01');assert.equal(textOf(list.children[0]),'11-01 Event 1');
+  assert.equal(list.children.at(-1).textContent,'+3 more →');assert.equal(list.children.at(-1).href,'/event-calendar.html#2026-11-13');
+  assert.match(note.textContent,/about the last month/);
+  keyDates.renderKeyDates(host,items.slice(0,2),'zh');
+  assert.equal(host.children[0].textContent,'图中日期范围内的重要事件：');assert.equal(host.children[1].children.length,2);
+  keyDates.renderKeyDates(host,[],'zh');assert.equal(host.hidden,true);assert.equal(host.children.length,0);
+});
+
+test('both PCR history charts have a key events list and no event tooltip column',()=>{
+  const index=read('index.html'),app=read('app.js'),panel=read('market-pcr-panel.js'),model=read('model.js'),cboe=read('cboe-model.js');
+  assert(index.indexOf('id="history-events"')>index.indexOf('id="history"'),'The list sits under the watchlist history chart');
+  assert(panel.includes('<div id="cboe-history-chart" class="chart-host cboe-history-chart"></div><div id="cboe-history-events" class="key-dates"'));
+  assert(app.includes("renderKeyDates($('history-events')"));assert(panel.includes("renderKeyDates(find('cboe-history-events')"));
+  assert(!/eventLabels|withEventTooltip|'事件'/.test(model+cboe),'Tooltips stay unchanged');
+  const js=read('key-dates.js');assert(js.includes("credentials:'omit'"));assert(!/localStorage|sessionStorage|setInterval/.test(js),'One read per page load, nothing stored');
 });
