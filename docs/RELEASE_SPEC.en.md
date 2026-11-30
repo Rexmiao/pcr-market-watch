@@ -1,4 +1,4 @@
-# Release and Installation Specification (v0.2.37 source and fixed Windows release)
+# Release and Installation Specification (v0.2.38 source and fixed Windows release)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
@@ -570,3 +570,5 @@ Verified release: [v0.2.37](https://github.com/Rexmiao/pcr-market-watch/releases
 | --- | --- |
 | REL-058-001 | Per the user's decision in this session (the PCR and briefing calendar pages are built separately on the same data, and PCR gets search too), deliver CAL-038-001 as a new v0.2.38 release: `web/event-calendar.html` adds fixed search and filter controls, `event-calendar.js` recomputes the grid marks, the matching-events list and the day panel's hidden count, `event-calendar-model.js` adds `normalizeFilters`/`filtersActive`/`matchesFilters`/`filterEvents`, and `event-calendar.css` adds styles; package/lock versions are synchronized and v0.2.37 and earlier tags/ZIP/SHA are not overwritten. The briefing project and its calendar page are unchanged; no new data requests. |
 | REL-058-002 | Acceptance: the 15 event-calendar tests, the full npm test and validate pass; a local preview with live data checks keyword search (NVDA, focus kept), category plus date range (CPI from 2027-01-01, 12 results), the no-match note, opening a day from a result, Clear and phone width. After release, search and filters are re-checked as a guest on the custom domain. |
+
+Verified release: [v0.2.38](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.38), commit `0fc082c`, published by CI at 2026-11-30T14:32:01Z (build and packaging succeeded), ZIP 4,001,933 bytes, SHA256 `03ff421792b1e66a4799210c88b5a8d0c198ff5898fe04d14af2a26493b68177`. HF: the 730 backup manifests were unchanged around the pause (no new writes); the Space moved from `2501256` to `17efc63`, both domains READY; GET-only checks after the restart matched (structure-daily differs only in per-request metadata). 14 domain, 9 language, 14 icon, 11 event-calendar and hub-link checks passed; a real browser as a guest searched "美联储" and got the 9 Fed decisions from 2026-12-09 on, with focus kept while typing.

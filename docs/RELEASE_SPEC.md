@@ -1,4 +1,4 @@
-# 发布与安装规格（v0.2.37源码与固定Windows发行）
+# 发布与安装规格（v0.2.38源码与固定Windows发行）
 
 **简体中文** | [English](RELEASE_SPEC.en.md)
 
@@ -570,3 +570,5 @@ v0.2.33实际Windows发行：三项CI已通过，于2026-11-29T13:35:47Z（纽�
 | --- | --- |
 | REL-058-001 | 按用户在本会话的决定（PCR 与日报网站的日历页面分开做、共用同一份数据，PCR 也加搜索），以新v0.2.38发行交付CAL-038-001：`web/event-calendar.html`新增固定的搜索与筛选控件，`event-calendar.js`按条件重算月历标记、筛选结果列表与旁栏隐藏数，`event-calendar-model.js`新增`normalizeFilters`／`filtersActive`／`matchesFilters`／`filterEvents`，`event-calendar.css`新增样式；package／lock版本同步，不覆盖v0.2.37及更早标签／ZIP／SHA。日报项目及其日历页不改，不新增数据请求。 |
 | REL-058-002 | 验收：事件日历测试15项与完整npm test、validate通过；本机预览以真实数据核对关键词（NVDA，焦点保留）、类别加日期范围（CPI自2027-01-01共12条）、无结果提示、点结果跳到当天、清除、手机宽度。发布后在自定义域名上以访客身份复核搜索与筛选。 |
+
+已核实发行：[v0.2.38](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.38)，提交`0fc082c`，CI于2026-11-30T14:32:01Z发布（构建与打包成功），ZIP为4,001,933字节，SHA256为`03ff421792b1e66a4799210c88b5a8d0c198ff5898fe04d14af2a26493b68177`。HF：暂停前后备份清单730份未变（无新写入）；Space由`2501256`更新为`17efc63`，两个域名均READY；重启后只GET核对数据一致（结构日报只差请求时刻元数据）。域名14项、语言9项、图标14项、事件日历11项与主站链接检查通过；线上实际浏览器以访客身份搜索“美联储”得到9次议息决议（自2026-12-09起），输入时焦点保留。

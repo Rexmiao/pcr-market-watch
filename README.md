@@ -10,10 +10,10 @@ Explore U.S. options activity through daily Put/Call Ratios, 5-, 20- and 60-sess
 
 ![PCR Market Watch: market aggregates, source dates, and historical trends](site/assets/dashboard.png)
 
-**Latest Windows release: [v0.2.37](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.37)**, published 2026-11-30, adds a Go to date picker to the read-only Event calendar page (key U.S. market dates from the shared Lévy Quant calendar, added in v0.2.36). From v0.2.35: Inline references display price, change and their own ET source clock; futures say “Latest quote”, ETFs use source-confirmed session labels and main indices say “Regular session”. Backend values, calls and archives are unchanged. Latest available data may be delayed; publication does not establish a live or confirmed closing/settlement quote.
+**Latest Windows release: [v0.2.38](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.38)**, published 2026-11-30, adds search, a date range, category and importance filters (v0.2.38) and a Go to date picker (v0.2.37) to the read-only Event calendar page (key U.S. market dates from the shared Lévy Quant calendar, added in v0.2.36). From v0.2.35: Inline references display price, change and their own ET source clock; futures say “Latest quote”, ETFs use source-confirmed session labels and main indices say “Regular session”. Backend values, calls and archives are unchanged. Latest available data may be delayed; publication does not establish a live or confirmed closing/settlement quote.
 
 
-**Source and Windows package: v0.2.37.** Hosted deployment and provider acceptance remain separate from the verified Windows publication.
+**Source and Windows package: v0.2.38.** Hosted deployment and provider acceptance remain separate from the verified Windows publication.
 
 ## Features
 
