@@ -30,7 +30,7 @@ function codeItems(value){if(!Array.isArray(value)||value.length>40)throw Error(
 function marketItems(value){if(!Array.isArray(value)||value.length>40)throw Error('INVALID_SETTINGS');const seen=new Set();return value.map(item=>{let safe;if(item?.type==='cboe'&&MARKET_CBOE_KEYS.includes(item.key))safe={type:'cboe',key:item.key};else if(item?.type==='symbol'&&ticker(item.symbol))safe={type:'symbol',symbol:item.symbol};else throw Error('INVALID_SETTINGS');const id=safe.type+':'+(safe.key||safe.symbol);if(seen.has(id))throw Error('INVALID_SETTINGS');seen.add(id);return safe;});}
 function settingsRevision(row){return Number.isSafeInteger(row?.revision)&&row.revision>0?row.revision:0;}
 export function publicStaticPath(path){
-  return ['/','/index.html','/charts.html','/option-structure.html'].includes(path)||/^\/[a-z0-9-]+\.(?:js|css)$/.test(path)||/^\/archive\/[a-z0-9-]+\.(?:html|json)$/.test(path);
+  return ['/','/index.html','/charts.html','/option-structure.html','/event-calendar.html'].includes(path)||/^\/[a-z0-9-]+\.(?:js|css)$/.test(path)||/^\/archive\/[a-z0-9-]+\.(?:html|json)$/.test(path);
 }
 export function createPublicAccessHandler({database,proxy,now=()=>Date.now()}={}){
   const refreshes=new Map();let settingsPending=null;

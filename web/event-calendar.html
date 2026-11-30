@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A read-only month view of key U.S. market dates from the shared Lévy Quant calendar.">
+  <title>Event calendar · PCR Watch</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/theme-mode.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/event-calendar.css">
+  <link rel="stylesheet" href="/theme-dark.css">
+</head>
+<body data-page="event-calendar" class="access-pending">
+  <main>
+    <nav class="site-nav" data-i18n-aria="navLabel" aria-label="网站导航"><a href="/" data-i18n="navHome">PCR 观察台</a><a href="/option-structure.html" data-i18n="navStructure">伽马 / 最大痛苦</a><a data-owner-only href="/options-monitor.html" data-i18n="navOptions">期权异动</a><a data-owner-only href="/quote-reviews.html" data-i18n="navReviews">定时复核</a><a data-owner-only href="/market-brief.html" data-i18n="navBrief">市场解读</a><a href="/charts.html" data-i18n="navCharts">图表目录</a><a href="/event-calendar.html" aria-current="page" data-i18n="navCalendar">事件日历</a><div id="language-toggle" class="language-switch lang-slider" data-current="en" role="group" aria-label="Language" data-skip-i18n><button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中</button></div></nav>
+    <header class="page-header"><div><div class="eyebrow" data-i18n="calendarEyebrow">Lévy Quant 共享日历</div><h1 data-i18n="calendarTitle">事件日历</h1><p data-i18n="calendarSubtitle">美联储、通胀、就业等关键日期；日期和时间均为纽约时间。</p></div></header>
+    <div id="event-calendar" class="event-calendar"></div>
+    <footer data-i18n="calendarFooter">日历数据由 Lévy Quant 日报维护；本页只读，不构成投资建议。</footer>
+  </main>
+  <noscript data-i18n="calendarNoscript">请启用 JavaScript，以读取事件日历。</noscript>
+  <script type="module" src="/public-access.js"></script>
+  <script type="module" src="/event-calendar.js"></script>
+</body>
+</html>

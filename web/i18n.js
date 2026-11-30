@@ -105,6 +105,7 @@ const messages={
   monitorNoscript:['请启用 JavaScript，以读取关注名单、查看和刷新期权监测。','Enable JavaScript to load watchlists and view or refresh options activity.'],
   navBrief:['市场解读','Market brief'],
   navCharts:['图表目录','Chart library'],
+  navCalendar:['事件日历','Event calendar'],
   navLabel:['网站导航','Site navigation'],
   title:['PCR 观察台','PCR Watch'],
   documentTitle:['PCR 观察台 · 美股期权','PCR Watch · US options'],

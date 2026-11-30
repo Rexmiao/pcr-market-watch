@@ -545,3 +545,10 @@ v0.2.33实际Windows发行：三项CI已通过，于2026-11-29T13:35:47Z（纽�
 | REL-055-002 | 保留全部现有测试，针对参考视图核对双方标签、独立源时间、延迟说明、闭市及空值；构建／打包／双语链接另验。不改后台取源、API、缓存、任务、权限或付费资源；后续部署仍按既有备份／PAUSED／启动／只GET恢复规程，原HY／OI／结构数据不变。 |
 
 已核实Windows发行：[v0.2.35](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.35)，标签`81a83033dd7cf9f63c0ffad431d12704cb25874c`，发布于`2026-11-29T14:47:05Z`。ZIP为3,938,745字节，SHA256为`a1f6edc1f8db0158369e9303454d5f77442d82e15331db5dba89462ccca2ff9a`；标签源码、校验和、CRC及隐私核对通过。此版仅调整报价标签，后台数据、范围与频率不改；托管及供应商验收独立，最新可用不等于实时或已确认收盘／结算。旧发行保持不可变。
+
+## v0.2.36：事件日历交付（本机候选）
+
+| ID | 发布与验收 |
+| --- | --- |
+| REL-056-001 | 应LévyQuant日报会话转达的用户要求（本会话用户确认由本会话接手；此前另一会话已写的页面、模型、样式与测试经复核后沿用），以新v0.2.36发行交付CAL-036：新增`web/event-calendar.html`、`event-calendar.js`、`event-calendar-model.js`、`event-calendar.css`与`scripts/event-calendar.test.mjs`，各页导航加入口，网关公开路径加`/event-calendar.html`，package／lock版本同步；不覆盖v0.2.35及更早标签／ZIP／SHA。日历数据归Lévy Quant日报所有：本站只在浏览器中只读GET `https://daily.levyquant.ai/api/calendar.json`，不复制、不代理、不存储，也不改其数据、后台或JSON。 |
+| REL-056-002 | 验收：完整npm test与validate通过；本机预览以真实数据核对中英、日夜、桌面与手机宽度、编辑观点标注、估算／手动添加标记、来源链接及读取失败提示。发布需用户在本会话另行确认；托管更新仍按备份→PAUSED→上传／启动→只GET核对规程，并核对访客可打开`/event-calendar.html`。 |

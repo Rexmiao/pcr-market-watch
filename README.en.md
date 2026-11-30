@@ -43,6 +43,7 @@ Explore U.S. options activity through daily Put/Call Ratios, 5-, 20- and 60-sess
 - **Saved OI by query day (introduced in v0.2.6):** Exact-date gray bars, original query times, confirmed-or-unknown settlement dates, and a separate daily 17:30 ET archive task.
 - **Guest PCR and owner controls (v0.2.7 source):** Optional password-free charts and explicit data refresh, with shared 60-second update budgets. Owner login protects list/group edits and private pages; the Bucket stays private. [Hosting guide](docs/HUGGING_FACE.en.md).
 - **Options activity monitor (since v0.2.0):** Select a symbol and auto/desktop/webapi. Desktop scans at most 20 nearby strikes/40 contracts. Optional WebAPI works without the desktop client and provides provider summaries/unusual events with separate credentials and permissions.
+- **Event calendar (v0.2.36 source):** A read-only month view of key U.S. market dates (FOMC, CPI, jobs, PCE/GDP, SEC deadlines, earnings) from the shared Lévy Quant calendar, maintained by the Lévy Quant daily briefing. Days are marked by importance; selecting a day lists each event with its New York time and source link. Editorial notes are labelled as editorial. Open to guests; [page source](web/event-calendar.html).
 
 ![Historical comparison: percentiles, sample counts, and PCR trends](site/assets/history.png)
 

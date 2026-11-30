@@ -25,6 +25,10 @@ assert.equal(
 const monitorPage=await workerModule.default.fetch(new Request('https://pcr.example/options-monitor.html'),{},{});
 assert.equal(monitorPage.status,200,'The independent options page must be packaged and routed.');
 assert((await monitorPage.text()).includes('/options-monitor-page.js'));
+const calendarPage=await workerModule.default.fetch(new Request('https://pcr.example/event-calendar.html'),{},{});
+assert.equal(calendarPage.status,200,'The event calendar page must be packaged and routed.');
+assert((await calendarPage.text()).includes('/event-calendar.js'));
+for(const asset of ['/event-calendar.js','/event-calendar-model.js','/event-calendar.css'])assert.equal((await workerModule.default.fetch(new Request('https://pcr.example'+asset),{},{})).status,200,asset+' must be packaged.');
 const home=await workerModule.default.fetch(new Request('https://pcr.example/'),{},{});
 assert(!(await home.text()).includes('src="/option-monitor.js"'),'The homepage must not start options monitoring.');
 const cloudOi=await workerModule.default.fetch(new Request('https://pcr.example/api/oi-summaries?symbols=NVDA'),{},{});

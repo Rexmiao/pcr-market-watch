@@ -1,0 +1,117 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as cal from '../web/event-calendar-model.js';
+import {t} from '../web/i18n.js';
+import {publicStaticPath,createPublicAccessHandler} from './public-access.mjs';
+
+const read=path=>fs.readFileSync(new URL('../web/'+path,import.meta.url),'utf8');
+const event=(overrides={})=>({id:'cpi-2026-12-10',date:'2026-12-10',time:'08:30',category:'cpi',importance:1,title_en:'Consumer Price Index (CPI), November 2026',title_zh:'消费者价格指数（CPI）（2026年11月）',tickers:[],period:'2026-11',status:'confirmed',origin:'official',source_name:'U.S. Bureau of Labor Statistics',source_url:'https://www.bls.gov/schedule/news_release/cpi.htm',note_en:'',note_zh:'',updated_at:null,...overrides});
+const doc=(events,extra={})=>({schema:'levyquant-calendar/1',generated_at:'2026-11-30T15:00:00Z',timezone:'America/New_York',categories:{cpi:{en:'Inflation (CPI)',zh:'通胀（CPI）'},fomc:{en:'Fed decision',zh:'美联储决议'}},events,editorial:{label:'editorial',by_category:{cpi:{why_en:'Main inflation reading.',why_zh:'最主要的通胀数据。'}}},month_notes:{label:'editorial',notes:{'2026-12':{en:'Busy month.',zh:''}}},gaps:[],...extra});
+
+test('calendar documents must use schema levyquant-calendar/1',()=>{
+  for(const bad of [null,[],{},{schema:'levyquant-calendar/2',events:[]},{schema:'levyquant-calendar/1'}])assert.throws(()=>cal.normalizeCalendar(bad),/CALENDAR_SCHEMA/);
+  assert.equal(cal.normalizeCalendar(doc([])).events.length,0);
+});
+
+test('malformed events are skipped, duplicates dropped and links limited to https',()=>{
+  const result=cal.normalizeCalendar(doc([
+    event(),event(),
+    event({id:'bad-date',date:'2026-02-30'}),event({id:'bad-importance',importance:4}),event({id:'no-title',title_en:'',title_zh:''}),
+    event({id:'http-link',date:'2026-12-11',source_url:'http://example.com/x'}),
+    event({id:'js-link',date:'2026-12-11',source_url:'javascript:alert(1)'}),
+    event({id:'zh-only',date:'2026-12-12',title_en:'',title_zh:'只有中文',category:'unknown',tickers:['NVDA','bad ticker','<b>']}),
+  ]));
+  assert.deepEqual(result.events.map(item=>item.id),['cpi-2026-12-10','http-link','js-link','zh-only']);
+  assert.equal(result.events[1].sourceUrl,'');assert.equal(result.events[2].sourceUrl,'');
+  const zh=result.events[3];assert.equal(zh.title.en,'只有中文');assert.equal(zh.category,'other');assert.deepEqual(zh.tickers,['NVDA']);
+});
+
+test('events sort by date, known time first, then importance and keep editorial, manual and tentative markers',()=>{
+  const result=cal.normalizeCalendar(doc([
+    event({id:'b',date:'2026-12-04',time:null,importance:2,category:'sec_filing',status:'tentative',tickers:['NVDA']}),
+    event({id:'a',date:'2026-12-04',time:'08:30',importance:1,category:'nfp'}),
+    event({id:'m',date:'2026-12-01',time:'10:00',importance:3,origin:'manual',note_en:'Watch quits.',note_zh:''}),
+  ],{gaps:['BEA release schedule','  ',7]}));
+  assert.deepEqual(result.events.map(item=>item.id),['m','a','b']);
+  assert.equal(result.events[0].manual,true);assert.equal(result.events[2].tentative,true);
+  assert.deepEqual(result.gaps,['BEA release schedule']);
+  assert.equal(cal.localized(result.why.cpi,'zh'),'最主要的通胀数据。');
+  assert.equal(cal.localized(result.monthNotes['2026-12'],'en'),'Busy month.');assert.equal(cal.localized(result.monthNotes['2026-12'],'zh'),'');
+  assert.equal(cal.localized(result.events[0].note,'en'),'Watch quits.');
+});
+
+test('importance drives the day mark: 1 strong, 2 light, 3 subtle',()=>{
+  assert.equal(cal.dayLevel([]),'none');assert.equal(cal.dayLevel([{importance:3}]),'subtle');
+  assert.equal(cal.dayLevel([{importance:3},{importance:2}]),'light');assert.equal(cal.dayLevel([{importance:2},{importance:1}]),'strong');
+});
+
+test('month grids start on Sunday, cover whole weeks and mark days outside the month',()=>{
+  const december=cal.monthGrid({year:2026,month:12});
+  assert(december.every(week=>week.length===7));
+  assert.equal(december[0][0].date,'2026-11-29');assert.equal(december[0][0].inMonth,false);assert.equal(december[0][2].date,'2026-12-01');
+  assert.equal(december.at(-1).at(-1).date,'2027-01-02');assert.equal(december.flat().filter(cell=>cell.inMonth).length,31);
+  const february=cal.monthGrid({year:2026,month:2});assert.equal(february.length,4);assert.equal(february[0][0].date,'2026-02-01');
+});
+
+test('month navigation helpers wrap years and stay within the calendar window',()=>{
+  assert.deepEqual(cal.shiftMonth({year:2026,month:12},1),{year:2027,month:1});assert.deepEqual(cal.shiftMonth({year:2026,month:1},-1),{year:2025,month:12});
+  const events=cal.normalizeCalendar(doc([event({id:'x',date:'2026-10-28'}),event({id:'y',date:'2027-12-15'})])).events;
+  assert.deepEqual(cal.monthBounds(events,'2026-11-30'),{min:{year:2026,month:10},max:{year:2027,month:12}});
+  assert.equal(cal.monthKey({year:2027,month:3}),'2027-03');
+});
+
+test('the opened day is today in the current month, otherwise the first importance-1 day',()=>{
+  const events=cal.normalizeCalendar(doc([event({id:'j',date:'2026-12-01',importance:3}),event({id:'n',date:'2026-12-04',importance:1})])).events,byDate=cal.eventsByDate(events);
+  assert.equal(cal.defaultSelection({year:2026,month:11},byDate,'2026-11-30'),'2026-11-30');
+  assert.equal(cal.defaultSelection({year:2026,month:12},byDate,'2026-11-30'),'2026-12-04');
+  assert.equal(cal.defaultSelection({year:2027,month:2},byDate,'2026-11-30'),'2027-02-01');
+});
+
+test('dates follow New York time and labels follow the language',()=>{
+  assert.equal(cal.newYorkDate(new Date('2026-12-01T03:30:00Z')),'2026-11-30');
+  assert.equal(cal.newYorkDate(new Date('2026-12-01T05:30:00Z')),'2026-12-01');
+  const [timed,untimed]=cal.normalizeCalendar(doc([event(),event({id:'s',date:'2026-12-11',time:null,importance:2,category:'sec_filing',tickers:['NVDA']})])).events;
+  assert.equal(cal.timeLabel(timed,'en'),'08:30 ET');assert.equal(cal.timeLabel(timed,'zh'),'美东 08:30');
+  assert.equal(cal.timeLabel(untimed,'en'),'Time TBA');assert.equal(cal.timeLabel(untimed,'zh'),'时间未定');
+  assert.equal(cal.shortLabel(timed,'en'),'CPI');assert.equal(cal.shortLabel(untimed,'zh'),'NVDA');
+  assert.equal(cal.eventTitle(timed,'zh'),'消费者价格指数（CPI）（2026年11月）');
+  assert.deepEqual(cal.majorDates([timed,untimed],{from:'2026-12-01'}),['2026-12-10']);
+});
+
+test('the event calendar page follows the shared page conventions',()=>{
+  const html=read('event-calendar.html');
+  assert.match(html,/<html lang="en">/);assert.match(html,/<link rel="icon" href="\/favicon.svg" type="image\/svg\+xml">/);
+  assert(html.indexOf('/theme-mode.js')<html.indexOf('/style.css'),'theme-mode.js loads before the stylesheets');
+  assert(html.indexOf('/event-calendar.css')<html.indexOf('/theme-dark.css'));
+  assert.match(html,/id="language-toggle" class="language-switch lang-slider" data-current="en"/);
+  assert.match(html,/data-lang="en"[^>]*>EN<\/button><button type="button" data-lang="zh"[^>]*>中<\/button>/);
+  assert.match(html,/<a href="\/event-calendar.html" aria-current="page" data-i18n="navCalendar">/);
+  assert.match(html,/src="\/public-access.js"/);assert.match(html,/src="\/event-calendar.js"/);
+  assert.doesNotMatch(html,/<script>(?!<\/script>)/,'no inline scripts');
+  const script=read('event-calendar.js');
+  assert.doesNotMatch(script,/innerHTML|insertAdjacentHTML|document\.write/,'calendar text is rendered as text');
+  assert.match(script,/fetch\(CALENDAR_URL,\{method:'GET',mode:'cors',credentials:'omit'/);
+  assert.doesNotMatch(script,/localStorage|sessionStorage|method:'(?:POST|PUT|DELETE)'/,'the page stores and writes nothing');
+  assert.equal(cal.CALENDAR_URL,'https://daily.levyquant.ai/api/calendar.json');
+  assert.equal(t('navCalendar',{},'en'),'Event calendar');assert.equal(t('navCalendar',{},'zh'),'事件日历');
+});
+
+test('every page links the event calendar once, visible to guests',()=>{
+  for(const page of ['index.html','charts.html','option-structure.html','options-monitor.html','quote-reviews.html','market-brief.html','event-calendar.html']){
+    const nav=read(page).match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0];
+    const links=[...nav.matchAll(/<a [^>]*href="\/event-calendar.html"[^>]*>/g)];
+    assert.equal(links.length,1,page);assert.doesNotMatch(links[0][0],/data-owner-only/,page);
+  }
+  assert(read('pages-i18n.js').includes("'事件日历':'Event calendar'"));
+  assert(read('market-brief.js').includes("'brief-nav-calendar':'calendar'"));
+});
+
+test('guests can open the event calendar page through the public gateway rules',async()=>{
+  assert.equal(publicStaticPath('/event-calendar.html'),true);
+  for(const path of ['/event-calendar.js','/event-calendar-model.js','/event-calendar.css'])assert.equal(publicStaticPath(path),true,path);
+  const handler=createPublicAccessHandler({database:null,proxy:async request=>new Response('ok:'+new URL(request.url).pathname)});
+  const page=await handler(new Request('https://pcr.example/event-calendar.html'));
+  assert.equal(page.status,200);assert.equal(await page.text(),'ok:/event-calendar.html');
+  assert.equal(await handler(new Request('https://pcr.example/event-calendar.html',{method:'POST'})),null,'no public writes');
+});

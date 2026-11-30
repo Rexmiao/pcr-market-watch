@@ -1,0 +1,187 @@
+// Event calendar page (v0.2.36): a read-only month view of the shared Lévy Quant
+// key-dates calendar. The browser reads the public JSON directly (CORS *); nothing is
+// written, stored or proxied by PCR Market Watch, for guests and the owner alike.
+import {setLanguage,t,getLanguage,initLanguageToggle,registerTranslations} from './i18n.js';
+import {CALENDAR_URL,normalizeCalendar,eventsByDate,dayLevel,newYorkDate,monthOf,monthKey,shiftMonth,compareMonths,monthBounds,monthGrid,defaultSelection,shortLabel,eventTitle,localized,categoryLabel,timeLabel} from './event-calendar-model.js';
+
+registerTranslations({
+  calendarDocumentTitle:['事件日历 · PCR 观察台','Event calendar · PCR Watch'],
+  calendarEyebrow:['Lévy Quant 共享日历','Shared Lévy Quant calendar'],
+  calendarTitle:['事件日历','Event calendar'],
+  calendarSubtitle:['美联储、通胀、就业等关键日期；日期和时间均为纽约时间。','Fed, inflation, jobs and other key dates. All dates and times are New York time.'],
+  calendarPrev:['上个月','Previous month'],
+  calendarNext:['下个月','Next month'],
+  calendarToday:['回到本月','This month'],
+  calendarLoading:['正在读取事件日历…','Loading the event calendar…'],
+  calendarFailed:['事件日历暂时无法读取，请稍后重试。','The event calendar could not be loaded. Try again later.'],
+  calendarRetry:['重试','Retry'],
+  calendarRateLimited:['请求较频繁，请一分钟后重试。','Too many requests. Try again in a minute.'],
+  calendarUpdated:['日历生成于 {time}（纽约时间）· 数据来自 Lévy Quant 日报','Calendar built {time} (New York time) · data from the Lévy Quant daily briefing'],
+  calendarGaps:['以下来源暂时无法读取，相关日期可能缺失：{list}','These sources could not be read just now, so some dates may be missing: {list}'],
+  calendarLegendStrong:['可能影响整体市场','Can move the whole market'],
+  calendarLegendLight:['次要','Secondary'],
+  calendarLegendSubtle:['通常可忽略','Usually ignorable'],
+  calendarLegendLabel:['重要度图例','Importance legend'],
+  calendarGridLabel:['{month} 月历','{month} calendar'],
+  calendarNoEvents:['这一天没有已知事件。','No known events on this day.'],
+  calendarDayEvents:['{count} 个事件','{count} events'],
+  calendarDayEvent:['1 个事件','1 event'],
+  calendarSource:['来源：{name}','Source: {name}'],
+  calendarSourceFallback:['来源链接','Source link'],
+  calendarNoSource:['未提供来源链接','No source link provided'],
+  calendarTentative:['估算','Estimated'],
+  calendarTentativeHelp:['日期为估算，以官方公告为准。','The date is an estimate; the official announcement prevails.'],
+  calendarManual:['手动添加','Added manually'],
+  calendarImportance1:['重要度 1','Importance 1'],
+  calendarImportance2:['重要度 2','Importance 2'],
+  calendarImportance3:['重要度 3','Importance 3'],
+  calendarEditorial:['编辑观点','Editorial'],
+  calendarWhy:['为什么重要','Why it matters'],
+  calendarEventNote:['看点','Note'],
+  calendarMonthNote:['本月总评','Month note'],
+  calendarEditorialHelp:['编辑观点是 Lévy Quant 的看法，不是事实或投资建议。','Editorial notes are Lévy Quant’s opinion, not facts or investment advice.'],
+  calendarFooter:['日历数据由 Lévy Quant 日报维护；本页只读，不构成投资建议。','Calendar data is maintained by the Lévy Quant daily briefing. This page is read-only and is not investment advice.'],
+  calendarNoscript:['请启用 JavaScript，以读取事件日历。','Enable JavaScript to load the event calendar.'],
+});
+
+const linkedLanguage=new URLSearchParams(location.search).get('lang');
+if(linkedLanguage==='zh'||linkedLanguage==='en')setLanguage(linkedLanguage);
+initLanguageToggle();
+
+const root=document.getElementById('event-calendar');
+const state={calendar:null,byDate:new Map(),today:newYorkDate(),month:null,selected:null,error:null,loading:true};
+
+function el(tag,attributes={},...children){
+  const node=document.createElement(tag);
+  for(const [key,value]of Object.entries(attributes)){if(value===undefined||value===null||value===false)continue;if(key==='class')node.className=value;else if(key==='text')node.textContent=value;else node.setAttribute(key,value===true?'':String(value));}
+  for(const child of children.flat())if(child!==null&&child!==undefined&&child!==false)node.append(child instanceof Node?child:document.createTextNode(String(child)));
+  return node;
+}
+function lang(){return getLanguage()==='zh'?'zh':'en';}
+function monthName(month,language=lang()){return new Intl.DateTimeFormat(language==='zh'?'zh-CN':'en-US',{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(month.year,month.month-1,1)));}
+function weekdayNames(language=lang()){const format=new Intl.DateTimeFormat(language==='zh'?'zh-CN':'en-US',{weekday:'short',timeZone:'UTC'});return [0,1,2,3,4,5,6].map(day=>format.format(new Date(Date.UTC(2026,10,1+day))));}
+function longDate(date,language=lang()){return new Intl.DateTimeFormat(language==='zh'?'zh-CN':'en-US',{year:'numeric',month:'long',day:'numeric',weekday:'long',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'));}
+function generatedLabel(value){const date=new Date(value||'');if(!Number.isFinite(date.valueOf()))return null;return new Intl.DateTimeFormat(lang()==='zh'?'zh-CN':'en-US',{timeZone:'America/New_York',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(date);}
+
+function editorialBlock(label,body){
+  return el('div',{class:'ec-editorial'},el('span',{class:'ec-editorial-tag',text:t('calendarEditorial')}),el('strong',{text:label+' '}),el('span',{text:body}));
+}
+
+function renderEvent(event){
+  const language=lang(),calendar=state.calendar;
+  const badges=el('div',{class:'ec-event-badges'},
+    el('span',{class:'ec-badge importance-'+event.importance,text:t('calendarImportance'+event.importance)}),
+    el('span',{class:'ec-badge',text:categoryLabel(calendar,event.category,language)}),
+    event.tentative?el('span',{class:'ec-badge tentative',title:t('calendarTentativeHelp'),text:t('calendarTentative')}):null,
+    event.manual?el('span',{class:'ec-badge manual',text:t('calendarManual')}):null,
+    ...event.tickers.map(ticker=>el('span',{class:'ec-badge ticker',text:ticker})));
+  const source=event.sourceUrl
+    ?el('a',{class:'ec-source',href:event.sourceUrl,target:'_blank',rel:'noopener noreferrer',text:event.sourceName?t('calendarSource',{name:event.sourceName}):t('calendarSourceFallback')})
+    :el('span',{class:'ec-source muted',text:t('calendarNoSource')});
+  const why=localized(calendar.why[event.category],language),note=localized(event.note,language);
+  return el('li',{class:'ec-event importance-'+event.importance},
+    el('div',{class:'ec-event-time',text:timeLabel(event,language)}),
+    el('div',{class:'ec-event-body'},
+      el('h3',{text:eventTitle(event,language)}),badges,
+      event.tentative?el('p',{class:'ec-tentative-note',text:t('calendarTentativeHelp')}):null,
+      note?editorialBlock(t('calendarEventNote'),note):null,
+      why?editorialBlock(t('calendarWhy'),why):null,
+      source));
+}
+
+function renderDay(){
+  const date=state.selected,events=state.byDate.get(date)||[];
+  const count=events.length===1?t('calendarDayEvent'):t('calendarDayEvents',{count:events.length});
+  return el('section',{class:'ec-day panel',id:'ec-day','aria-live':'polite','aria-labelledby':'ec-day-title'},
+    el('div',{class:'section-heading'},el('div',{},el('h2',{id:'ec-day-title',text:longDate(date)}),el('p',{class:'metric-note',text:events.length?count:t('calendarNoEvents')}))),
+    events.length?el('ol',{class:'ec-events'},events.map(renderEvent)):null);
+}
+
+function renderGrid(){
+  const language=lang(),grid=monthGrid(state.month),weekdays=weekdayNames(language);
+  const head=el('thead',{},el('tr',{},weekdays.map(name=>el('th',{scope:'col',text:name}))));
+  const body=el('tbody',{},grid.map(week=>el('tr',{},week.map(cell=>{
+    const events=state.byDate.get(cell.date)||[],level=dayLevel(events),selected=cell.date===state.selected;
+    const visible=events.filter(event=>event.importance<=2).slice(0,3);
+    const label=longDate(cell.date,language)+(events.length?' · '+(events.length===1?t('calendarDayEvent'):t('calendarDayEvents',{count:events.length}))+': '+events.map(event=>eventTitle(event,language)).join('; '):'');
+    const button=el('button',{type:'button',class:'ec-cell level-'+level+(cell.inMonth?'':' outside')+(cell.weekend?' weekend':'')+(cell.date===state.today?' today':''),'data-date':cell.date,'aria-pressed':String(selected),'aria-label':label,tabindex:selected?'0':'-1'},
+      el('span',{class:'ec-daynum',text:String(cell.day)}),
+      events.length?el('span',{class:'ec-tags','aria-hidden':'true'},visible.map(event=>el('span',{class:'ec-tag importance-'+event.importance,text:shortLabel(event,language)})),events.length>visible.length?el('span',{class:'ec-dot',text:visible.length?'+'+(events.length-visible.length):''}):null):null);
+    return el('td',{class:cell.inMonth?'':'outside'},button);
+  }))));
+  return el('table',{class:'ec-grid','aria-label':t('calendarGridLabel',{month:monthName(state.month,language)})},head,body);
+}
+
+function render(){
+  document.title=t('calendarDocumentTitle');
+  if(!root)return;
+  if(state.loading&&!state.calendar){root.replaceChildren(el('p',{class:'status',role:'status',text:t('calendarLoading')}));return;}
+  if(!state.calendar){
+    const retry=el('button',{type:'button',class:'button secondary',text:t('calendarRetry')});retry.addEventListener('click',()=>void load());
+    root.replaceChildren(el('p',{class:'status error',role:'alert',text:state.error==='rate'?t('calendarRateLimited'):t('calendarFailed')}),retry);return;
+  }
+  const language=lang(),calendar=state.calendar,{min,max}=monthBounds(calendar.events,state.today);
+  const prev=el('button',{type:'button',class:'button secondary ec-nav-button','data-shift':'-1','aria-label':t('calendarPrev'),disabled:compareMonths(state.month,min)<=0},'‹');
+  const next=el('button',{type:'button',class:'button secondary ec-nav-button','data-shift':'1','aria-label':t('calendarNext'),disabled:compareMonths(state.month,max)>=0},'›');
+  const current=monthOf(state.today),thisMonth=el('button',{type:'button',class:'button secondary','data-shift':'today',disabled:compareMonths(state.month,current)===0,text:t('calendarToday')});
+  const toolbar=el('div',{class:'ec-toolbar'},prev,el('h2',{class:'ec-month',id:'ec-month','aria-live':'polite',text:monthName(state.month,language)}),next,thisMonth);
+  const legend=el('ul',{class:'ec-legend','aria-label':t('calendarLegendLabel')},
+    el('li',{},el('span',{class:'ec-swatch level-strong','aria-hidden':'true'}),'1 · '+t('calendarLegendStrong')),
+    el('li',{},el('span',{class:'ec-swatch level-light','aria-hidden':'true'}),'2 · '+t('calendarLegendLight')),
+    el('li',{},el('span',{class:'ec-swatch level-subtle','aria-hidden':'true'}),'3 · '+t('calendarLegendSubtle')));
+  const monthNote=localized(calendar.monthNotes[monthKey(state.month)],language);
+  const generated=generatedLabel(calendar.generatedAt);
+  root.replaceChildren(
+    calendar.gaps.length?el('p',{class:'ec-gaps',role:'note',text:t('calendarGaps',{list:calendar.gaps.join(language==='zh'?'、':', ')})}):'',
+    el('section',{class:'panel ec-month-panel','aria-labelledby':'ec-month'},toolbar,
+      monthNote?editorialBlock(t('calendarMonthNote'),monthNote):null,
+      el('div',{class:'ec-grid-wrap'},renderGrid()),legend,
+      el('p',{class:'metric-note ec-editorial-help',text:t('calendarEditorialHelp')}),
+      generated?el('p',{class:'metric-note',text:t('calendarUpdated',{time:generated})}):null),
+    renderDay());
+}
+
+function showMonth(month,{focus=false}={}){
+  state.month=month;state.selected=defaultSelection(month,state.byDate,state.today);render();
+  if(focus)root.querySelector('.ec-cell[aria-pressed="true"]')?.focus();
+}
+function select(date,{focus=false}={}){
+  const month=monthOf(date);
+  if(compareMonths(month,state.month)!==0){const {min,max}=monthBounds(state.calendar.events,state.today);if(compareMonths(month,min)<0||compareMonths(month,max)>0)return;state.month=month;}
+  state.selected=date;render();
+  if(focus)root.querySelector('.ec-cell[aria-pressed="true"]')?.focus();
+}
+function addDays(date,days){const value=new Date(date+'T12:00:00Z');value.setUTCDate(value.getUTCDate()+days);return value.toISOString().slice(0,10);}
+
+root?.addEventListener('click',event=>{
+  if(!state.calendar)return;
+  const shift=event.target.closest?.('[data-shift]');
+  if(shift&&!shift.disabled){showMonth(shift.dataset.shift==='today'?monthOf(state.today):shiftMonth(state.month,Number(shift.dataset.shift)));return;}
+  const cell=event.target.closest?.('.ec-cell');
+  if(cell)select(cell.dataset.date,{focus:true});
+});
+root?.addEventListener('keydown',event=>{
+  const cell=event.target.closest?.('.ec-cell');if(!cell||!state.calendar)return;
+  const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[event.key];
+  if(step){event.preventDefault();select(addDays(cell.dataset.date,step),{focus:true});}
+});
+window.addEventListener('pcr-language-change',render);
+
+async function load(){
+  state.loading=true;state.error=null;render();
+  try{
+    // Plain GET without a query string (the source rejects one); the browser cache
+    // honours the source's five-minute max-age, keeping well under its rate limit.
+    const response=await fetch(CALENDAR_URL,{method:'GET',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+    if(response.status===429)throw Error('rate');
+    if(!response.ok)throw Error('http');
+    const text=await response.text();if(text.length>2*1024*1024)throw Error('size');
+    state.calendar=normalizeCalendar(JSON.parse(text));state.byDate=eventsByDate(state.calendar.events);
+    state.today=newYorkDate();state.loading=false;
+    const requested=/^#(\d{4}-\d{2}-\d{2})$/.exec(location.hash)?.[1];
+    if(requested&&state.byDate.has(requested)){state.month=monthOf(requested);state.selected=requested;render();}
+    else showMonth(monthOf(state.today));
+  }catch(error){state.loading=false;state.error=error?.message==='rate'?'rate':'failed';if(!state.calendar)render();}
+}
+render();
+void load();
