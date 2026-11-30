@@ -133,3 +133,38 @@ test('the page has a fixed date picker outside the re-rendered calendar, wired t
   assert(js.includes("jumpInput?.addEventListener('change'"));assert(js.includes('jumpTarget('));assert(js.includes("calendarJumpLabel:['跳到日期','Go to date']"));
   assert(js.includes("history.replaceState(null,'',location.pathname+location.search+'#'+date)"),'The chosen day is kept in the address');
 });
+
+test('search and filters combine: words, date range, category and importance',()=>{
+  const doc={schema:'levyquant-calendar/1',categories:{fomc:{en:'Fed decision',zh:'美联储决议'},cpi:{en:'Inflation (CPI)',zh:'通胀（CPI）'},sec_filing:{en:'SEC filing',zh:'SEC 文件'}},events:[
+    {id:'fomc-2026-12-09',date:'2026-12-09',time:'14:00',category:'fomc',importance:1,title_en:'FOMC rate decision',title_zh:'美联储议息决议',tickers:[],status:'confirmed',origin:'official',source_name:'Federal Reserve',source_url:'https://www.federalreserve.gov/'},
+    {id:'cpi-2026-12-10',date:'2026-12-10',time:'08:30',category:'cpi',importance:1,title_en:'Consumer Price Index',title_zh:'消费者物价指数',tickers:[],status:'confirmed',origin:'official',source_name:'BLS',source_url:'https://www.bls.gov/'},
+    {id:'sec-nvda-2026-12-04',date:'2026-12-04',time:null,category:'sec_filing',importance:2,title_en:'NVDA 10-Q deadline',title_zh:'NVDA 10-Q 截止日',tickers:['NVDA'],status:'tentative',origin:'official',source_name:'SEC',source_url:'https://www.sec.gov/'},
+    {id:'cpi-2027-01-13',date:'2027-01-13',time:'08:30',category:'cpi',importance:3,title_en:'Consumer Price Index',title_zh:'消费者物价指数',tickers:[],status:'confirmed',origin:'official',source_name:'BLS',source_url:'https://www.bls.gov/'}]};
+  const calendar=cal.normalizeCalendar(doc),ids=filters=>cal.filterEvents(calendar.events,cal.normalizeFilters(filters),calendar).map(event=>event.id);
+  assert.equal(cal.filtersActive(cal.EMPTY_FILTERS),false);assert.equal(ids({}).length,4,'No filters shows everything');
+  assert.deepEqual(ids({query:'cpi'}),['cpi-2026-12-10','cpi-2027-01-13'],'Case-insensitive, matches the category key');
+  assert.deepEqual(ids({query:'  NVDA  '}),['sec-nvda-2026-12-04'],'Matches tickers and trims spaces');
+  assert.deepEqual(ids({query:'美联储'}),['fomc-2026-12-09'],'Matches Chinese titles and labels');
+  assert.deepEqual(ids({query:'consumer 2027'}),[],'Every word must match');
+  assert.deepEqual(ids({query:'通胀'}),['cpi-2026-12-10','cpi-2027-01-13'],'Matches the Chinese category label');
+  assert.deepEqual(ids({from:'2026-12-05',to:'2026-12-31'}),['fomc-2026-12-09','cpi-2026-12-10'],'Inclusive date range');
+  assert.deepEqual(ids({from:'2026-12-31',to:'2026-12-05'}),['fomc-2026-12-09','cpi-2026-12-10'],'A reversed range is swapped');
+  assert.deepEqual(ids({category:'sec_filing'}),['sec-nvda-2026-12-04']);
+  assert.deepEqual(ids({importance:'1'}),['fomc-2026-12-09','cpi-2026-12-10'],'Importance 1 only');
+  assert.deepEqual(ids({importance:'2'}),['sec-nvda-2026-12-04','fomc-2026-12-09','cpi-2026-12-10'],'Importance 1 and 2');
+  assert.deepEqual(ids({query:'cpi',importance:'1',to:'2026-12-31'}),['cpi-2026-12-10'],'Filters combine with AND');
+  const junk=cal.normalizeFilters({query:'x'.repeat(200),from:'2026-02-30',to:'nope',category:'<script>',importance:'3'});
+  assert.equal(junk.query.length,80);assert.deepEqual([junk.from,junk.to,junk.category,junk.importance],['','','',''],'Invalid values are dropped');
+});
+
+test('the page has static search and filter controls outside the re-rendered calendar',()=>{
+  const html=fs.readFileSync(new URL('../web/event-calendar.html',import.meta.url),'utf8');
+  const filtersAt=html.indexOf('id="ec-filters"'),calendarAt=html.indexOf('id="event-calendar"');
+  assert(filtersAt>0&&filtersAt<calendarAt,'The controls sit before, not inside, #event-calendar');
+  for(const id of ['ec-filter-query','ec-filter-from','ec-filter-to','ec-filter-category','ec-filter-importance','ec-filter-clear'])assert(html.includes('id="'+id+'"'),id);
+  assert.match(html,/<input type="search" id="ec-filter-query"/);assert.match(html,/role="search"/);
+  const js=fs.readFileSync(new URL('../web/event-calendar.js',import.meta.url),'utf8');
+  assert(js.includes("calendarSearchLabel:['搜索','Search']"));assert(js.includes("calendarClear:['清除','Clear']"));
+  assert(js.includes('applyFilters({moveToResults:true})'),'A search moves to the first match when the shown month has none');
+  assert(js.includes('calendarHiddenByFilter'),'The day panel says how many events the filters hide');
+});

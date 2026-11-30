@@ -100,6 +100,31 @@ export function jumpTarget(value,bounds){
   return validDate(value)&&value>=bounds.first&&value<=bounds.last?value:null;
 }
 
+// Search and filters (v0.2.38). All are optional and combine with AND.
+// importance: '' = all levels, '1' = importance 1 only, '2' = importance 1 and 2.
+export const EMPTY_FILTERS=Object.freeze({query:'',from:'',to:'',category:'',importance:''});
+export function normalizeFilters(raw={}){
+  const query=typeof raw.query==='string'?raw.query.trim().toLowerCase().replace(/\s+/g,' ').slice(0,80):'';
+  let from=validDate(raw.from)?raw.from:'',to=validDate(raw.to)?raw.to:'';
+  if(from&&to&&from>to)[from,to]=[to,from];
+  return {query,from,to,category:CATEGORIES.includes(raw.category)?raw.category:'',importance:['1','2'].includes(String(raw.importance))?String(raw.importance):''};
+}
+export function filtersActive(filters){return Boolean(filters&&(filters.query||filters.from||filters.to||filters.category||filters.importance));}
+// Text search looks at both titles, tickers, the category (key and both labels) and the source name.
+export function matchesFilters(event,filters,calendar){
+  if(filters.from&&event.date<filters.from)return false;
+  if(filters.to&&event.date>filters.to)return false;
+  if(filters.category&&event.category!==filters.category)return false;
+  if(filters.importance&&event.importance>Number(filters.importance))return false;
+  if(filters.query){
+    const label=calendar?.categories?.[event.category];
+    const haystack=[event.title.en,event.title.zh,event.category,label?.en,label?.zh,event.sourceName,...event.tickers].filter(Boolean).join(' ').toLowerCase();
+    if(!filters.query.split(' ').every(term=>haystack.includes(term)))return false;
+  }
+  return true;
+}
+export function filterEvents(events,filters,calendar){return filtersActive(filters)?events.filter(event=>matchesFilters(event,filters,calendar)):events;}
+
 // Weeks start on Sunday (U.S. convention). Every cell carries its ISO date.
 export function monthGrid({year,month}){
   const first=new Date(Date.UTC(year,month-1,1)),start=new Date(first);

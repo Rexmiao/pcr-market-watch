@@ -2,7 +2,7 @@
 // key-dates calendar. The browser reads the public JSON directly (CORS *); nothing is
 // written, stored or proxied by PCR Market Watch, for guests and the owner alike.
 import {setLanguage,t,getLanguage,initLanguageToggle,registerTranslations} from './i18n.js';
-import {CALENDAR_URL,normalizeCalendar,eventsByDate,dayLevel,newYorkDate,monthOf,monthKey,shiftMonth,compareMonths,monthBounds,dateBounds,jumpTarget,validDate,monthGrid,defaultSelection,shortLabel,eventTitle,localized,categoryLabel,timeLabel} from './event-calendar-model.js';
+import {CALENDAR_URL,normalizeCalendar,eventsByDate,dayLevel,newYorkDate,monthOf,monthKey,shiftMonth,compareMonths,monthBounds,dateBounds,jumpTarget,validDate,EMPTY_FILTERS,normalizeFilters,filtersActive,filterEvents,CATEGORIES,monthGrid,defaultSelection,shortLabel,eventTitle,localized,categoryLabel,timeLabel} from './event-calendar-model.js';
 
 registerTranslations({
   calendarDocumentTitle:['事件日历 · PCR 观察台','Event calendar · PCR Watch'],
@@ -14,6 +14,24 @@ registerTranslations({
   calendarToday:['回到本月','This month'],
   calendarJumpLabel:['跳到日期','Go to date'],
   calendarJumpOut:['请选择 {first} 至 {last} 之间的日期。','Choose a date from {first} to {last}.'],
+  calendarFiltersLabel:['搜索与筛选','Search and filters'],
+  calendarSearchLabel:['搜索','Search'],
+  calendarSearchPlaceholder:['如 CPI、FOMC、NVDA','e.g. CPI, FOMC, NVDA'],
+  calendarFromLabel:['从','From'],
+  calendarToLabel:['到','To'],
+  calendarCategoryLabel:['类别','Category'],
+  calendarCategoryAll:['全部类别','All categories'],
+  calendarImportanceLabel:['重要度','Importance'],
+  calendarImportanceAll:['全部','All levels'],
+  calendarImportanceOnly1:['只看 1（可能影响整体市场）','1 only (can move the whole market)'],
+  calendarImportanceUpTo2:['1 和 2','1 and 2'],
+  calendarClear:['清除','Clear'],
+  calendarResultsHeading:['筛选结果','Matching events'],
+  calendarResults:['找到 {count} 个事件，点击可跳到当天。','{count} events found. Select one to open that day.'],
+  calendarResult1:['找到 1 个事件，点击可跳到当天。','1 event found. Select it to open that day.'],
+  calendarResultsNone:['没有符合条件的事件，请放宽搜索或筛选。','No events match. Try a broader search or fewer filters.'],
+  calendarResultsCapped:['只列出前 {limit} 个，可缩小日期范围查看其余事件。','Showing the first {limit}; narrow the date range to see the rest.'],
+  calendarHiddenByFilter:['这一天另有 {count} 个事件因筛选未显示。','{count} more events on this day are hidden by the filters.'],
   calendarLoading:['正在读取事件日历…','Loading the event calendar…'],
   calendarFailed:['事件日历暂时无法读取，请稍后重试。','The event calendar could not be loaded. Try again later.'],
   calendarRetry:['重试','Retry'],
@@ -51,7 +69,9 @@ if(linkedLanguage==='zh'||linkedLanguage==='en')setLanguage(linkedLanguage);
 initLanguageToggle();
 
 const root=document.getElementById('event-calendar');
-const state={calendar:null,byDate:new Map(),today:newYorkDate(),month:null,selected:null,error:null,loading:true,jumpRejected:false};
+// byDate holds the events that pass the current filters; allByDate holds every event.
+const state={calendar:null,byDate:new Map(),allByDate:new Map(),matches:[],filters:{...EMPTY_FILTERS},today:newYorkDate(),month:null,selected:null,error:null,loading:true,jumpRejected:false};
+const RESULT_LIMIT=60;
 
 function el(tag,attributes={},...children){
   const node=document.createElement(tag);
@@ -92,11 +112,30 @@ function renderEvent(event){
 }
 
 function renderDay(){
-  const date=state.selected,events=state.byDate.get(date)||[];
+  const date=state.selected,events=state.byDate.get(date)||[],hidden=(state.allByDate.get(date)||[]).length-events.length;
   const count=events.length===1?t('calendarDayEvent'):t('calendarDayEvents',{count:events.length});
   return el('section',{class:'ec-day panel',id:'ec-day','aria-live':'polite','aria-labelledby':'ec-day-title'},
     el('div',{class:'section-heading'},el('div',{},el('h2',{id:'ec-day-title',text:longDate(date)}),el('p',{class:'metric-note',text:events.length?count:t('calendarNoEvents')}))),
+    hidden>0?el('p',{class:'metric-note ec-hidden-note',text:t('calendarHiddenByFilter',{count:hidden})}):null,
     events.length?el('ol',{class:'ec-events'},events.map(renderEvent)):null);
+}
+
+// With any search or filter active, a list of matching events sits above the calendar.
+function renderResults(){
+  if(!filtersActive(state.filters))return null;
+  const language=lang(),matches=state.matches;
+  const summary=!matches.length?t('calendarResultsNone'):matches.length===1?t('calendarResult1'):t('calendarResults',{count:matches.length});
+  const items=matches.slice(0,RESULT_LIMIT).map(event=>el('li',{},el('button',{type:'button',class:'ec-result importance-'+event.importance+(event.date===state.selected?' current':''),'data-date':event.date},
+    el('span',{class:'ec-result-date',text:event.date}),
+    el('span',{class:'ec-result-time',text:timeLabel(event,language)}),
+    el('span',{class:'ec-result-title',text:eventTitle(event,language)}),
+    el('span',{class:'ec-badge importance-'+event.importance,text:t('calendarImportance'+event.importance)}),
+    event.tentative?el('span',{class:'ec-badge tentative',text:t('calendarTentative')}):null)));
+  return el('section',{class:'panel ec-results','aria-labelledby':'ec-results-title'},
+    el('h2',{id:'ec-results-title',text:t('calendarResultsHeading')}),
+    el('p',{class:'metric-note',role:'status',text:summary}),
+    items.length?el('ol',{class:'ec-result-list'},items):null,
+    matches.length>RESULT_LIMIT?el('p',{class:'metric-note',text:t('calendarResultsCapped',{limit:RESULT_LIMIT})}):null);
 }
 
 function renderGrid(){
@@ -129,9 +168,54 @@ function syncJump(bounds){
   else{jumpInput.removeAttribute('aria-invalid');jumpInput.removeAttribute('aria-describedby');}
 }
 
+// The search/filter controls are also static page elements (#ec-filters): changing them
+// re-renders the calendar without rebuilding the inputs, so typing keeps focus.
+const filterBox=document.getElementById('ec-filters');
+const filterInputs={query:document.getElementById('ec-filter-query'),from:document.getElementById('ec-filter-from'),to:document.getElementById('ec-filter-to'),category:document.getElementById('ec-filter-category'),importance:document.getElementById('ec-filter-importance')};
+const clearButton=document.getElementById('ec-filter-clear');
+let optionsSignature='';
+function setText(id,key){const node=document.getElementById(id);if(node)node.textContent=t(key);}
+function fillSelect(select,options){
+  if(!select)return;const value=select.value;
+  select.replaceChildren(...options.map(([optionValue,label])=>el('option',{value:optionValue,text:label})));
+  select.value=options.some(([optionValue])=>optionValue===value)?value:'';
+}
+function syncFilters(){
+  if(!filterBox)return;
+  filterBox.hidden=!state.calendar;
+  filterBox.setAttribute('aria-label',t('calendarFiltersLabel'));
+  setText('ec-filter-query-label','calendarSearchLabel');setText('ec-filter-from-label','calendarFromLabel');setText('ec-filter-to-label','calendarToLabel');
+  setText('ec-filter-category-label','calendarCategoryLabel');setText('ec-filter-importance-label','calendarImportanceLabel');
+  if(clearButton){clearButton.textContent=t('calendarClear');clearButton.disabled=!filtersActive(state.filters);}
+  if(filterInputs.query)filterInputs.query.placeholder=t('calendarSearchPlaceholder');
+  if(!state.calendar)return;
+  const language=lang(),present=new Set(state.calendar.events.map(event=>event.category));
+  const categories=CATEGORIES.filter(key=>present.has(key));
+  const signature=language+'|'+categories.join(',');
+  if(signature!==optionsSignature){
+    optionsSignature=signature;
+    fillSelect(filterInputs.category,[['',t('calendarCategoryAll')],...categories.map(key=>[key,categoryLabel(state.calendar,key,language)])]);
+    fillSelect(filterInputs.importance,[['',t('calendarImportanceAll')],['1',t('calendarImportanceOnly1')],['2',t('calendarImportanceUpTo2')]]);
+  }
+  const bounds=dateBounds(monthBounds(state.calendar.events,state.today));
+  for(const input of [filterInputs.from,filterInputs.to])if(input){input.min=bounds.first;input.max=bounds.last;}
+}
+// Recompute the visible events. When the filters change and the shown month has no
+// match, move to the first matching day so a search always lands on a result.
+function applyFilters({moveToResults=false}={}){
+  const calendar=state.calendar;if(!calendar)return;
+  state.filters=normalizeFilters(Object.fromEntries(Object.entries(filterInputs).map(([key,input])=>[key,input?.value||''])));
+  const visible=filterEvents(calendar.events,state.filters,calendar);
+  state.matches=filtersActive(state.filters)?visible:[];state.byDate=eventsByDate(visible);
+  if(moveToResults&&state.matches.length&&state.month&&!state.matches.some(event=>event.date.startsWith(monthKey(state.month)))){
+    state.month=monthOf(state.matches[0].date);state.selected=state.matches[0].date;
+  }
+}
+
 function render(){
   document.title=t('calendarDocumentTitle');
   if(!root)return;
+  syncFilters();
   if(!state.calendar)syncJump(null);
   if(state.loading&&!state.calendar){root.replaceChildren(el('p',{class:'status',role:'status',text:t('calendarLoading')}));return;}
   if(!state.calendar){
@@ -152,6 +236,7 @@ function render(){
   const generated=generatedLabel(calendar.generatedAt);
   root.replaceChildren(
     calendar.gaps.length?el('p',{class:'ec-gaps',role:'note',text:t('calendarGaps',{list:calendar.gaps.join(language==='zh'?'、':', ')})}):'',
+    renderResults()||'',
     el('section',{class:'panel ec-month-panel','aria-labelledby':'ec-month'},toolbar,
       monthNote?editorialBlock(t('calendarMonthNote'),monthNote):null,
       el('div',{class:'ec-grid-wrap'},renderGrid()),legend,
@@ -178,9 +263,16 @@ root?.addEventListener('click',event=>{
   if(!state.calendar)return;
   const shift=event.target.closest?.('[data-shift]');
   if(shift&&!shift.disabled){showMonth(shift.dataset.shift==='today'?monthOf(state.today):shiftMonth(state.month,Number(shift.dataset.shift)));return;}
+  const result=event.target.closest?.('.ec-result');
+  if(result){select(result.dataset.date);document.getElementById('ec-day')?.scrollIntoView?.({block:'nearest'});return;}
   const cell=event.target.closest?.('.ec-cell');
   if(cell)select(cell.dataset.date,{focus:true});
 });
+let searchTimer=null;
+function onFiltersChanged(){if(!state.calendar)return;applyFilters({moveToResults:true});render();}
+filterInputs.query?.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(onFiltersChanged,200);});
+for(const key of ['from','to','category','importance'])filterInputs[key]?.addEventListener('change',onFiltersChanged);
+clearButton?.addEventListener('click',()=>{for(const input of Object.values(filterInputs))if(input)input.value='';onFiltersChanged();filterInputs.query?.focus();});
 root?.addEventListener('keydown',event=>{
   const cell=event.target.closest?.('.ec-cell');if(!cell||!state.calendar)return;
   const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[event.key];
@@ -204,7 +296,8 @@ async function load(){
     if(response.status===429)throw Error('rate');
     if(!response.ok)throw Error('http');
     const text=await response.text();if(text.length>2*1024*1024)throw Error('size');
-    state.calendar=normalizeCalendar(JSON.parse(text));state.byDate=eventsByDate(state.calendar.events);
+    state.calendar=normalizeCalendar(JSON.parse(text));state.allByDate=eventsByDate(state.calendar.events);
+    applyFilters();
     state.today=newYorkDate();state.loading=false;
     const requested=/^#(\d{4}-\d{2}-\d{2})$/.exec(location.hash)?.[1];
     const linked=requested&&validDate(requested)?jumpTarget(requested,dateBounds(monthBounds(state.calendar.events,state.today))):null;
