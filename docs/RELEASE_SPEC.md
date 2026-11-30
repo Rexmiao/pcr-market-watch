@@ -1,4 +1,4 @@
-# 发布与安装规格（v0.2.35源码与固定Windows发行）
+# 发布与安装规格（v0.2.36源码与固定Windows发行）
 
 **简体中文** | [English](RELEASE_SPEC.en.md)
 
@@ -546,9 +546,11 @@ v0.2.33实际Windows发行：三项CI已通过，于2026-11-29T13:35:47Z（纽�
 
 已核实Windows发行：[v0.2.35](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.35)，标签`81a83033dd7cf9f63c0ffad431d12704cb25874c`，发布于`2026-11-29T14:47:05Z`。ZIP为3,938,745字节，SHA256为`a1f6edc1f8db0158369e9303454d5f77442d82e15331db5dba89462ccca2ff9a`；标签源码、校验和、CRC及隐私核对通过。此版仅调整报价标签，后台数据、范围与频率不改；托管及供应商验收独立，最新可用不等于实时或已确认收盘／结算。旧发行保持不可变。
 
-## v0.2.36：事件日历交付（本机候选）
+## v0.2.36：事件日历交付
 
 | ID | 发布与验收 |
 | --- | --- |
 | REL-056-001 | 应LévyQuant日报会话转达的用户要求（本会话用户确认由本会话接手；此前另一会话已写的页面、模型、样式与测试经复核后沿用），以新v0.2.36发行交付CAL-036：新增`web/event-calendar.html`、`event-calendar.js`、`event-calendar-model.js`、`event-calendar.css`与`scripts/event-calendar.test.mjs`，各页导航加入口，网关公开路径加`/event-calendar.html`，package／lock版本同步；不覆盖v0.2.35及更早标签／ZIP／SHA。日历数据归Lévy Quant日报所有：本站只在浏览器中只读GET `https://daily.levyquant.ai/api/calendar.json`，不复制、不代理、不存储，也不改其数据、后台或JSON。 |
 | REL-056-002 | 验收：完整npm test与validate通过；本机预览以真实数据核对中英、日夜、桌面与手机宽度、编辑观点标注、估算／手动添加标记、来源链接及读取失败提示。发布需用户在本会话另行确认；托管更新仍按备份→PAUSED→上传／启动→只GET核对规程，并核对访客可打开`/event-calendar.html`。 |
+
+已核实发行：[v0.2.36](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.36)，提交`207e601`，CI于2026-11-30T08:31:20Z发布（构建与打包成功），ZIP为3,980,422字节，SHA256为`61c18b2a09c953d0af652a219a5da4c1338563ed1fd8d330c3be8a2d03ecee46`。HF：暂停前确认最近写入（2026-11-29 17:45定时结构采集，完成于23:22:28Z）已有23:22:30Z备份，暂停后清单未变（730份）；Space由`c5f5443`更新为`902ad2f`，两个域名均READY。重启后只GET核对：关注名单、结构归档索引、OI与市场参考设置与暂停前一致；结构日报只差请求时刻元数据；Cboe历史的数据日期（2026-11-27）不变，`checkedAt`由13:10:35.762Z变为13:10:35.653Z（同一秒内相差0.1秒、仍是11-29的原检查时间，不是重启后重新抓取），记录为观察项。域名14项、语言9项、图标14项、主站链接及事件日历11项（两个地址未登录访问页面与资源均200、首页导航有入口、源JSON可读）通过；线上实际浏览器以访客身份核对月视图、12月4日的非农（08:30 ET）与NVDA 10-Q（估算）及来源链接。

@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.35): **v0.2.35**, published 2026-11-29. Quote labels display prices, changes and each reference’s own ET clock; backend values, calls and archives are unchanged. Hosted deployment and provider acceptance are separate. 当前源码与Windows为v0.2.35，仅调整报价标签；托管与供应商验收独立。
+Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.36): **v0.2.36**, published 2026-11-30, adds a read-only Event calendar page. From v0.2.35: quote labels display prices, changes and each reference’s own ET clock; backend values, calls and archives are unchanged. Hosted deployment and provider acceptance are separate. 当前源码与Windows为v0.2.36，新增只读“事件日历”页；v0.2.35调整了报价标签；托管与供应商验收独立。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 

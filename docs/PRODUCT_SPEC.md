@@ -1006,7 +1006,7 @@ v0.2.35源码与已发布Windows包仅调整NUI-034的可见措辞；v0.2.34发�
 | NUI-035-001 | 不再用“旧／old”作报价前缀。同一指数单元的参考同行直接显示实际价格、涨跌及该项自己的MM/DD HH:mm ET源时间，不增加行情组；有值期货用“最新报价／Latest quote”，ETF按真实session用“盘前价／premarket price”“盘后价／after-hours price”“夜盘价／overnight price”。主指数标“常规时段报价／Regular session”，保留闭市／缺值状态及详情；标签不推断当前开市。 |
 | NUI-035-002 | 详情注明最新可用报价可能延迟，并非实时保证。最后期货观察不自动成为收盘／结算；只有来源明确确认才可写At close／收盘。原六项数值／时间、各项涨跌分母及原始状态／接口字段不改，不额外抓源、调度或提速。现有视图测试及双语／两主题／移动与浮动紧凑态验收覆盖同行价格、独立时钟、标签、延迟与闭市／缺值；Windows、线上及恢复分别举证，旧发行证据不改。 |
 
-## v0.2.36：事件日历（本机候选）
+## v0.2.36：事件日历（2026-11-30已发布）
 
 新增“事件日历／Event calendar”页（`/event-calendar.html`），只读显示 Lévy Quant 共享关键日期日历。数据归 Lévy Quant 日报所有（公开 JSON `https://daily.levyquant.ai/api/calendar.json`，schema `levyquant-calendar/1`）；本站不保存、不改写、不代理该数据，也不新增后台接口、定时任务或轮询。
 

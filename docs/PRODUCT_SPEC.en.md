@@ -1005,7 +1005,7 @@ The v0.2.35 source and published Windows package change visible NUI-034 wording 
 | NUI-035-001 | Remove “old/旧” quote prefixes. Within each index cell, show actual reference price, change and its own MM/DD HH:mm ET source clock inline, without another quote group. Available futures use “Latest quote/最新报价”; ETF labels follow the actual session: “premarket price/盘前价”, “after-hours price/盘后价” or “overnight price/夜盘价”. Main indices say “Regular session/常规时段报价”. Retain closed/missing states and details; labels do not infer an open market. |
 | NUI-035-002 | Explain possible delay without a real-time guarantee. A last futures observation is not automatically a close/settlement; “At close/收盘” needs explicit source confirmation. Preserve all six main values/times, individual denominators and raw statuses/API fields; add no source calls, schedules or optimization. Existing view tests and bilingual/two-theme/mobile/floating-compact checks cover inline prices, independent clocks, labels, delay and closed/missing cases. Verify Windows, hosted operation and recovery separately; retain earlier release evidence. |
 
-## v0.2.36: Event calendar (local candidate)
+## v0.2.36: Event calendar (published 2026-11-30)
 
 Adds an “Event calendar/事件日历” page (`/event-calendar.html`), a read-only view of the shared Lévy Quant key-dates calendar. The Lévy Quant daily briefing owns the data (public JSON `https://daily.levyquant.ai/api/calendar.json`, schema `levyquant-calendar/1`); this site does not store, edit or proxy it and adds no backend API, schedule or polling.
 

@@ -1,4 +1,4 @@
-# Release and Installation Specification (v0.2.35 source and fixed Windows release)
+# Release and Installation Specification (v0.2.36 source and fixed Windows release)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
@@ -546,9 +546,11 @@ Publication verified: [v0.2.34](https://github.com/Rexmiao/pcr-market-watch/rele
 
 Verified Windows release: [v0.2.35](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.35), tag `81a83033dd7cf9f63c0ffad431d12704cb25874c`, published `2026-11-29T14:47:05Z`. ZIP 3,938,745 bytes, SHA256 `a1f6edc1f8db0158369e9303454d5f77442d82e15331db5dba89462ccca2ff9a`; tag-source, checksum, CRC and privacy checks passed. This release changes quote labels only; backend data, scope and cadence remain unchanged. Hosting/provider acceptance is separate; latest available data does not establish live or confirmed closing/settlement prices. Prior releases remain immutable.
 
-## v0.2.36: Event calendar delivery (local candidate)
+## v0.2.36: Event calendar delivery
 
 | ID | Delivery and acceptance |
 | --- | --- |
 | REL-056-001 | At the user's request relayed by the LévyQuant daily-briefing session (the user confirmed in this session that this session takes it over; the page, model, styles and tests already written by another session were reviewed and kept), deliver CAL-036 as a new v0.2.36 release: adds `web/event-calendar.html`, `event-calendar.js`, `event-calendar-model.js`, `event-calendar.css` and `scripts/event-calendar.test.mjs`, a nav entry on every page and `/event-calendar.html` as a public gateway path, with synchronized package/lock versions; v0.2.35 and earlier tags/ZIP/SHA are not overwritten. The calendar data belongs to the Lévy Quant daily briefing: this site only reads `https://daily.levyquant.ai/api/calendar.json` with a GET in the browser and never copies, proxies or stores it, or changes its data, admin or JSON. |
 | REL-056-002 | Acceptance: the full npm test and validate pass; a local preview with live data checks EN/ZH, day/night, desktop and phone widths, editorial labels, estimated/manual markers, source links and the load-failure message. Publication needs the user's separate confirmation in this session; the hosted update follows backup → PAUSED → upload/start → GET-only checks, including that a guest can open `/event-calendar.html`. |
+
+Verified release: [v0.2.36](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.36), commit `207e601`, published by CI at 2026-11-30T08:31:20Z (build and packaging succeeded), ZIP 3,980,422 bytes, SHA256 `61c18b2a09c953d0af652a219a5da4c1338563ed1fd8d330c3be8a2d03ecee46`. HF: before pausing, the latest write (the 2026-11-29 17:45 scheduled structure capture, completed 23:22:28Z) was confirmed to have a 23:22:30Z backup and the manifest list was unchanged after the pause (730); the Space moved from `c5f5443` to `902ad2f`, both domains READY. GET-only checks after the restart: the watchlist, structure archive index, OI and market-reference settings match the pre-pause data; structure-daily differs only in per-request metadata; the Cboe history data date (2026-11-27) is unchanged while `checkedAt` moved from 13:10:35.762Z to 13:10:35.653Z (0.1 s apart within the same second, still the original 11-29 check, not a re-fetch after the restart), recorded as an observation. 14 domain, 9 language, 14 icon, hub-link and 11 event-calendar checks passed (guests get 200 for the page and assets on both hosts, the home nav links it, the source JSON is readable); a real browser as a guest checked the month view, December 4 (nonfarm payrolls 08:30 ET, NVDA 10-Q estimated) and the source links.
