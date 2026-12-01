@@ -588,3 +588,5 @@ v0.2.33实际Windows发行：三项CI已通过，于2026-11-29T13:35:47Z（纽�
 | --- | --- |
 | REL-060-001 | 按用户在本会话的选择（Yahoo Finance DX-Y.NYB；七张卡片都加链接），以新v0.2.40发行交付DXY-040-001／002：`worker/market.js`在`/api/market`原六项后追加美元指数（校验源symbol与正值），`web/market-overview.js`新增美元指数卡片、卡片名称链接到固定Yahoo报价页（新标签页、noopener noreferrer），`web/context.css`改为第一行三大指数、第二行四项；package／lock版本同步。不新增接口、轮询、moomoo权限或数据库，不覆盖v0.2.39及更早标签／ZIP／SHA。 |
 | REL-060-002 | 验收：行情测试改为七项（含DXY来源校验与失败处理）、卡片链接源码检查、完整npm test、validate通过；本机预览以真实Yahoo数据核对电脑／手机、日夜、中英文与七个链接地址。发布后在自定义域名上以访客身份复核。 |
+
+已核实发行：[v0.2.40](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.40)，提交`0b55cf7`，CI于2026-12-01T04:35:29Z发布（构建、打包与主页发布成功），ZIP为4,020,412字节，SHA256为`beb8a4622635a5392af078d44d655eeea1b736c6172febcf1b49873b77883550`。HF：暂停前后最新备份清单898份未变（最后一份在2026-11-30当日结构归档之后）；Space由`866536e`更新为`0c34bf2`，两个域名均READY；重启后只GET核对数据一致（Cboe历史checkedAt为既有两条记录交替，结构日报只差请求元数据）。域名14项、语言9项、图标14项、事件日历11项与主站链接检查通过。线上`/api/market`七项齐全，DXY为104.358，行情时间比检查时间约晚10分钟。线上实际浏览器以访客身份核对七张卡片的链接地址（新标签页、noopener noreferrer），点美元指数会打开finance.yahoo.com的DX-Y.NYB页面。
