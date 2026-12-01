@@ -1,4 +1,4 @@
-# Release and Installation Specification (v0.2.39 source and fixed Windows release)
+# Release and Installation Specification (v0.2.40 source and fixed Windows release)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
@@ -581,3 +581,10 @@ Verified release: [v0.2.38](https://github.com/Rexmiao/pcr-market-watch/releases
 | REL-059-002 | Acceptance: the 18 event-calendar and list tests, the full npm test and validate pass; a local preview checks the list under both charts, links opening that calendar day, hiding when empty, Chinese/English and phone width. After release, re-check as a guest on the custom domain. |
 
 Verified release: [v0.2.39](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.39), commit `4537d5b`, published by CI at 2026-11-30T20:27:19Z (build and packaging succeeded), ZIP 4,012,493 bytes, SHA256 `fa57b1edb50ecc49e68a7dad9f6ee8da76ac9562e145e05dc916586d22366312`. HF: the 730 backup manifests were unchanged around the pause (no new writes); the Space moved from `17efc63` to `848fdab`, both domains READY; GET-only checks after the restart matched (structure-daily differs only in per-request metadata). 14 domain, 9 language, 14 icon, 11 event-calendar and hub-link checks passed, and `key-dates.js` is served. A real browser as a guest saw the 11-25 GDP and PCE events under both history charts (no event column in hover) and a selected event opened the event calendar at 2026-11-25. The Chinese sentence of the README on the HF page, missed at release, still said v0.2.38; it is corrected in the GitHub docs commit and was synced the same day by a documentation-only Space update under the same pause/backup procedure (no code or data change).
+
+## v0.2.40: U.S. Dollar Index and chart links delivery
+
+| ID | Release and acceptance |
+| --- | --- |
+| REL-060-001 | Following the user's choices in this session (Yahoo Finance DX-Y.NYB; links on all seven cards), deliver DXY-040-001/002 as the new v0.2.40 release: `worker/market.js` appends the U.S. Dollar Index after the original six `/api/market` quotes (checking the source symbol and a positive value), `web/market-overview.js` adds the DXY card and links each card title to its fixed Yahoo quote page (new tab, noopener noreferrer), and `web/context.css` lays out the three indices on the first row and four quotes on the second; package/lock versions are synced. No new endpoint, polling, moomoo permission or database, and v0.2.39 and earlier tags/ZIPs/SHAs are not overwritten. |
+| REL-060-002 | Acceptance: market tests now cover seven quotes (including the DXY source check and failure handling), a source check of the card links, the full npm test and validate pass; the local preview with live Yahoo data was checked on desktop and phone widths, light and dark, English and Chinese, and all seven link targets. After release, recheck as a visitor on the custom domain. |

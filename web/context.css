@@ -16,16 +16,18 @@
 .market-overview.is-stuck .market-reference-inline{font-size:.68rem;white-space:nowrap}
 .market-overview.is-stuck .market-reference{white-space:nowrap}
 
-/* Expanded overview: indices first, then oil/gold/BTC. The stuck strip keeps
-   its existing compact horizontal behavior and dynamically measured offset. */
-.market-overview:not(.is-stuck) .market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:10px 0}
-.market-overview:not(.is-stuck) .market-card{min-width:0;white-space:normal}
-.market-overview:not(.is-stuck) .market-card:nth-child(3n){border-right:0}
+/* Expanded overview: three indices on the first row, then oil/gold/DXY/BTC on
+   the second. The stuck strip keeps its compact horizontal behavior and
+   dynamically measured offset. */
+.market-overview:not(.is-stuck) .market-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));overflow:visible;gap:10px 0}
+.market-overview:not(.is-stuck) .market-card{min-width:0;white-space:normal;grid-column:span 3}
+.market-overview:not(.is-stuck) .market-card:nth-child(-n+3){grid-column:span 4}
+.market-overview:not(.is-stuck) .market-card:nth-child(3),.market-overview:not(.is-stuck) .market-card:last-child{border-right:0}
 .market-overview:not(.is-stuck) .market-card:nth-child(n+4){border-top:1px solid var(--line,#e6ebf3);padding-top:12px}
 @media(max-width:600px){
   .market-overview:not(.is-stuck) .market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .market-overview:not(.is-stuck) .market-card:nth-child(n){border-right:1px solid var(--line,#e6ebf3)}
-  .market-overview:not(.is-stuck) .market-card:nth-child(2n){border-right:0}
+  .market-overview:not(.is-stuck) .market-card:nth-child(n){grid-column:auto;border-right:1px solid var(--line,#e6ebf3)}
+  .market-overview:not(.is-stuck) .market-card:nth-child(2n),.market-overview:not(.is-stuck) .market-card:last-child:nth-child(odd){border-right:0}
   .market-overview:not(.is-stuck) .market-card:nth-child(n+3){border-top:1px solid var(--line,#e6ebf3);padding-top:12px}
 }
 
@@ -66,3 +68,9 @@
   .market-overview.is-stuck .market-card{flex-basis:auto;flex-shrink:0}
   .market-overview.is-stuck:not(.has-issue) .market-source-line{display:none}
 }
+
+/* Card titles open the provider's quote page (its own chart) in a new tab. */
+.market-card h3 .market-source-link{color:inherit;text-decoration:none}
+.market-card h3 .market-source-link:hover{text-decoration:underline;text-underline-offset:3px}
+.market-card h3 .market-source-link:focus-visible{outline:2px solid var(--focus,#80a7e8);outline-offset:2px;border-radius:2px}
+.market-source-mark{margin-left:3px;font-size:.85em;opacity:.6}

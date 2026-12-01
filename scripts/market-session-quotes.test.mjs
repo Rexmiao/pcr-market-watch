@@ -48,14 +48,14 @@ test('Node bridge skips a closed weekend, queries actual overnight when relevant
   assert.equal(marketEtfSessionPlan(Date.parse('2026-11-30T14:00:00Z')).section,'FULL');
   assert.equal(await createMarketSessionProvider({webApiClient:{status:()=>({configured:false})},now:()=>time})(),null);
 });
-test('Market response keeps its original six quotes and nests futures/ETF companions in only the index trio',async()=>{
+test('Market response keeps its fixed seven quotes and nests futures/ETF companions in only the index trio',async()=>{
   let calls=[],clock=time;const fetcher=async(url)=>{calls.push(url);const symbol=decodeURIComponent(new URL(url).pathname.split('/').at(-1));return reply(chart(symbol));};
   const handler=createMarketHandler({fetcher,now:()=>clock});const request=(path='/api/market',method='GET')=>new Request('https://test.example'+path,{method});
-  const body=await (await handler(request())).json();assert.equal(calls.length,12);assert.equal(body.quotes.length,6);assert.deepEqual(body.quotes.map(row=>row.symbol),['^GSPC','^IXIC','^DJI','CL=F','GC=F','BTC-USD']);
+  const body=await (await handler(request())).json();assert.equal(calls.length,13);assert.equal(body.quotes.length,7);assert.deepEqual(body.quotes.map(row=>row.symbol),['^GSPC','^IXIC','^DJI','CL=F','GC=F','BTC-USD','DX-Y.NYB']);
   for(const row of body.quotes){assert.equal(row.price,100);assert.equal(row.changePercent,(100-98)/98*100);assert.equal(row.marketTime,'2026-11-30T21:00:00.000Z');}
   for(const row of body.quotes.slice(0,3)){assert(row.references.future);assert(row.references.etf);}assert(body.quotes.slice(3).every(row=>row.references===undefined));
   assert(calls.filter(url=>url.includes('includePrePost=true')).length===3);const firstCalls=calls.length;await handler(request());assert.equal(calls.length,firstCalls);await handler(request('/api/market/refresh','POST'));assert.equal(calls.length,firstCalls,'The same cooldown covers original and companion queries');
-  clock+=60001;await handler(request());assert.equal(calls.length,24);
+  clock+=60001;await handler(request());assert.equal(calls.length,26);
   assert.equal((await handler(new Request('https://test.example/api/market?symbol=OTHER'))).status,400);
   const enriched=createMarketHandler({fetcher,now:()=>time,sessionProvider:async()=>({sp500:normalizeMoomooEtfSession(session(),pair,iso)})});const cloud=await (await enriched(request())).json();assert.equal(cloud.quotes[0].price,100);assert.equal(cloud.quotes[0].references.etf.source,'moomoo WebAPI');assert.equal(cloud.quotes[0].references.etf.price,101);assert.equal(cloud.quotes[1].references.etf.source,'Yahoo Finance');
 });
@@ -64,6 +64,6 @@ test('Concurrent market refreshes coalesce all references and provider failures 
   const gate=new Promise(resolve=>{release=resolve;});
   const handler=createMarketHandler({now:()=>clock,sessionProvider:async()=>{sessionCalls++;await gate;return null;},fetcher:async url=>{calls++;await gate;const symbol=decodeURIComponent(new URL(url).pathname.split('/').at(-1));if(fail&&symbol==='ES=F')throw Error('synthetic-secret-must-not-be-shown');return reply(chart(symbol));}});
   const request=(method='GET')=>new Request('https://test.example/api/market'+(method==='POST'?'/refresh':''),{method});
-  const first=handler(request()),second=handler(request('POST'));await Promise.resolve();await Promise.resolve();assert.equal(calls,12);assert.equal(sessionCalls,1);release();const [one,two]=await Promise.all([first,second]);const saved=await one.json();assert.equal((await two.json()).coalesced,true);
+  const first=handler(request()),second=handler(request('POST'));await Promise.resolve();await Promise.resolve();assert.equal(calls,13);assert.equal(sessionCalls,1);release();const [one,two]=await Promise.all([first,second]);const saved=await one.json();assert.equal((await two.json()).coalesced,true);
   fail=true;clock+=31000;const retained=await (await handler(request('POST'))).json();const prior=saved.quotes[0].references.future,next=retained.quotes[0].references.future;assert.equal(next.marketTime,prior.marketTime);assert.equal(next.checkedAt,prior.checkedAt);assert.equal(next.price,prior.price);assert.equal(next.quoteStatus,'retained');assert.equal(next.lastAttemptAt,new Date(clock).toISOString());assert(!JSON.stringify(retained).includes('synthetic-secret'));assert.equal(retained.quotes[0].price,100);
 });

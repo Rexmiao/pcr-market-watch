@@ -71,5 +71,9 @@ test('overview integrates popup details and closes them as scrolling moves the a
   assert(source.includes('for(const [label,value]of view.rows)'));
   assert(source.includes("window.addEventListener('scroll'"));
   assert(source.includes('references:quote?.references'));
+  assert(source.includes("const ids=['sp500','nasdaq','dow','oil','gold','dxy','bitcoin'];"),'All seven cards render, DXY before Bitcoin');
+  assert(source.includes('/^https:\\/\\/finance\\.yahoo\\.com\\/quote\\/[A-Za-z0-9%.=-]+$/.test(quote.sourceUrl)'),'Card titles link only to the fixed Yahoo quote page');
+  assert(source.includes("link.target='_blank';link.rel='noopener noreferrer';"),'Provider chart opens in a new tab without an opener or referrer');
+  assert(source.includes("chartLink:'Open the chart on Yahoo Finance (new tab)'")&&source.includes("chartLink:'在 Yahoo Finance 查看走势图（新标签页）'"));
   assert(source.includes("regular:'Regular session'"));assert(source.includes("regular:'常规时段报价'"));assert(source.includes("['sp500','nasdaq','dow'].includes(id)?w.regular+' · ':''"));
 });

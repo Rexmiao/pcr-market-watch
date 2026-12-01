@@ -7,6 +7,8 @@ const MARKET_QUOTES = Object.freeze([
   {id:'oil',symbol:'CL=F',name:'WTI Crude Oil'},
   {id:'gold',symbol:'GC=F',name:'Gold'},
   {id:'bitcoin',symbol:'BTC-USD',name:'Bitcoin / U.S. dollar'},
+  // ICE owns the U.S. Dollar Index; Yahoo is a public, unofficial redistributor.
+  {id:'dxy',symbol:'DX-Y.NYB',name:'U.S. Dollar Index (DXY)'},
 ]);
 const MARKET_TTL = 60000;
 const MARKET_COOLDOWN = 30000;
@@ -32,6 +34,7 @@ function parseMarketQuote(payload,definition,checkedAt) {
   const price=meta.regularMarketPrice;
   if(!Number.isFinite(price))throw Error('The provider market price is missing or invalid.');
   if(definition.id==='bitcoin'&&(meta.symbol!=='BTC-USD'||meta.currency!=='USD'||price<=0))throw Error('The Bitcoin USD quote is missing its verified symbol, currency or positive price.');
+  if(definition.id==='dxy'&&(meta.symbol!=='DX-Y.NYB'||price<=0))throw Error('The U.S. Dollar Index quote is missing its verified symbol or positive value.');
   if(definition.id==='bitcoin'){try{if(typeof meta.exchangeTimezoneName!=='string'||!meta.exchangeTimezoneName)throw Error();new Intl.DateTimeFormat('en-US',{timeZone:meta.exchangeTimezoneName});}catch{throw Error('The Bitcoin source timezone is missing or invalid.');}}
   // The endpoint is fixed to range=1d; only this range permits the chart baseline fallback.
   const previousCloseField=Number.isFinite(meta.previousClose)&&meta.previousClose>0?'previousClose':'chartPreviousClose';
@@ -76,7 +79,7 @@ export function createMarketHandler({fetcher=(...args)=>fetch(...args),now=()=>D
     const current=values.filter(quote=>!quote.stale&&Number.isFinite(quote.price)).length;
     return {provider:'Yahoo Finance',checkedAt:lastCheck===null?null:new Date(lastCheck).toISOString(),quotes:values,
       status:current===MARKET_QUOTES.length?'current':current?'partial':'failed',
-      notice:'Provider snapshots, not a guarantee of real-time quotes. Market time is separate from checkedAt. Changes use the provider previous close; futures may use a settlement-related baseline, not calendar midnight. Bitcoin is BTC/USD and trades continuously; its displayed change is not a rolling 24-hour return.',
+      notice:'Provider snapshots, not a guarantee of real-time quotes. Market time is separate from checkedAt. Changes use the provider previous close; futures may use a settlement-related baseline, not calendar midnight. Bitcoin is BTC/USD and trades continuously; its displayed change is not a rolling 24-hour return. The U.S. Dollar Index (DXY) is an ICE index read from Yahoo Finance, not an official ICE feed, and may be delayed.',
       cacheSeconds:MARKET_TTL/1000,...extras};
   }
   async function refresh() {
