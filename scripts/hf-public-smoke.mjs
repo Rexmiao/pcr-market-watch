@@ -23,6 +23,8 @@ try{
   const core=await (await request('/api/watchlist')).json();assert.equal(Object.keys(core.instruments).length,7,'The documented generic reference corpus stays complete.');
   assert.equal((await request('/api/oi-summaries/history?symbols=NVDA')).status,403,'Unpublished private OI symbols cannot be enumerated.');
   assert.equal((await request('/option-structure.html')).status,200);
+  const brief=await request('/market-brief.html');assert.equal(brief.status,200);assert((await brief.text()).includes('/public-access.js'));
+  for(const path of ['/api/brief-quotes','/api/brief-quotes/status'])assert.equal((await request(path)).status,401,path);
   const gamma=await request('/api/gamma-exposure?symbol=AMD&window=30d');assert.equal(gamma.status,200);assert.equal((await gamma.json()).base.checkedAt,null);
   for(const [path,body]of [['/api/gamma-exposure/refresh',{symbol:'AMD',window:'30d'}],['/api/max-pain/refresh',{symbol:'AMD'}]]){
     const structure=await request(path,{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});assert.equal(structure.status,200);assert.equal((await structure.json()).configured,false);

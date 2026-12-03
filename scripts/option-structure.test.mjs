@@ -107,7 +107,7 @@ test('provider permission and rate-limit return codes are safe and wrong expirat
 
 test('public structure reads use only published symbols; POST signatures retain symbol/window and independent budgets',async()=>{
   let clock=time;const calls=[],handler=createPublicAccessHandler({database:db,now:()=>clock,proxy:async req=>{const body=req.method==='POST'?await req.json():null;calls.push({path:new URL(req.url).pathname,body});await new Promise(accept=>setTimeout(accept,5));return response({status:'current',base:{callWall:650},access_token:'synthetic-secret'});}});
-  assert(publicStaticPath('/option-structure.html'));assert(!publicStaticPath('/market-brief.html'));
+  assert(publicStaticPath('/option-structure.html'));assert(publicStaticPath('/market-brief.html'));
   for(const symbol of ['QQQ','SNDK'])assert.equal((await handler(request('/api/gamma-exposure?symbol='+symbol))).status,200);
   for(const symbol of ['SPY','DIA','NVDA','MSFT'])assert.equal((await handler(request('/api/gamma-exposure?symbol='+symbol))).status,403);
   for(const path of ['/api/gamma-exposure?symbol=QQQ&window=bad','/api/max-pain?symbol=QQQ&expiry=2026-02-30','/api/gamma-exposure?symbol=QQQ&symbol=SPY'])assert.equal((await handler(request(path))).status,400);

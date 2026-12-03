@@ -1,6 +1,6 @@
 import {t,translatePage,getLanguage} from './i18n.js';
 
-const privatePaths=new Set(['/options-monitor.html','/quote-reviews.html','/market-brief.html']);
+const privatePaths=new Set(['/options-monitor.html','/quote-reviews.html']);
 export function publicAccessState(value){
   if(!value||typeof value!=='object'||typeof value.authenticated!=='boolean'||typeof value.publicReadOnly!=='boolean')return null;
   return {authenticated:value.authenticated,publicReadOnly:value.publicReadOnly,canRefresh:value.canRefresh!==false};

@@ -16,10 +16,11 @@ assert.deepEqual(briefPCRFacts(cboe).series,[{key:'index',r20:1.06,r60:1.01}]);
 const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
 const calls=[];
 let failRefresh=false;
+let readOnly=false;
 const items=Array.from({length:21},(_,index)=>({symbol:'T'+index,category:null}));
 const fetcher=async(path,options={})=>{
   calls.push({path,method:options.method});const url=new URL(path,'https://test.example');
-  if(url.pathname==='/api/watchlist-settings'){assert.equal(options.method,'GET');return json({initialized:true,items,groups:[],revision:1});}
+  if(url.pathname==='/api/watchlist-settings'){assert.equal(options.method,'GET');return json({initialized:true,items,groups:[],revision:1,readOnly});}
   if(url.pathname==='/api/market')return json(market);
   if(url.pathname==='/api/market/refresh')return failRefresh?json({error:'offline'},502):json(market);
   if(url.pathname==='/api/watchlist')return json({instruments:{}});
@@ -47,6 +48,24 @@ assert.equal(controller.state.stockQuotes.get('T0').cur_price,123);
 assert.equal(controller.state.stockFailure,true);
 assert(calls.some(call=>call.path==='/api/market/refresh'&&call.method==='POST'));
 assert.equal(calls.some(call=>/account|position|order|trade/.test(call.path)),false);
+assert.equal(controller.state.showStockQuotes,true);
+readOnly=true;
+failRefresh=false;
+const visitorCalls=calls.length;
+await controller.refresh();
+assert.equal(controller.state.showStockQuotes,false);
+assert.equal(controller.state.stockQuotes.size,0);
+assert.equal(controller.state.stockStatus,null);
+assert(!calls.slice(visitorCalls).some(call=>call.path.startsWith('/api/brief-quotes')));
+assert.equal(controller.state.library.records().length,21);
+const visitor=createMarketBriefController({fetcher});
+const initialVisitorCalls=calls.length;
+await visitor.load();
+assert.equal(visitor.state.showStockQuotes,false);
+assert(briefMacroFacts(visitor.state.market).quotes.length);
+assert(briefPCRFacts(visitor.state.library.state.cboe.payload).series.length);
+assert(!calls.slice(initialVisitorCalls).some(call=>call.path.startsWith('/api/brief-quotes')));
+assert(calls.slice(initialVisitorCalls).every(call=>call.method==='GET'));
 const catalog=JSON.parse(await readFile(new URL('../web/archive/catalog.json',import.meta.url),'utf8'));
 const saved=catalog.items.find(item=>item.id==='market-brief-20261123');
 assert.equal(saved.path,'/archive/market-brief-20261123.html');

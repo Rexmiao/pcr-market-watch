@@ -56,12 +56,12 @@ export function briefSourceStatuses(state){
   if(state.stockStatus?.configured===false&&!stocks.reasons.some(reason=>reason.reason==='failed'))add(stocks,'notConfigured');
   else if(state.stockStatus?.configured&&state.stockMissingSymbols?.length)add(stocks,'quotesMissing','warning',{symbols:state.stockMissingSymbols});
   if(state.stockSchemaError&&!stocks.reasons.some(reason=>reason.reason==='failed'))add(stocks,'invalidResponse','error');
-  if(stocks.quotes.some(quote=>quote.stale))add(stocks,'retained','warning');if(!records.length&&stocks.level==='ok')add(stocks,library.profile?.initialized&&!library.profileError?'noSymbols':'profileUnavailable');else if(state.busy&&!stocks.quotes.length&&!state.stockStatus)add(stocks,'loading');sources.push(stocks);
+  if(stocks.quotes.some(quote=>quote.stale))add(stocks,'retained','warning');if(!records.length&&stocks.level==='ok')add(stocks,library.profile?.initialized&&!library.profileError?'noSymbols':'profileUnavailable');else if(state.busy&&!stocks.quotes.length&&!state.stockStatus)add(stocks,'loading');if(state.showStockQuotes!==false)sources.push(stocks);
   return sources.map(source=>({...source,reasons:source.reasons.filter((reason,index,reasons)=>reasons.findIndex(other=>JSON.stringify(other)===JSON.stringify(reason))===index)}));
 }
 
 export function createMarketBriefController({fetcher=globalThis.fetch,onChange=()=>{}}={}) {
-  const state={busy:false,phase:'initial',market:null,marketFailure:false,marketFailedQuoteIds:null,stockStatus:null,stockFailure:false,stockQuotes:new Map(),stockCheckedAt:null,stockProvider:null,stockMissingSymbols:[],stockSchemaError:false,sourceChecks:new Map()};
+  const state={showStockQuotes:false,busy:false,phase:'initial',market:null,marketFailure:false,marketFailedQuoteIds:null,stockStatus:null,stockFailure:false,stockQuotes:new Map(),stockCheckedAt:null,stockProvider:null,stockMissingSymbols:[],stockSchemaError:false,sourceChecks:new Map()};
   const observedFetcher=async(path,options={})=>{try{const response=await fetcher(path,options);let body;try{body=await response.clone().json();}catch{}const check=briefCheck(path,options,response,body);if(check)state.sourceChecks.set(check.key,check);return response;}catch(error){const check=briefCheck(path,options,null,null);if(check)state.sourceChecks.set(check.key,check);throw error;}};
   const library=createChartLibraryController({fetcher:observedFetcher,notifyMarketRefresh:false,onChange:()=>onChange(state)});
   state.library=library;
@@ -114,8 +114,20 @@ export function createMarketBriefController({fetcher=globalThis.fetch,onChange=(
     if(active)return active;
     state.busy=true;state.phase=refresh?'refreshing':'loading';state.sourceChecks.clear();emit();
     active=(async()=>{try {
-      await Promise.all([refresh?library.refresh():library.load(),market(refresh),stockStatus()]);
-      await stocks();
+      await Promise.all([refresh?library.refresh():library.load(),market(refresh)]);
+      state.showStockQuotes=!library.state.profileError&&library.state.profile?.readOnly===false;
+      if(state.showStockQuotes){
+        await stockStatus();
+        await stocks();
+      }else{
+        state.stockQuotes.clear();
+        state.stockStatus=null;
+        state.stockProvider=null;
+        state.stockCheckedAt=null;
+        state.stockFailure=false;
+        state.stockMissingSymbols=[];
+        state.stockSchemaError=false;
+      }
       if(refresh&&typeof window!=='undefined')window.dispatchEvent(new CustomEvent('pcr-data-refresh',{detail:{alreadyRefreshed:true}}));
       state.phase='ready';
     }finally{state.busy=false;active=null;emit();}})();
@@ -138,6 +150,8 @@ Object.assign(WORDS.en,{sourceHeading:'Source status and dates',sourceLoading:'R
 WORDS.zh.names.oil='WTI 原油';WORDS.zh.names.gold='黄金';WORDS.en.names.oil='WTI crude';WORDS.en.names.gold='Gold';
 WORDS.zh.names.bitcoin='比特币 BTC/USD';WORDS.en.names.bitcoin='Bitcoin BTC/USD';
 WORDS.zh.noMoomoo=WORDS.zh.sourceNotConfigured;WORDS.en.noMoomoo=WORDS.en.sourceNotConfigured;
+Object.assign(WORDS.zh,{publicSymbols:'已公开标的',publicTable:'已公开标的的 PCR',publicEmpty:'当前没有已公开标的。'});
+Object.assign(WORDS.en,{publicSymbols:'Published symbols',publicTable:'PCR for published symbols',publicEmpty:'There are no published symbols to show.'});
 
 export function mountMarketBrief(documentRoot=document) {
   const button=documentRoot.getElementById('brief-refresh');if(!button)return null;
@@ -177,7 +191,10 @@ export function mountMarketBrief(documentRoot=document) {
   }
   function render(state=controller.state) {
     for(const [id,key]of Object.entries({'brief-title':'title','brief-nav-dashboard':'dashboard','brief-nav-options':'options','brief-nav-reviews':'reviews','brief-nav-current':'title','brief-nav-charts':'charts','brief-nav-calendar':'calendar','brief-eyebrow':'eyebrow','brief-subtitle':'subtitle','brief-facts-title':'facts','brief-watchlist-title':'watchlist','brief-watchlist-note':'watchNote','brief-symbol-head':'symbol','brief-daily-head':'daily','brief-p20-head':'p20','brief-p60-head':'p60','brief-price-head':'price','brief-time-head':'quoteTime','brief-short-note':'short','brief-dashboard-link':'back','brief-archive-link':'archive'}))find(id).textContent=text(key);
-    documentRoot.title=text('documentTitle');find('brief-table-region').setAttribute('aria-label',text('table'));
+    documentRoot.title=text('documentTitle');
+    find('brief-watchlist-title').textContent=text(state.showStockQuotes?'watchlist':'publicSymbols');
+    find('brief-table-region').setAttribute('aria-label',text(state.showStockQuotes?'table':'publicTable'));
+    for(const id of ['brief-price-head','brief-time-head','brief-moomoo-note','brief-quote-check'])find(id).hidden=!state.showStockQuotes;
     button.disabled=state.busy;button.textContent=text(state.busy?'refreshing':'refresh');
     const records=state.library.records(),source=state.library.state;
     renderSources(state);renderMacro(briefMacroFacts(state.market));
@@ -185,12 +202,13 @@ export function mountMarketBrief(documentRoot=document) {
     find('brief-pcr-summary').textContent=pcr.series.length?text('pcr',{date:pcr.date,values:pcr.series.map(row=>text('comparison',{key:row.key==='etp'?'ETF/ETP':row.key.toUpperCase(),p20:number(row.r20),p60:number(row.r60),sign:row.r20>row.r60?'>':row.r20<row.r60?'<':'='})).join(' · ')}):text('pcrMissing');
     find('brief-source-dates').textContent=text('dates',{market:time(state.market?.checkedAt),date:pcr.date||'—',cboe:time(source.cboe.checkedAt)});
     const profile=source.profile;find('brief-empty').hidden=records.length>0;
-    find('brief-empty').textContent=text(source.profileError?'profileError':profile?.initialized?'empty':'uninitialized');
+    find('brief-empty').textContent=text(source.profileError?'profileError':!state.showStockQuotes?'publicEmpty':profile?.initialized?'empty':'uninitialized');
     const body=find('brief-watchlist-rows');body.replaceChildren();
     for(const record of records) {
-      const row=documentRoot.createElement('tr'),pcr=record.instrument?.rows?.at(-1),quote=state.stockQuotes.get(record.symbol);
+      const row=documentRoot.createElement('tr'),pcr=record.instrument?.rows?.at(-1),quote=state.showStockQuotes?state.stockQuotes.get(record.symbol):null;
       const daily=pcr?.c>0?pcr.p/pcr.c:null;
-      const values=[record.symbol,number(daily),number(pcr?.r20),number(pcr?.r60),quote?number(quote.cur_price):'—',quote?(quote.update_time||time(quote.update_timestamp)):'—'];
+      const values=[record.symbol,number(daily),number(pcr?.r20),number(pcr?.r60)];
+      if(state.showStockQuotes)values.push(quote?number(quote.cur_price):'—',quote?(quote.update_time||time(quote.update_timestamp)):'—');
       values.forEach((value,index)=>{const cell=documentRoot.createElement(index===0?'th':'td');if(index===0)cell.scope='row';cell.textContent=value;
         if(index===1){const date=documentRoot.createElement('small');date.textContent=record.date||'—';cell.append(date);}
         if(index===4&&quote){for(const [key,label]of [['after_market','after'],['overnight','overnight']])if(Number.isFinite(quote[key]?.price)){const extra=documentRoot.createElement('small');extra.className='brief-price-extra';extra.textContent=text(label)+' '+number(quote[key].price);cell.append(extra);}}

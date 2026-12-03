@@ -16,7 +16,7 @@ function profileSnapshot(body) {
   if(!body||typeof body.initialized!=='boolean'||(body.initialized&&!Array.isArray(body.items)))return null;
   const items=body.initialized?body.items:[];
   if(items.some(item=>!item||typeof item.symbol!=='string'||!/^[A-Z][A-Z0-9.]{0,9}$/.test(item.symbol)))return null;
-  return {initialized:body.initialized,items:[...new Map(items.map(item=>[item.symbol,item])).values()],revision:body.revision,storage:body.storage};
+  return {initialized:body.initialized,items:[...new Map(items.map(item=>[item.symbol,item])).values()],revision:body.revision,storage:body.storage,readOnly:body.readOnly===true};
 }
 
 export function createChartLibraryController({fetcher=globalThis.fetch,onChange=()=>{},timeoutMs=80000,notifyMarketRefresh=true}={}) {

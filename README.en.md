@@ -10,12 +10,16 @@ Explore U.S. options activity through daily Put/Call Ratios, 5-, 20- and 60-sess
 
 ![PCR Market Watch: market aggregates, source dates, and historical trends](site/assets/dashboard.png)
 
-**Latest Windows release: [v0.2.40](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.40)**, published 2026-11-30, adds the U.S. Dollar Index (DXY, read from Yahoo Finance, not an official ICE feed) to the Market overview and links every market card title to that instrument's Yahoo Finance chart. v0.2.39 lists key events in the chart range (importance 1–2, each linking to that calendar day) under the watchlist and market PCR history charts. The read-only Event calendar page (key U.S. market dates from the shared Lévy Quant calendar, added in v0.2.36) has search and filters (v0.2.38) and a Go to date picker (v0.2.37). From v0.2.35: Inline references display price, change and their own ET source clock; futures say “Latest quote”, ETFs use source-confirmed session labels and main indices say “Regular session”. Backend values, calls and archives are unchanged. Latest available data may be delayed; publication does not establish a live or confirmed closing/settlement quote.
+**Version v0.2.41:** Market Brief is available to signed-out visitors in public mode with published index quotes, Cboe PCR, and OCC volume PCR for published symbols. Raw events, private quotes, and local reviews require owner access.
+
+**Previous Windows release: [v0.2.40](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.40)**, published 2026-11-30, adds the U.S. Dollar Index (DXY, read from Yahoo Finance, not an official ICE feed) to the Market overview and links every market card title to that instrument's Yahoo Finance chart. v0.2.39 lists key events in the chart range (importance 1–2, each linking to that calendar day) under the watchlist and market PCR history charts. The read-only Event calendar page (key U.S. market dates from the shared Lévy Quant calendar, added in v0.2.36) has search and filters (v0.2.38) and a Go to date picker (v0.2.37). From v0.2.35: Inline references display price, change and their own ET source clock; futures say “Latest quote”, ETFs use source-confirmed session labels and main indices say “Regular session”. Backend values, calls and archives are unchanged. Latest available data may be delayed; publication does not establish a live or confirmed closing/settlement quote.
 
 
-**Source and Windows package: v0.2.40.** Hosted deployment and provider acceptance remain separate from the verified Windows publication.
+**Source version: v0.2.41.** Verify the Windows release and hosted deployment separately.
 
 ## Features
+
+- **Public market brief:** Hosted public mode lets visitors compare published index quotes, Cboe PCR and completed-session OCC volume PCR for published symbols from the Market brief tab. Signed-in owners can also access private quote tools and list management.
 
 - **Inline index session references (v0.2.34 source and Windows release):** Keep the original six quote cards and their daytime index values. After each index percentage, show both a futures reference (ES/NQ/YM) and an ETF extended-session reference (SPY/QQQ/DIA), when available. NQ/QQQ track Nasdaq-100, whereas the main Nasdaq quote is the Composite. Each reference keeps its own source time, session, contract and comparison basis; historical/closed/unavailable data is explicit. No extra quote group, account/trading access or new scheduler. [Source and display contract](docs/PRODUCT_SPEC.en.md#v0234-inline-index-futures-and-etf-session-references).
 

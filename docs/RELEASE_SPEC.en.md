@@ -1,4 +1,4 @@
-# Release and Installation Specification (v0.2.40 source and fixed Windows release)
+# Release and Installation Specification (v0.2.41 source and fixed Windows release)
 
 [简体中文](RELEASE_SPEC.md) | **English**
 
@@ -590,3 +590,10 @@ Verified release: [v0.2.39](https://github.com/Rexmiao/pcr-market-watch/releases
 | REL-060-002 | Acceptance: market tests now cover seven quotes (including the DXY source check and failure handling), a source check of the card links, the full npm test and validate pass; the local preview with live Yahoo data was checked on desktop and phone widths, light and dark, English and Chinese, and all seven link targets. After release, recheck as a visitor on the custom domain. |
 
 Verified release: [v0.2.40](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.40), commit `0b55cf7`, published by CI at 2026-12-01T04:35:29Z (build, packaging and homepage publication succeeded), ZIP 4,020,412 bytes, SHA256 `beb8a4622635a5392af078d44d655eeea1b736c6172febcf1b49873b77883550`. HF: the newest private backup set (898 manifests, the last one after the 2026-11-30 structure archive run) was unchanged around the pause; the Space moved from `866536e` to `0c34bf2`, both domains READY; GET-only checks after the restart matched (the Cboe history checkedAt alternates between its two stored records, and structure-daily differs only in per-request metadata). 14 domain, 9 language, 14 icon, 11 event-calendar and hub-link checks passed. The live `/api/market` returns all seven quotes, with DXY at 104.358 and its quote time about 10 minutes behind the check time. A real browser as a guest confirmed the seven card link targets (new tab, noopener noreferrer), and the DXY link opens the finance.yahoo.com DX-Y.NYB page.
+
+## v0.2.41: Public Market Brief
+
+| ID | Delivery |
+| --- | --- |
+| REL-061-001 | v0.2.41 delivers PUB-011. Guests in public mode can open Market Brief and read existing public market and PCR observations. Editing, private quotes, raw options events and local reviews retain owner authorization. Existing data sources, refresh limits, database and scheduled collection are retained. |
+| REL-061-002 | Increment the package and lock versions together. Verify that guests can find and open Market Brief (200), private data and administration stay gated (401), and unpublished symbols remain restricted (403). For HF, confirm the latest private backup, pause, upload, start, and verify existing data via GET. |
