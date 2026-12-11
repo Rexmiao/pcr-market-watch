@@ -305,3 +305,22 @@ Included in the v0.2.34 source and published Windows package; actual entitlement
 | SESSION-API-034-003 | Request OVERNIGHT during20:00–04:00 New York time and FULL otherwise; weekend-closed branches skip these three reads. Without configured authorization, actual Yahoo pre/post fallback is allowed; an authorized provider's empty/failure does not silently switch sessions. Reuse quote60-second cache/30-second cooldown/refresh, without new polling/archives/credential flows. Judge historical age from source points rather than checkedAt; marketStatus stays unknown without valid provider trading intervals. See NIGHT-034/NUI-034 for fields and bilingual acceptance. |
 
 Publication verified: [v0.2.34](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.34), tag `0c253f8970d1e75ba2b23e0b02c19a32b73783a9`, published `2026-11-29T14:06:30Z` (2026-11-29 09:06:30 ET). Original Windows ZIP: 3,930,996 bytes; SHA256 `8a6cc83c56d7a8f8c4a70462cc84111a36c23c09310c8f135bff6d88b37387cf`. Build, package and Pages checks passed; the ZIP matched the tag source and passed checksum, CRC and privacy inspection. This records source and Windows publication only. Actual provider acceptance, cloud deployment/recovery and an open overnight-session observation remain separate; Sunday data does not establish an open overnight market. Earlier tags and assets remain immutable.
+
+
+## v0.2.42 intraday integration (development candidate)
+
+See [Product Spec MIN-042-001–016](PRODUCT_SPEC.en.md#v0242-minute-pcr-and-0dte-gex-replay). A separate minute page and migration0010 preserve daily archives and source clocks. Real quotes, installation and hosted publication require independent acceptance.
+
+SPY/SPX use moomoo expiration statistics and 0DTE model GEX, independently of Cboe TOTAL/INDEX/ETF/EQUITY daily data. Distinguish cumulative and actual-interval PCR; combine only contract counts, not unverified-unit GEX. OI is not a minute measure. GET is cache-only; visitor refresh and scheduler share durable minute reservations. Set PCR_INTRADAY_ENABLED=0 to disable capture. CPU Basic sleep leaves real gaps, without fabricated backfills or automatic paid upgrades.
+
+### Minute archive routes (v0.2.42)
+
+| Method | Route | Contract |
+| --- | --- | --- |
+| GET | `/api/intraday?date=YYYY-MM-DD&symbol=SPY` | Saved day summaries only; symbol is fixed to SPY/SPX; no provider request. |
+| GET | `/api/intraday/sample?date=YYYY-MM-DD&symbol=SPX&minute=UTC_ISO` | One exact archived minute with full GEX and expiration statistics; missing remains missing. |
+| GET | `/api/intraday/dates` | Saved dates and real activation time. |
+| GET | `/api/intraday/status` | Safe status, next run, backoff and capacity; no credentials. |
+| POST | `/api/intraday/refresh` | Empty JSON object{}; shares the durable slot/lease with the timer and checks only the current eligible minute. |
+
+The verified calendar covers published NYSE2026–2028 core sessions09:30–16:00 ET, closing13:00 on specified early closes. It excludes unannounced closures and extended option sessions; outside these years collection stops with calendar_unverified. A15-second eligibility check produces at most one capture per UTC minute. Persistent backoff leaves genuine gaps without backfill. Full immutable archives are separate from day summaries and exact-minute detail GETs.

@@ -597,3 +597,9 @@ Verified release: [v0.2.40](https://github.com/Rexmiao/pcr-market-watch/releases
 | --- | --- |
 | REL-061-001 | v0.2.41 delivers PUB-011. Guests in public mode can open Market Brief and read existing public market and PCR observations. Editing, private quotes, raw options events and local reviews retain owner authorization. Existing data sources, refresh limits, database and scheduled collection are retained. |
 | REL-061-002 | Increment the package and lock versions together. Verify that guests can find and open Market Brief (200), private data and administration stay gated (401), and unpublished symbols remain restricted (403). For HF, confirm the latest private backup, pause, upload, start, and verify existing data via GET. |
+
+## v0.2.42 intraday integration (development candidate)
+
+See [Product Spec MIN-042-001–016](PRODUCT_SPEC.en.md#v0242-minute-pcr-and-0dte-gex-replay). A separate minute page and migration0010 preserve daily archives and source clocks. Real quotes, installation and hosted publication require independent acceptance.
+
+SPY/SPX use moomoo expiration statistics and 0DTE model GEX, independently of Cboe TOTAL/INDEX/ETF/EQUITY daily data. Distinguish cumulative and actual-interval PCR; combine only contract counts, not unverified-unit GEX. OI is not a minute measure. GET is cache-only; visitor refresh and scheduler share durable minute reservations. Set PCR_INTRADAY_ENABLED=0 to disable capture. CPU Basic sleep leaves real gaps, without fabricated backfills or automatic paid upgrades.

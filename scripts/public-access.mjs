@@ -30,7 +30,7 @@ function codeItems(value){if(!Array.isArray(value)||value.length>40)throw Error(
 function marketItems(value){if(!Array.isArray(value)||value.length>40)throw Error('INVALID_SETTINGS');const seen=new Set();return value.map(item=>{let safe;if(item?.type==='cboe'&&MARKET_CBOE_KEYS.includes(item.key))safe={type:'cboe',key:item.key};else if(item?.type==='symbol'&&ticker(item.symbol))safe={type:'symbol',symbol:item.symbol};else throw Error('INVALID_SETTINGS');const id=safe.type+':'+(safe.key||safe.symbol);if(seen.has(id))throw Error('INVALID_SETTINGS');seen.add(id);return safe;});}
 function settingsRevision(row){return Number.isSafeInteger(row?.revision)&&row.revision>0?row.revision:0;}
 export function publicStaticPath(path){
-  return ['/','/index.html','/charts.html','/option-structure.html','/event-calendar.html','/market-brief.html'].includes(path)||/^\/[a-z0-9-]+\.(?:js|css)$/.test(path)||/^\/archive\/[a-z0-9-]+\.(?:html|json)$/.test(path);
+  return ['/','/index.html','/charts.html','/option-structure.html','/intraday.html','/event-calendar.html','/market-brief.html'].includes(path)||/^\/[a-z0-9-]+\.(?:js|css)$/.test(path)||/^\/archive\/[a-z0-9-]+\.(?:html|json)$/.test(path);
 }
 export function createPublicAccessHandler({database,proxy,now=()=>Date.now()}={}){
   const refreshes=new Map();let settingsPending=null;
@@ -77,14 +77,16 @@ export function createPublicAccessHandler({database,proxy,now=()=>Date.now()}={}
     const settingsPath=['/api/watchlist-settings','/api/market-pcr-settings'].includes(path);
     const structurePath=['/api/gamma-exposure','/api/gamma-exposure/refresh','/api/max-pain','/api/max-pain/refresh'].includes(path);
     const archivePath=['/api/structure-archive','/api/structure-archive/index'].includes(path);
-    const getPath=['/api/watchlist','/api/symbol','/api/oi-summaries','/api/oi-summaries/history','/api/cboe','/api/cboe/history','/api/market','/api/rates-credit','/api/gamma-exposure','/api/max-pain','/api/structure-archive','/api/structure-archive/index','/api/structure-daily'].includes(path);
-    const refreshPath=['/api/refresh','/api/oi-summaries/refresh','/api/cboe/refresh','/api/cboe/history/refresh','/api/market/refresh','/api/rates-credit/refresh','/api/gamma-exposure/refresh','/api/max-pain/refresh'].includes(path);
+    const getPath=['/api/intraday/sample','/api/intraday','/api/intraday/dates','/api/intraday/status','/api/watchlist','/api/symbol','/api/oi-summaries','/api/oi-summaries/history','/api/cboe','/api/cboe/history','/api/market','/api/rates-credit','/api/gamma-exposure','/api/max-pain','/api/structure-archive','/api/structure-archive/index','/api/structure-daily'].includes(path);
+    const refreshPath=['/api/intraday/refresh','/api/refresh','/api/oi-summaries/refresh','/api/cboe/refresh','/api/cboe/history/refresh','/api/market/refresh','/api/rates-credit/refresh','/api/gamma-exposure/refresh','/api/max-pain/refresh'].includes(path);
     if(!(settingsPath&&method==='GET'||getPath&&method==='GET'||refreshPath&&method==='POST'))return null;
     let operation=null,scope=null,published=null,structureSignature=null;
     try{
       if(settingsPath){query(url,[]);const state=await settings();return json(path==='/api/watchlist-settings'?state.watch:state.market);}
       if(['/api/watchlist','/api/refresh','/api/market','/api/market/refresh','/api/rates-credit','/api/rates-credit/refresh'].includes(path))query(url,[]);
       if(path==='/api/structure-daily')query(url,[]);
+      if(path==='/api/intraday'||path==='/api/intraday/sample'){query(url,path.endsWith('/sample')?['date','symbol','minute']:['date','symbol']);if(!validDate(url.searchParams.get('date'))||!['SPY','SPX'].includes(url.searchParams.get('symbol')))throw Error('INVALID_QUERY');if(path.endsWith('/sample')&&(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/.test(url.searchParams.get('minute')||'')||!Number.isFinite(Date.parse(url.searchParams.get('minute')))))throw Error('INVALID_QUERY');}
+      if(['/api/intraday/dates','/api/intraday/status','/api/intraday/refresh'].includes(path))query(url,[]);
       if(archivePath){
         query(url,path.endsWith('/index')?['symbol']:['symbol','date','id']);
         const symbol=url.searchParams.get('symbol');if(!ticker(symbol))throw Error('INVALID_QUERY');
@@ -116,7 +118,7 @@ export function createPublicAccessHandler({database,proxy,now=()=>Date.now()}={}
       }
       if(refreshPath&&!structurePath){
         if(!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))throw Error('INVALID_QUERY');const body=await request.clone().text();if(body.length>2048)throw Error('INVALID_QUERY');const value=JSON.parse(body);if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length)throw Error('INVALID_QUERY');
-        operation=({'/api/refresh':'core','/api/oi-summaries/refresh':'oi','/api/cboe/refresh':'cboe','/api/cboe/history/refresh':'cboe_history','/api/market/refresh':'macro','/api/rates-credit/refresh':'rates_credit'})[path];
+        operation=({'/api/intraday/refresh':'intraday','/api/refresh':'core','/api/oi-summaries/refresh':'oi','/api/cboe/refresh':'cboe','/api/cboe/history/refresh':'cboe_history','/api/market/refresh':'macro','/api/rates-credit/refresh':'rates_credit'})[path];
       }
     }catch(error){return json({error:error.message==='INVALID_QUERY'?'INVALID_PUBLIC_QUERY':'PUBLIC_SETTINGS_UNAVAILABLE'},error.message==='INVALID_QUERY'?400:503);}
     if(!operation){

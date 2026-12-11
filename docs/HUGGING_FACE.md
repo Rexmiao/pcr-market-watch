@@ -209,3 +209,12 @@ CPU Basic及私有存储边界不变，没有新增收费硬件／Jobs。此前�
 | HFRATES-027-003 | 保留现有日／夜主题、EN｜中滑块及UI-019-016本次访问语言：每次新访问英文，中文仅当前标签页访问内有效，无永久语言偏好。无新迁移、定时、轮询、性能维护、收费资源或归档重写；CPU Basic休眠限制及最新私有备份→确认PAUSED→更新／启动→只GET核对原归档／缓存和时点的流程不变。前三项真实来源、本机、匿名HTTP、浏览器及数据恢复分别验收，Windows包发布不证明HF已上线，云端仍待独立验收。 |
 
 官方来源：[美国财政部](https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/) · [美联储H.15](https://www.federalreserve.gov/releases/h15/) · [DGS2](https://fred.stlouisfed.org/series/DGS2)／[DGS10](https://fred.stlouisfed.org/series/DGS10) · [HY OAS及条款](https://fred.stlouisfed.org/series/BAMLH0A0HYM2)。
+
+
+## v0.2.42 分钟观察接入（开发候选）
+
+实现及边界见[产品规格 MIN-042-001 至 016](PRODUCT_SPEC.md#v0242-分钟-pcr-与-0dte-gex-回放)。新增独立分钟页和0010迁移，保留原有日档及源时间；真实行情接入、安装及托管尚须各自验收。
+
+SPY／SPX使用moomoo分到期日统计和0DTE模型GEX；不混入Cboe TOTAL／INDEX／ETF／EQUITY日统计。累计PCR与实际采样区间PCR分开；SPY+SPX只按张数合计，GEX单位未知时不相加。OI不是分钟指标。GET只读，访客刷新与后台共用持久分钟预算，新增PCR_INTRADAY_ENABLED=0可停用采集。CPU Basic休眠产生真实缺口，不补造分钟、不自动升级收费资源。
+
+分钟采集的租约／数据写入会合并到最长60秒的私有备份窗口；关停仍强制最终备份。发布前必须确认最近提交已进入可见备份，再暂停旧Space。

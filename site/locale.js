@@ -1,5 +1,8 @@
 const translations = {
   "zh": {
+    "minuteCandidate": "开发候选：SPY／SPX分钟PCR与0DTE GEX回放；真实授权与发布须独立验收。",
+    "minuteMethod": "分钟记录研究口径",
+    "minuteMethodLink": "https://github.com/Rexmiao/pcr-market-watch/blob/main/docs/MINUTE_WATCH_RESEARCH.md",
     "brand": "PCR 观察台",
     "navLabel": "项目导航",
     "preview": "界面预览",
@@ -63,6 +66,9 @@ const translations = {
     "description": "PCR 观察台：查看美股期权单日、20日和60日 Put/Call Ratio，比较历史分位与往年同期，维护自己的关注名单。"
   },
   "en": {
+    "minuteCandidate": "Development candidate: SPY/SPX minute PCR and0DTE GEX replay. Live authorization and publication are verified separately.",
+    "minuteMethod": "Minute recording methodology",
+    "minuteMethodLink": "https://github.com/Rexmiao/pcr-market-watch/blob/main/docs/MINUTE_WATCH_RESEARCH.en.md",
     "brand": "PCR Market Watch",
     "navLabel": "Project navigation",
     "preview": "Preview",

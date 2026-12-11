@@ -9,6 +9,7 @@ import {createMoomooWebApiClient} from '../worker/moomoo-webapi.js';
 import {captureDailyOi,ensureOiDailyMonitoring} from './oi-daily.mjs';
 import {runStructureDaily,ensureStructureMonitoring} from './structure-archive.mjs';
 import {createAdminHyCreditHandler} from './admin-hy-credit.mjs';
+import {runIntradayCapture} from './intraday-archive.mjs';
 
 export const isDatabaseChangedMessage=message=>Boolean(message&&typeof message==='object'&&!Array.isArray(message)&&Object.keys(message).length===1&&message.type==='pcr_database_changed');
 export function createCloudBackupQueue({save,delayMs=500,onError=()=>{}}={}){
@@ -48,7 +49,9 @@ if(process.env.MOOMOO_WEBAPI_OAUTH_ENCRYPTED_JSON||process.env.MOOMOO_WEBAPI_OAU
   if(!authFile||!backupDirectory)throw Error('Cloud quote renewal requires a private attached authorization volume.');
   await assertHfBackupMounted(dirname(resolve(authFile)));
 }
-const backupQueue=createCloudBackupQueue({save:()=>backupDirectory?backupHfDatabase(storage):Promise.resolve(),onError:()=>console.warn('Private backup needs attention.')});
+// Minute capture writes share one short backup window; otherwise each lease
+// update could upload the whole database. Final shutdown still forces a flush.
+const backupQueue=createCloudBackupQueue({delayMs:60000,save:()=>backupDirectory?backupHfDatabase(storage):Promise.resolve(),onError:()=>console.warn('Private backup needs attention.')});
 const backup=()=>backupQueue.flush({force:true});
 const database=await createLocalD1({databasePath,onChange:()=>backupQueue.notify()});
 const adminHyHandler=createAdminHyCreditHandler({database,automatic:process.env.PCR_HY_DAILY_ENABLED!=='0',publicDisplay:process.env.PCR_HY_PUBLIC_DISPLAY===undefined?process.env.PCR_PUBLIC_VIEW==='1':process.env.PCR_HY_PUBLIC_DISPLAY==='1',allowedOrigins:config.appOrigins||[config.publicOrigin]});
@@ -60,6 +63,8 @@ const child=spawn(process.execPath,[join(root,'scripts/preview.mjs')],{cwd:root,
 // Child output deliberately is not forwarded: runtime logs must not accidentally
 // become a public source of private request details or provider diagnostics.
 child.stdout.resume();child.stderr.resume();
+let intradayPending=null;
+function intradayTick(){if(closing||process.env.PCR_INTRADAY_ENABLED==='0'||intradayPending)return intradayPending;intradayPending=runIntradayCapture({database,webApiClient:client,mode:'scheduled'}).catch(()=>console.warn('Intraday capture needs attention.')).finally(()=>{intradayPending=null;});return intradayPending;}
 let closing=false,tickPending=null,lastAttempt=0,structurePending=null,lastStructureAttempt=0;
 child.on('message',message=>{if(isDatabaseChangedMessage(message))backupQueue.notify();});
 const auth=createRuntimeMoomooAuth(),client=createMoomooWebApiClient({accessTokenProvider:auth.getAccessToken,isConfigured:auth.isConfigured});
@@ -67,9 +72,11 @@ function tick(){if(closing||tickPending||!dailyEnabled||Date.now()-lastAttempt<1
 function structureTick(){if(closing||structurePending||!structureEnabled||Date.now()-lastStructureAttempt<15*60000)return;structurePending=(async()=>{try{const result=await runStructureDaily({database,webApiClient:client,mode:'scheduled'});if(!['not_due','already_saved','running','busy','attempts_exhausted','retry_cooldown'].includes(result.status)){lastStructureAttempt=Date.now();await backup();}}catch{console.warn('Daily option structure capture or private backup needs attention.');}finally{structurePending=null;}})();return structurePending;}
 const gateway=createCloudGateway(config,{database,adminHyHandler,publicAccess:process.env.PCR_PUBLIC_VIEW==='1'});
 await new Promise((accept,reject)=>{gateway.once('error',reject);gateway.listen(config.port,'0.0.0.0',accept);});
+const intradayTimer=setInterval(()=>void intradayTick(),15000);
 const scheduleTimer=setInterval(()=>{void tick();void structureTick();void adminHyHandler.runDaily().catch(()=>console.warn('HY daily capture needs attention.'));},60000),backupTimer=setInterval(()=>void backup().catch(()=>console.warn('Private backup needs attention.')),60*60000);
 async function close(code=0){
-  if(closing)return;closing=true;clearInterval(scheduleTimer);clearInterval(backupTimer);gateway.close();backupQueue.pause();
+  if(closing)return;closing=true;clearInterval(scheduleTimer);clearInterval(backupTimer);clearInterval(intradayTimer);gateway.close();backupQueue.pause();
+  if(intradayPending)await intradayPending.catch(()=>{});
   if(tickPending)await tickPending.catch(()=>{});
   if(structurePending)await structurePending.catch(()=>{});
   await adminHyHandler.waitForIdle().catch(()=>{});
@@ -85,6 +92,7 @@ async function close(code=0){
 child.on('exit',()=>{if(!closing)void close(1);});
 process.on('SIGTERM',()=>void close());process.on('SIGINT',()=>void close());
 console.log('Private PCR cloud gateway is ready.');
+void intradayTick();
 void tick();
 void structureTick();
 void adminHyHandler.runDaily({startup:true}).catch(()=>console.warn('HY daily capture needs attention.'));

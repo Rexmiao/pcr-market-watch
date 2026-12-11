@@ -1,5 +1,7 @@
 # PCR 观察台 · PCR Market Watch
 
+开发候选 **v0.2.42**：新增SPY／SPX分钟PCR与0DTE GEX归档／回放，见[研究口径](docs/MINUTE_WATCH_RESEARCH.md)。当前下载仍为已发布版本；实际只读授权、连续采集与托管部署须独立验收。
+
 **简体中文** | [English](README.md)
 
 观察美股期权的每日成交、5／20／60 日趋势、历史分位和往年同期水平。

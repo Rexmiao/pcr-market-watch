@@ -305,3 +305,22 @@ powershell -NoProfile -File scripts/register-structure-daily-task.ps1 -DatabaseP
 | SESSION-API-034-003 | 美东20:00—04:00请求OVERNIGHT，其余FULL；周末闭市不发这三项请求。未配置授权可用Yahoo真实pre／post fallback；已授权空值／失败不静默跨时段替换。沿用行情60秒缓存／30秒冷却及既有刷新，不增加轮询／归档／凭证流程。以真实源点年龄判断历史，不以本次checkedAt判断实时；无供应商有效交易区间时marketStatus为unknown。完整字段及双语验收见NIGHT-034／NUI-034。 |
 
 已核实发行：[v0.2.34](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.34)，标签提交`0c253f8970d1e75ba2b23e0b02c19a32b73783a9`，发布于`2026-11-29T14:06:30Z`（2026-11-29 09:06:30 ET）。原始Windows ZIP为3,930,996字节；SHA256为`8a6cc83c56d7a8f8c4a70462cc84111a36c23c09310c8f135bff6d88b37387cf`。构建、打包和Pages检查通过，ZIP与标签源码匹配，校验和、CRC及隐私检查通过。此处仅记录源码与Windows发行；实际供应商验收、云端部署／恢复和真实开市夜盘观察分别举证，周日数据不代表夜盘已开市。旧标签及资产保持不可变。
+
+
+## v0.2.42 分钟观察接入（开发候选）
+
+实现及边界见[产品规格 MIN-042-001 至 016](PRODUCT_SPEC.md#v0242-分钟-pcr-与-0dte-gex-回放)。新增独立分钟页和0010迁移，保留原有日档及源时间；真实行情接入、安装及托管尚须各自验收。
+
+SPY／SPX使用moomoo分到期日统计和0DTE模型GEX；不混入Cboe TOTAL／INDEX／ETF／EQUITY日统计。累计PCR与实际采样区间PCR分开；SPY+SPX只按张数合计，GEX单位未知时不相加。OI不是分钟指标。GET只读，访客刷新与后台共用持久分钟预算，新增PCR_INTRADAY_ENABLED=0可停用采集。CPU Basic休眠产生真实缺口，不补造分钟、不自动升级收费资源。
+
+### 分钟归档接口（v0.2.42）
+
+| Method | Route | Contract |
+| --- | --- | --- |
+| GET | `/api/intraday?date=YYYY-MM-DD&symbol=SPY` | 日时间线摘要，不请求供应商；symbol仅SPY／SPX。 |
+| GET | `/api/intraday/sample?date=YYYY-MM-DD&symbol=SPX&minute=UTC_ISO` | 指定分钟的完整分布与期限统计；缺记录留空。 |
+| GET | `/api/intraday/dates` | 已保存日期及真实采集起点。 |
+| GET | `/api/intraday/status` | 安全状态、下一运行、退避及容量；无凭证。 |
+| POST | `/api/intraday/refresh` | 空JSON对象{}；与定时任务共用持久分钟槽和租约，只采当前可采分钟。 |
+
+常规时段日历仅核对2026–2028年NYSE公布日历：09:30–16:00 ET，指定提前收盘日截至13:00；不声称覆盖临时休市或全部期权延长交易时段。日历范围外停止并显示calendar_unverified。程序每15秒检查是否到下一分钟，但每UTC分钟仅一次有效采集；失败进入持久退避，漏采不回填。完整归档不可变，日接口仅摘要，选点详情GET按需读取。

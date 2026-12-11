@@ -8,6 +8,7 @@ try {globalThis.localStorage?.removeItem(LEGACY_LANGUAGE_KEY);}catch{}
 try {const saved=sessionStorage.getItem(LANGUAGE_KEY);if(saved==='en'||saved==='zh')language=saved;}catch{}
 try {const linked=new URL(globalThis.location?.href||'http://localhost/').searchParams.get('lang');if(linked==='en'||linked==='zh'){language=linked;try{sessionStorage.setItem(LANGUAGE_KEY,linked);}catch{}}}catch{}
 const messages={
+  navIntraday:['分钟观察','Intraday'],
   categoryUnassigned:['未分类','Unassigned'],
   groupName:['新分组名称','New group name'],
   groupPlaceholder:['例如 科技股','For example Technology'],

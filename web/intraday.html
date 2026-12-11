@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Minute observations of SPY and SPX option PCR and model Gamma exposure, with source times and visible coverage gaps.">
+  <title>Minute watch · PCR Watch</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/theme-mode.js"></script>
+  <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/intraday.css"><link rel="stylesheet" href="/theme-dark.css">
+</head>
+<body data-page="intraday">
+<main>
+  <nav class="site-nav" aria-label="Website navigation" data-i18n-aria="navLabel"><a href="/" data-i18n="navHome">PCR Watch</a><a href="/intraday.html" aria-current="page" data-minute-copy="navMinute">Minute watch</a><a href="/option-structure.html" data-i18n="navStructure">Gamma / Max Pain</a><a href="/options-monitor.html" data-i18n="navOptions">Options activity</a><a href="/quote-reviews.html" data-i18n="navReviews">Scheduled reviews</a><a href="/market-brief.html" data-i18n="navBrief">Market brief</a><a href="/charts.html" data-i18n="navCharts">Chart library</a><div id="language-toggle" class="language-switch lang-slider" data-current="en" role="group" aria-label="Language" data-skip-i18n><button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中</button></div></nav>
+  <header class="page-header"><div><div class="eyebrow" data-minute-copy="eyebrow">SPY · SPX · saved minute observations</div><h1 data-minute-copy="title">Minute watch</h1><p data-minute-copy="subtitle">Compare observed option volume and 0DTE Gamma structure through the session.</p></div><button id="minute-refresh" class="button primary" type="button" data-minute-copy="refresh">Check current minute</button></header>
+  <section class="panel minute-controls" aria-labelledby="minute-selection-title">
+    <h2 id="minute-selection-title" data-minute-copy="selection">Session & product</h2>
+    <div class="controls"><div id="minute-symbols" class="minute-segments" role="group" aria-label="Product"><button type="button" data-minute-symbol="SPY" aria-pressed="true">SPY</button><button type="button" data-minute-symbol="SPX" aria-pressed="false">SPX</button></div><label for="minute-date"><span data-minute-copy="date">Session date · ET</span><input id="minute-date" type="date"></label><label for="minute-pcr-scope"><span data-minute-copy="pcrScope">PCR volume scope</span><select id="minute-pcr-scope"><option value="zeroDte" data-minute-copy="zeroDte">0DTE · expires this session</option><option value="all" data-minute-copy="allExpiries">All returned expirations</option></select></label><button id="minute-read" class="button secondary" type="button" data-minute-copy="read">Read saved observations</button></div>
+    <p id="minute-status" class="status" role="status" aria-live="polite"></p><p id="minute-schedule" class="metric-note"></p><p id="minute-coverage" class="metric-note"></p>
+    <p class="metric-note" data-minute-copy="prospective">Recording starts when collection is active. Missed minutes and earlier history are not reconstructed. Opening this page reads saved data; only an explicit refresh checks the source.</p>
+    <details><summary data-minute-copy="savedDates">Available saved dates</summary><div id="minute-dates" class="minute-date-links"></div></details>
+  </section>
+  <section class="panel" aria-labelledby="minute-pcr-title">
+    <div class="section-heading"><div><h2 id="minute-pcr-title" data-minute-copy="pcrTitle">Cumulative PCR & observed interval PCR</h2><p data-minute-copy="pcrHelp">Cumulative = session Put volume ÷ Call volume. Interval = the change between two observations; its actual duration is shown. Missing observations break the line.</p></div></div>
+    <div id="minute-pcr-chart" class="minute-chart"></div><div id="minute-pcr-legend" class="minute-legend"></div>
+    <div class="minute-timeline"><label for="minute-timeline"><span data-minute-copy="timeline">Inspect an observed minute</span><strong id="minute-selected-time"></strong></label><input id="minute-timeline" type="range" min="0" max="0" value="0" disabled></div>
+    <div id="minute-values" class="minute-metrics"></div><p id="minute-observation-meta" class="minute-meta"></p>
+    <details open><summary data-minute-copy="expiryVolumes">Volume evidence by expiration</summary><p class="metric-note" data-minute-copy="expiryHelp">Cumulative counts and comparable additions since the previous observation. Missing coverage, counter resets and gaps leave additions blank. These are contract counts, not opening/closing or directional bets.</p><div class="minute-table-wrap"><table><thead><tr><th data-minute-copy="expiration">Expiration</th><th data-minute-copy="callCumulative">Call · cumulative</th><th data-minute-copy="putCumulative">Put · cumulative</th><th data-minute-copy="callAdded">Call · added</th><th data-minute-copy="putAdded">Put · added</th></tr></thead><tbody id="minute-expiries"></tbody></table></div></details>
+    <div id="minute-composite" class="minute-composite"></div><p class="metric-note" data-minute-copy="compositeHelp">SPY + SPX is a raw contract-count PCR, not a dollar-risk-weighted measure. Both products must have an observation for the same minute. Their GEX values are never added.</p>
+  </section>
+  <section class="panel" aria-labelledby="minute-gamma-title">
+    <h2 id="minute-gamma-title" data-minute-copy="gammaTitle">0DTE Gamma structure · selected observation</h2>
+    <p id="minute-gamma-status" class="minute-meta" role="status"></p><div id="minute-walls" class="minute-metrics"></div><div id="minute-strikes" class="minute-chart"></div><div id="minute-strike-legend" class="minute-legend"></div>
+    <p class="metric-note" data-minute-copy="distributionHelp">Strike bars use the selected observation’s spot. Call, Put and net values follow the provider’s model sign convention. The range includes returned strikes, spot and disclosed walls; no wall is cropped.</p>
+    <details><summary data-minute-copy="profileTitle">Whole-portfolio GEX at hypothetical prices</summary><div id="minute-profile" class="minute-chart"></div><p class="metric-note" data-minute-copy="profileHelp">This curve evaluates the same 0DTE portfolio at hypothetical underlying prices. Above/below zero is model positive/negative Gamma; the curve is not a price forecast.</p></details>
+  </section>
+  <section class="panel" aria-labelledby="minute-delta-title">
+    <div class="section-heading"><div><h2 id="minute-delta-title" data-minute-copy="deltaTitle">Compare two saved observations</h2><p data-minute-copy="deltaHelp">Change in model GEX can reflect spot, IV, time, OI updates or coverage. It is not observed money flow, dealer inventory or proof of opening/closing trades.</p></div><label for="minute-compare"><span data-minute-copy="compare">Earlier observation</span><select id="minute-compare"></select></label></div>
+    <p id="minute-delta-status" class="minute-meta" role="status"></p><div id="minute-delta" class="minute-chart"></div>
+  </section>
+  <section class="panel minute-quality" aria-labelledby="minute-quality-title"><h2 id="minute-quality-title" data-minute-copy="qualityTitle">Observation log & data quality</h2><p data-minute-copy="qualityHelp">Query time and source time are independent. Repeated source snapshots, permission failures and missing minutes stay visible. OI is not a minute-by-minute positioning feed.</p><details><summary data-minute-copy="log">Show saved observations</summary><div class="minute-table-wrap"><table><thead><tr><th data-minute-copy="time">Minute · ET</th><th data-minute-copy="query">Query time</th><th data-minute-copy="sourceTime">GEX source time</th><th data-minute-copy="state">State</th><th data-minute-copy="duration">Interval</th></tr></thead><tbody id="minute-log"></tbody></table></div></details></section>
+  <footer data-minute-copy="footer">Prospective observations · provider model GEX · actual source dates and gaps retained.</footer>
+</main>
+<noscript>Enable JavaScript to view saved minute observations. 请启用 JavaScript 查看分钟观察。</noscript>
+<script type="module" src="/public-access.js"></script><script type="module" src="/intraday.js"></script>
+</body>
+</html>

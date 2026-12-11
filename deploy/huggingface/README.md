@@ -237,3 +237,6 @@ Publication verified: [v0.2.34](https://github.com/Rexmiao/pcr-market-watch/rele
 Visible inline references show actual prices, changes and independent source clocks: “Latest quote” for available futures and real ETF premarket/after-hours/overnight labels. Main indices are regular-session quotes. Latest available data may be delayed; a last observation is not an explicitly confirmed close/settlement. Main values/times, provider calls, baselines, cache, grants and archives stay unchanged. Windows v0.2.35 is published; deployment remains separate and keeps the existing backup/PAUSED/GET-only recovery checks.
 
 同行参考显示实际价格、涨跌与独立源时间，有值期货用“最新报价”，ETF按实际时段用盘前价／盘后价／夜盘价，主指数为常规时段报价；最新可用不保证实时，最后观察不冒称已确认收盘／结算。主数值／时间、来源请求、基准、缓存、授权和归档不改；Windows v0.2.35已发布，托管部署独立，后续按既有备份／PAUSED／只GET恢复验收。
+
+
+Development candidate **v0.2.42** adds SPY/SPX minute PCR and 0DTE GEX replay; real provider authorization and hosted recovery are separately verified. 开发候选v0.2.42新增分钟观察，真实授权及托管恢复另验。

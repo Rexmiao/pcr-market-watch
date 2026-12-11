@@ -209,3 +209,12 @@ The current application and administrator sign-in default to English without a v
 | HFRATES-027-003 | Preserve day/night themes, the EN / 中 slider and UI-019-016 visit language: each new visit starts in English, with Chinese limited to the current tab visit and no permanent language preference. Add no migration, schedule, polling, performance maintenance, paid resource or archive rewrite. Keep CPU Basic sleep limits and latest-private-backup→confirmed-PAUSED→upload/start→GET-only-original-archive/cache/time verification. Real observations for the first three measures, local runtime, anonymous HTTP, browsers and recovery need separate acceptance; a published Windows package does not establish HF publication, which still needs separate acceptance. |
 
 Official sources: [U.S. Treasury](https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/) · [Federal Reserve H.15](https://www.federalreserve.gov/releases/h15/) · [DGS2](https://fred.stlouisfed.org/series/DGS2)/[DGS10](https://fred.stlouisfed.org/series/DGS10) · [HY OAS and terms](https://fred.stlouisfed.org/series/BAMLH0A0HYM2).
+
+
+## v0.2.42 intraday integration (development candidate)
+
+See [Product Spec MIN-042-001–016](PRODUCT_SPEC.en.md#v0242-minute-pcr-and-0dte-gex-replay). A separate minute page and migration0010 preserve daily archives and source clocks. Real quotes, installation and hosted publication require independent acceptance.
+
+SPY/SPX use moomoo expiration statistics and 0DTE model GEX, independently of Cboe TOTAL/INDEX/ETF/EQUITY daily data. Distinguish cumulative and actual-interval PCR; combine only contract counts, not unverified-unit GEX. OI is not a minute measure. GET is cache-only; visitor refresh and scheduler share durable minute reservations. Set PCR_INTRADAY_ENABLED=0 to disable capture. CPU Basic sleep leaves real gaps, without fabricated backfills or automatic paid upgrades.
+
+Minute lease/observation writes share a private backup window of up to60seconds, with a forced final shutdown backup. Before release, confirm the latest committed data is visible in the backup before pausing the old Space.

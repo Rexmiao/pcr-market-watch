@@ -117,3 +117,10 @@ v0.2.9功能源码daaf0dd实际摘要验收已过：动态去重11行，所选11
 | CSRC-GEX-002 | 原Cboe／OCC单日、5／20／60、derived、分位、实际日期和缺口规则不变。新接口是有界进程快照缓存，不意味着Cboe覆盖扩大或Gamma历史归档／实时做市商库存。单位和方向假设未确认时明确未知，不能由PCR推算蓝线、墙位或痛点。 |
 
 Gamma／Max Pain的窗口、比较、动态与验收见[产品规格](PRODUCT_SPEC.md)的v0.2.14；字段和quote:read权限见[moomoo后端说明](MOOMOO_BACKEND.md)。
+
+
+## v0.2.42 分钟观察接入（开发候选）
+
+实现及边界见[产品规格 MIN-042-001 至 016](PRODUCT_SPEC.md#v0242-分钟-pcr-与-0dte-gex-回放)。新增独立分钟页和0010迁移，保留原有日档及源时间；真实行情接入、安装及托管尚须各自验收。
+
+SPY／SPX使用moomoo分到期日统计和0DTE模型GEX；不混入Cboe TOTAL／INDEX／ETF／EQUITY日统计。累计PCR与实际采样区间PCR分开；SPY+SPX只按张数合计，GEX单位未知时不相加。OI不是分钟指标。GET只读，访客刷新与后台共用持久分钟预算，新增PCR_INTRADAY_ENABLED=0可停用采集。CPU Basic休眠产生真实缺口，不补造分钟、不自动升级收费资源。

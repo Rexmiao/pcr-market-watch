@@ -142,3 +142,19 @@ export const structureDailyState = sqliteTable('structure_daily_state', {
   updatedAt: text('updated_at').notNull(),
   leaseUntil: integer('lease_until').notNull().default(0),
 });
+
+// Append-only minute market observations; no account or position records.
+export const intradayCaptureState = sqliteTable('intraday_capture_state', {
+  id:text('id').primaryKey().notNull(), startedAt:text('started_at').notNull(), updatedAt:text('updated_at').notNull(),
+  lastRequestAt:integer('last_request_at').notNull().default(0), backoffUntil:integer('backoff_until').notNull().default(0), backoffCode:text('backoff_code'),
+  leaseToken:text('lease_token'), leaseUntil:integer('lease_until').notNull().default(0),
+});
+export const intradayMinuteSlots = sqliteTable('intraday_minute_slots', {
+  minuteBucket:text('minute_bucket').primaryKey().notNull(), observationDate:text('observation_date').notNull(), mode:text('mode').notNull(),
+  status:text('status').notNull(), requestedAt:text('requested_at').notNull(), completedAt:text('completed_at'),
+});
+export const intradayMinuteSamples = sqliteTable('intraday_minute_samples', {
+  minuteBucket:text('minute_bucket').notNull(), observationDate:text('observation_date').notNull(), symbol:text('symbol').notNull(),
+  requestedAt:text('requested_at').notNull(), receivedAt:text('received_at').notNull(), status:text('status').notNull(), errorCode:text('error_code'),
+  payloadGzipBase64:text('payload_gzip_base64').notNull(), payloadBytes:integer('payload_bytes').notNull(), compressedBytes:integer('compressed_bytes').notNull(),
+}, table=>[primaryKey({columns:[table.minuteBucket,table.symbol]}),index('intraday_minute_samples_by_day').on(table.observationDate,table.symbol,table.minuteBucket)]);

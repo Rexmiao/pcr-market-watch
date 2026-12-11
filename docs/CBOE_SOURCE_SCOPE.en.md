@@ -116,3 +116,10 @@ This adds interpretation only; v0.2.12 evidence remains historical. Interpretati
 | CSRC-GEX-002 | Existing Cboe/OCC daily/5/20/60, derived-history, percentile, actual-date and gap rules are unchanged. The new endpoints use bounded process snapshot cache, without expanding Cboe coverage or implying Gamma history/real-time dealer inventory. Undisclosed units/directional assumptions stay unknown; PCR does not reconstruct the blue curve, walls or pain point. |
 
 See v0.2.14 of the [Product Spec](PRODUCT_SPEC.en.md) for windows, comparison, changes and acceptance, and the [moomoo backend guide](MOOMOO_BACKEND.en.md) for fields and quote:read boundaries.
+
+
+## v0.2.42 intraday integration (development candidate)
+
+See [Product Spec MIN-042-001–016](PRODUCT_SPEC.en.md#v0242-minute-pcr-and-0dte-gex-replay). A separate minute page and migration0010 preserve daily archives and source clocks. Real quotes, installation and hosted publication require independent acceptance.
+
+SPY/SPX use moomoo expiration statistics and 0DTE model GEX, independently of Cboe TOTAL/INDEX/ETF/EQUITY daily data. Distinguish cumulative and actual-interval PCR; combine only contract counts, not unverified-unit GEX. OI is not a minute measure. GET is cache-only; visitor refresh and scheduler share durable minute reservations. Set PCR_INTRADAY_ENABLED=0 to disable capture. CPU Basic sleep leaves real gaps, without fabricated backfills or automatic paid upgrades.

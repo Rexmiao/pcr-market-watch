@@ -1,5 +1,7 @@
 # PCR Market Watch
 
+Development candidate **v0.2.42** adds SPY/SPX minute PCR and 0DTE GEX recording/replay; see [methodology](docs/MINUTE_WATCH_RESEARCH.en.md). Downloads still refer to the published release. Real authorization, continuous capture and hosted deployment require separate acceptance.
+
 **English** | [简体中文](README.zh-CN.md)
 
 Explore U.S. options activity through daily Put/Call Ratios, 5-, 20- and 60-session trends, historical percentiles, and prior-year comparisons.

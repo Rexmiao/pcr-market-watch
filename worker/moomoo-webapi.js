@@ -3,6 +3,12 @@
 const API_ORIGIN='https://webapi.moomoo.com';
 const MAX_BYTES=2_000_000;
 const TOKEN=/^[A-Za-z0-9._~+\/-]+=*$/;
+// Index access is an explicit capability for this pair, never an expansion of
+// the existing generic stock/ETF symbol parser or its allowed operations.
+const MINUTE_INSTRUMENTS=Object.freeze({
+  SPY:Object.freeze({symbol:'SPY',providerSymbol:'US.SPY',indexOptionType:null,products:['SPY']}),
+  SPX:Object.freeze({symbol:'SPX',providerSymbol:'US..SPX',indexOptionType:1002,products:['SPX','SPXW']}),
+});
 
 export class MoomooWebApiError extends Error {
   constructor(code,message,status=502){super(message);this.name='MoomooWebApiError';this.code=code;this.status=status;}
@@ -14,6 +20,10 @@ function symbolCode(value){
   return 'US.'+code;
 }
 function matchesSymbol(value,expected){try{return symbolCode(value)===expected;}catch{return false;}}
+function minuteInstrument(value){
+  if(typeof value!=='string'||!Object.hasOwn(MINUTE_INSTRUMENTS,value))throw new MoomooWebApiError('INVALID_SYMBOL','Choose SPY or SPX only.',400);
+  return MINUTE_INSTRUMENTS[value];
+}
 function stockCodes(values){
   if(!Array.isArray(values)||!values.length||values.length>20)throw new MoomooWebApiError('INVALID_SYMBOL','Choose 1–20 unique U.S. stock or ETF codes.',400);
   const codes=values.map(value=>{
@@ -45,6 +55,84 @@ function structureNumber(value,{positive=false,signed=false}={}){const result=nu
 function boundedRows(value,max=5000){if(value===undefined)return [];if(!Array.isArray(value)||value.length>max)throw new MoomooWebApiError('INVALID_RESPONSE','The options structure response has an unexpected shape.');return value;}
 function strikeRows(value,fields){const seen=new Set();return boundedRows(value).map(row=>{const strike=structureNumber(row?.strike_price,{positive:true});if(!object(row)||strike===null||seen.has(strike))throw new MoomooWebApiError('INVALID_RESPONSE','The options structure response has invalid or duplicate strikes.');seen.add(strike);const result={strike_price:strike};for(const key of fields)result[key]=structureNumber(row[key],{signed:key.endsWith('_gex')});return result;}).sort((a,b)=>a.strike_price-b.strike_price);}
 function profileRows(value){const seen=new Set();return boundedRows(value).map(row=>{const spot=structureNumber(row?.spot_price,{positive:true});if(!object(row)||spot===null||seen.has(spot))throw new MoomooWebApiError('INVALID_RESPONSE','The GEX profile has invalid or duplicate prices.');seen.add(spot);return {spot_price:spot,aggregate_gex:structureNumber(row.aggregate_gex,{signed:true})};}).sort((a,b)=>a.spot_price-b.spot_price);}
+function minuteIdentity(raw,instrument){
+  for(const field of ['code','symbol','underlying_code','underlying_symbol']){
+    if(raw[field]!==undefined&&raw[field]!==null&&![instrument.symbol,instrument.providerSymbol].includes(raw[field]))throw new MoomooWebApiError('INVALID_RESPONSE','The minute response returned a different underlying.');
+  }
+  if(raw.index_option_type!==undefined&&raw.index_option_type!==null&&number(raw.index_option_type,{integer:true})!==(instrument.indexOptionType??0))throw new MoomooWebApiError('INVALID_RESPONSE','The minute response returned a different index option type.');
+}
+function minuteComplete(payload,rowCount){
+  // This endpoint documents a complete, unpaged items array. Never silently
+  // accept a page if a provider adds pagination or truncation indicators.
+  for(const container of [payload,payload.data]){
+    if(!object(container))continue;
+    for(const field of ['completed','has_more','hasMore','truncated','is_truncated'])if(container[field]!==undefined&&typeof container[field]!=='boolean')throw new MoomooWebApiError('INCOMPLETE_RESPONSE','The minute response has invalid completeness metadata.');
+    if(container.completed===false||container.has_more===true||container.hasMore===true||container.truncated===true||container.is_truncated===true)throw new MoomooWebApiError('INCOMPLETE_RESPONSE','The minute response is incomplete.');
+    for(const field of ['next_cursor','nextCursor','next_page','next_page_token','nextPageToken','page_flag'])if(container[field]!==undefined&&container[field]!==null&&container[field]!==''&&container[field]!==false)throw new MoomooWebApiError('INCOMPLETE_RESPONSE','The minute response contains an unconsumed page.');
+    if(container.pagination!==undefined){
+      const page=container.pagination;
+      if(!object(page)||page.completed!==true)throw new MoomooWebApiError('INCOMPLETE_RESPONSE','The minute response has no verified final page.');
+      for(const field of ['has_more','hasMore','truncated'])if(page[field]!==undefined&&typeof page[field]!=='boolean')throw new MoomooWebApiError('INCOMPLETE_RESPONSE','The minute response has invalid pagination metadata.');
+      if(page.total!==undefined&&number(page.total,{integer:true})!==rowCount)throw new MoomooWebApiError('INCOMPLETE_RESPONSE','The minute response does not contain its reported total.');
+      if(page.has_more===true||page.hasMore===true||page.truncated===true)throw new MoomooWebApiError('INCOMPLETE_RESPONSE','The minute response contains more pages.');
+      for(const field of ['next_cursor','nextCursor','next_page','next_page_token','nextPageToken','page_flag'])if(page[field]!==undefined&&page[field]!==null&&page[field]!==''&&page[field]!==false)throw new MoomooWebApiError('INCOMPLETE_RESPONSE','The minute response contains an unconsumed page.');
+    }
+  }
+}
+function minuteCount(value){
+  if(value===undefined||value===null)return null;
+  if(typeof value==='string'&&!/^(?:0|[1-9]\d*)$/.test(value))throw new MoomooWebApiError('INVALID_RESPONSE','The minute response contains an invalid contract count.');
+  const count=number(value,{integer:true});
+  if(count===null)throw new MoomooWebApiError('INVALID_RESPONSE','The minute response contains an invalid contract count.');
+  return count;
+}
+function minuteStatisticsData(payload,instrument){
+  const raw=payload.data;minuteIdentity(raw,instrument);
+  if(!Array.isArray(raw.items)||raw.items.length>512)throw new MoomooWebApiError('INVALID_RESPONSE','The minute expiration statistics have an unexpected schema.');
+  minuteComplete(payload,raw.items.length);
+  const seen=new Set(),byDate=new Map(),actualProducts=[];
+  for(const row of raw.items){
+    if(!object(row)||!structureDate(row.strike_date))throw new MoomooWebApiError('INVALID_RESPONSE','The minute statistics contain an invalid expiration date.');
+    minuteIdentity(row,instrument);
+    const product=row.product_code??null;
+    if(product!==null&&!instrument.products.includes(product))throw new MoomooWebApiError('INVALID_RESPONSE','The minute statistics contain a different or unknown option product.');
+    const key=row.strike_date+'|'+(product??'');
+    if(seen.has(key))throw new MoomooWebApiError('INVALID_RESPONSE','The minute statistics contain a duplicate product and expiration.');
+    seen.add(key);actualProducts.push({strike_date:row.strike_date,product_code:product});
+    const call=minuteCount(row.call_volume),put=minuteCount(row.put_volume),prior=byDate.get(row.strike_date);
+    // A null product could be an aggregate or one product; combining it with a
+    // named product at the same expiry could double count the same contracts.
+    if(prior&&(prior.undisclosed||product===null))throw new MoomooWebApiError('INVALID_RESPONSE','The minute statistics contain ambiguous product coverage.');
+    if(prior){
+      prior.call_volume=prior.call_volume===null||call===null?null:prior.call_volume+call;
+      prior.put_volume=prior.put_volume===null||put===null?null:prior.put_volume+put;
+      if((prior.call_volume!==null&&!Number.isSafeInteger(prior.call_volume))||(prior.put_volume!==null&&!Number.isSafeInteger(prior.put_volume)))throw new MoomooWebApiError('INVALID_RESPONSE','The combined minute contract counts exceed safe numeric precision.');
+    }else byDate.set(row.strike_date,{strike_date:row.strike_date,call_volume:call,put_volume:put,undisclosed:product===null});
+  }
+  actualProducts.sort((a,b)=>a.strike_date.localeCompare(b.strike_date)||(a.product_code??'').localeCompare(b.product_code??''));
+  return {data:{items:[...byDate.values()].sort((a,b)=>a.strike_date.localeCompare(b.strike_date)).map(({undisclosed,...row})=>({...row,call_open_interest:null,put_open_interest:null}))},productCodes:[...new Set(actualProducts.map(row=>row.product_code).filter(value=>value!==null))].sort(),actualProducts,productCoverageDisclosed:actualProducts.length>0&&actualProducts.every(row=>row.product_code!==null)};
+}
+function gammaData(raw){
+  const roots=boundedRows(raw.zero_gamma_points,64).map(value=>structureNumber(value,{positive:true}));if(roots.some(value=>value===null))throw new MoomooWebApiError('INVALID_RESPONSE','The GEX zero points are invalid.');
+  return {call_wall_strike:structureNumber(raw.call_wall_strike,{positive:true}),put_wall_strike:structureNumber(raw.put_wall_strike,{positive:true}),underlying_price:structureNumber(raw.underlying_price,{positive:true}),update_time:number(raw.update_time,{integer:true,positive:true}),zero_gamma_points:[...new Set(roots)].sort((a,b)=>a-b),zero_gamma_disclosed:Array.isArray(raw.zero_gamma_points),items:strikeRows(raw.items,['call_gex','put_gex','net_gex']),profile_points:profileRows(raw.profile_points),interpolated_points:profileRows(raw.interpolated_points)};
+}
+function minuteGammaData(raw){
+  if(!Array.isArray(raw.items)||raw.items.length>5000)throw new MoomooWebApiError('INVALID_RESPONSE','The minute GEX strike list has an unexpected schema.');
+  const valid=(value,options={})=>{if(value!==undefined&&value!==null&&structureNumber(value,options)===null)throw new MoomooWebApiError('INVALID_RESPONSE','The minute GEX response contains an invalid numeric value.');};
+  for(const field of ['call_wall_strike','put_wall_strike','underlying_price'])valid(raw[field]);
+  if(raw.update_time!==undefined&&raw.update_time!==null&&number(raw.update_time,{integer:true})===null)throw new MoomooWebApiError('INVALID_RESPONSE','The minute GEX update time is invalid.');
+  for(const row of raw.items)for(const field of ['call_gex','put_gex','net_gex'])valid(row?.[field],{signed:true});
+  for(const field of ['profile_points','interpolated_points'])for(const row of boundedRows(raw[field]))valid(row?.aggregate_gex,{signed:true});
+  if(Array.isArray(raw.zero_gamma_points)&&new Set(raw.zero_gamma_points.map(Number)).size!==raw.zero_gamma_points.length)throw new MoomooWebApiError('INVALID_RESPONSE','The minute GEX response contains duplicate zero points.');
+  return gammaData(raw);
+}
+function retryAfter(response){
+  const value=response.headers.get('retry-after');if(!value)return null;
+  if(/^\d{1,8}$/.test(value))return Math.min(86400,Number(value));
+  if(!/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(value))return null;
+  const at=Date.parse(value);return Number.isFinite(at)?Math.min(86400,Math.max(0,Math.ceil((at-Date.now())/1000))):null;
+}
+function rateLimitError(response,message){const error=new MoomooWebApiError('RATE_LIMITED',message,429),seconds=retryAfter(response);if(seconds!==null)error.retryAfterSeconds=seconds;return error;}
 async function readJson(response){
   if(Number(response.headers.get('content-length')||0)>MAX_BYTES)throw new MoomooWebApiError('RESPONSE_TOO_LARGE','The moomoo response exceeds the permitted size.');
   const reader=response.body?.getReader();
@@ -56,10 +144,10 @@ async function readJson(response){
   }else{text=await response.text();if(new TextEncoder().encode(text).length>MAX_BYTES)throw new MoomooWebApiError('RESPONSE_TOO_LARGE','The moomoo response exceeds the permitted size.');}
   try{return JSON.parse(text);}catch{throw new MoomooWebApiError('INVALID_RESPONSE','The moomoo WebAPI response was not valid JSON.');}
 }
-function providerError(status){
+function providerError(status,response){
   if(status===401)return new MoomooWebApiError('AUTH_FAILED','The moomoo WebAPI authorization is invalid or expired.',401);
   if(status===403)return new MoomooWebApiError('NO_PERMISSION','The moomoo WebAPI authorization or market-data entitlement does not permit this query.',403);
-  if(status===429)return new MoomooWebApiError('RATE_LIMITED','The moomoo WebAPI rate limit was reached.',429);
+  if(status===429)return rateLimitError(response,'The moomoo WebAPI rate limit was reached.');
   if(status>=300&&status<400)return new MoomooWebApiError('REDIRECT_BLOCKED','Redirected moomoo WebAPI requests are not permitted.');
   return new MoomooWebApiError('PROVIDER_UNAVAILABLE','The moomoo WebAPI market-data service could not complete the query.');
 }
@@ -72,7 +160,9 @@ export function createMoomooWebApiClient({accessToken='',accessTokenProvider,isC
   const active=new Map();
   async function request(path,{method='GET',query,body}={}){
     // These are public market-data queries, including the read-only POST overview.
-    if(!['/api/v1.0/quote/option-underlying-overview','/api/v1.0/quote/option-event','/api/v1.0/quote/stock-quote'].includes(path)&&!/^\/api\/v1\.0\/quote\/US\.[A-Z][A-Z0-9.]{0,9}\/(?:option-expiration|option-gamma-exposure|option-max-pain)$/.test(path)&&!/^\/api\/v1\.0\/quote\/US\.(?:SPY|QQQ|DIA)\/rt-data$/.test(path))throw new MoomooWebApiError('COMMAND_BLOCKED','This WebAPI operation is not permitted.',403);
+    const minutePath=/^\/api\/v1\.0\/quote\/US\.\.SPX\/(?:option-chain-statistic|option-gamma-exposure)$/.test(path)||path==='/api/v1.0/quote/US.SPY/option-chain-statistic';
+    if(!['/api/v1.0/quote/option-underlying-overview','/api/v1.0/quote/option-event','/api/v1.0/quote/stock-quote'].includes(path)&&!/^\/api\/v1\.0\/quote\/US\.[A-Z][A-Z0-9.]{0,9}\/(?:option-expiration|option-gamma-exposure|option-max-pain)$/.test(path)&&!/^\/api\/v1\.0\/quote\/US\.(?:SPY|QQQ|DIA)\/rt-data$/.test(path)&&!minutePath)throw new MoomooWebApiError('COMMAND_BLOCKED','This WebAPI operation is not permitted.',403);
+    if(path.startsWith('/api/v1.0/quote/US..SPX/')&&(method!=='GET'||query?.index_option_type!==1002))throw new MoomooWebApiError('COMMAND_BLOCKED','The permitted SPX query requires its fixed index option type.',403);
     if(!configured())throw new MoomooWebApiError('NOT_CONFIGURED','Connect moomoo WebAPI with quote:read authorization to use the direct data provider.',503);
     const url=new URL(path,API_ORIGIN);if(query)for(const [key,value] of Object.entries(query))url.searchParams.set(key,String(value));
     const controller=new AbortController();let timer;
@@ -82,13 +172,13 @@ export function createMoomooWebApiClient({accessToken='',accessTokenProvider,isC
         const token=tokenValue(typeof accessTokenProvider==='function'?await accessTokenProvider({forceRefresh:attempt===1}):accessToken);
         const response=await fetcher(url.href,{method,headers:{accept:'application/json',authorization:'Bearer '+token,...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),redirect:'manual',signal:controller.signal});
         if(response.status===401&&attempt===0&&typeof accessTokenProvider==='function'){await response.body?.cancel();continue;}
-        if(response.status<200||response.status>=300)throw providerError(response.status);
+        if(response.status<200||response.status>=300)throw providerError(response.status,response);
         if(response.url&&new URL(response.url).origin!==API_ORIGIN)throw providerError(302);
         const payload=await readJson(response);
         if(!object(payload)||payload.ret_code!==0||!object(payload.data)){
           if(payload?.ret_code===-8)throw new MoomooWebApiError('UNSUPPORTED_PROVIDER','This moomoo WebAPI query is not supported.',503);
           if(payload?.ret_code===-9)throw new MoomooWebApiError('NO_PERMISSION','The market-data entitlement does not permit this query.',403);
-          if(payload?.ret_code===-11)throw new MoomooWebApiError('RATE_LIMITED','The market-data rate limit was reached.',429);
+          if(payload?.ret_code===-11||payload?.code===-11||payload?.error?.code==='rate_limited')throw rateLimitError(response,'The market-data rate limit was reached.');
           if(payload?.ret_code===-10)throw new MoomooWebApiError('NO_DATA','No moomoo WebAPI data is available for this query.',404);
           throw new MoomooWebApiError('INVALID_RESPONSE','The moomoo WebAPI response was rejected or had an unexpected schema.');
         }
@@ -106,7 +196,23 @@ export function createMoomooWebApiClient({accessToken='',accessTokenProvider,isC
   }
   function observation(kind,data,extra={}){return {provider:'moomoo_webapi',kind,checkedAt:new Date().toISOString(),data,entitlementVerified:false,...extra};}
   return Object.freeze({
-    status(){return {provider:'moomoo_webapi',configured:configured(),connectionStatus:!configured()?'not_configured':lastErrorCode?'error':lastSuccessAt?'connected':'not_checked',lastSuccessAt,lastErrorCode,readOnly:true,capabilities:['option_overview','option_events','stock_quotes','etf_session_points','option_expirations','gamma_exposure','max_pain'],scope:'quote:read only; no account, position, order, or trade access.'};},
+    status(){return {provider:'moomoo_webapi',configured:configured(),connectionStatus:!configured()?'not_configured':lastErrorCode?'error':lastSuccessAt?'connected':'not_checked',lastSuccessAt,lastErrorCode,readOnly:true,capabilities:['option_overview','option_events','stock_quotes','etf_session_points','option_expirations','gamma_exposure','max_pain','minute_statistics','minute_gamma'],scope:'quote:read only; no account, position, order, or trade access.'};},
+    async minuteStatistics(input){
+      const instrument=minuteInstrument(input);
+      return perform('minute_statistics|'+instrument.symbol,async()=>{
+        const payload=await request('/api/v1.0/quote/'+instrument.providerSymbol+'/option-chain-statistic',{query:instrument.indexOptionType===null?undefined:{index_option_type:instrument.indexOptionType}});
+        const {data,...products}=minuteStatisticsData(payload,instrument);
+        return observation('minute_statistics',data,{symbol:instrument.symbol,providerSymbol:instrument.providerSymbol,indexOptionType:instrument.indexOptionType,sourceUpdatedAt:null,coverageComplete:true,...products,oiSettlementDate:null,volumeBasis:'cumulative_provider_day',coverage:'Complete returned expiration statistics, not independently verified all-exchange coverage. Product coverage is listed separately. Source observation time and open interest are not supplied by this endpoint.'});
+      });
+    },
+    async minuteGamma(input,{expiries}={}){
+      const instrument=minuteInstrument(input),dates=structureExpiries(expiries);
+      return perform('minute_gamma|'+instrument.symbol+'|'+dates.join(','),async()=>{
+        const payload=await request('/api/v1.0/quote/'+instrument.providerSymbol+'/option-gamma-exposure',{query:{filter_standard:'ALL',point_count:0,expire_time:dates.join(','),...(instrument.indexOptionType===null?{}:{index_option_type:instrument.indexOptionType})}}),raw=payload.data;
+        minuteIdentity(raw,instrument);minuteComplete(payload,Array.isArray(raw.items)?raw.items.length:0);
+        return observation('gamma_exposure',minuteGammaData(raw),{symbol:instrument.symbol,providerSymbol:instrument.providerSymbol,indexOptionType:instrument.indexOptionType,requestedExpiries:dates,units:'provider_gex_unspecified',positioning:'provider_model_assumptions',oiSettlementDate:null,coverage:'Provider model for selected expirations; dealer inventory direction and GEX normalization are not independently disclosed. This is a sampled model output, not observed dealer positions or new capital flow.'});
+      });
+    },
     async etfSessionPoints(input,{section='FULL'}={}){
       // This added read capability is deliberately narrower than stockQuotes:
       // no caller-controlled path, other ticker, account or trade operation.
@@ -141,8 +247,7 @@ export function createMoomooWebApiClient({accessToken='',accessTokenProvider,isC
     async gammaExposure(input,{expiries=null}={}){
       const code=symbolCode(input),dates=structureExpiries(expiries,{allowAll:true});return perform('gamma|'+code+'|'+(dates?.join(',')||'all'),async()=>{
         const payload=await request('/api/v1.0/quote/'+code+'/option-gamma-exposure',{query:{filter_standard:'ALL',point_count:301,...(dates?{expire_time:dates.join(',')}:{})}}),raw=payload.data;
-        const roots=boundedRows(raw.zero_gamma_points,64).map(value=>structureNumber(value,{positive:true}));if(roots.some(value=>value===null))throw new MoomooWebApiError('INVALID_RESPONSE','The GEX zero points are invalid.');
-        const data={call_wall_strike:structureNumber(raw.call_wall_strike,{positive:true}),put_wall_strike:structureNumber(raw.put_wall_strike,{positive:true}),underlying_price:structureNumber(raw.underlying_price,{positive:true}),update_time:number(raw.update_time,{integer:true,positive:true}),zero_gamma_points:[...new Set(roots)].sort((a,b)=>a-b),zero_gamma_disclosed:Array.isArray(raw.zero_gamma_points),items:strikeRows(raw.items,['call_gex','put_gex','net_gex']),profile_points:profileRows(raw.profile_points),interpolated_points:profileRows(raw.interpolated_points)};
+        const data=gammaData(raw);
         return observation('gamma_exposure',data,{symbol:code,requestedExpiries:dates,units:'provider_gex_unspecified',positioning:'provider_model_assumptions',oiSettlementDate:null,coverage:'Provider model for selected expirations; dealer inventory direction and GEX normalization are not independently disclosed.'});
       });
     },
