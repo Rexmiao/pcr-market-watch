@@ -24,6 +24,16 @@ export function normalizeIntradayDay(payload,{symbol,date}){
   if(!payload||payload.symbol!==symbol||payload.date!==date||payload.scope!=='0dte'||!Array.isArray(payload.samples))throw Error('SCOPE_MISMATCH');
   return {...payload,samples:payload.samples.filter(s=>s&&s.symbol===symbol&&Number.isFinite(Date.parse(s.minuteBucket))).sort((a,b)=>Date.parse(a.minuteBucket)-Date.parse(b.minuteBucket))};
 }
+export function minuteProductCoverage(stats,lang='en'){
+  const included=Array.isArray(stats?.productCodes)?stats.productCodes:[];
+  const excluded=Array.isArray(stats?.excludedProducts)?stats.excludedProducts:[];
+  const unknown=lang==='zh'?'未披露':'Undisclosed';
+  const products=[...new Set(excluded.map(row=>row.product_code??unknown))].sort();
+  const label=lang==='zh'?'纳入产品':'Included products';
+  let text=`${label}: ${included.join(', ')||unknown}`;
+  if(products.length)text+=lang==='zh'?` · 已排除额外系列: ${products.join(', ')}（${excluded.length} 个到期日／产品记录）；未计入 PCR`:` · Excluded additional series: ${products.join(', ')} (${excluded.length} expiry/product rows); excluded from PCR`;
+  return text;
+}
 export function metricOf(sample,scope='zeroDte'){
   const value=sample?.metrics?.[scope];
   if(sample?.stats?.coverageComplete===false||!value)return null;
@@ -134,7 +144,7 @@ export function mountIntradayPage(){
     const canShowAdded=['ok','zero_calls'].includes(interval.status);
     metrics('minute-values',[{label:t('cumulative'),value:number(metric?.pcr),note:t(scope==='zeroDte'?'zeroCounts':'allCounts')},{label:t('interval'),value:number(interval.pcr),note:t(intervalState)+(finite(interval.seconds)?` · ${number(interval.seconds,0)} ${t('seconds')}`:'')},{label:t('callVolume'),value:number(metric?.callVolume,0),note:t('contracts')},{label:t('putVolume'),value:number(metric?.putVolume,0),note:t('contracts')},{label:t('callAdded'),value:number(canShowAdded?count(interval.callVolume):null,0),note:finite(interval.seconds)?`${number(interval.seconds,0)} ${t('seconds')}`:''},{label:t('putAdded'),value:number(canShowAdded?count(interval.putVolume):null,0),note:finite(interval.seconds)?`${number(interval.seconds,0)} ${t('seconds')}`:''}]);
     $('minute-expiries').replaceChildren(...expiryVolumeRows(selected,rows[index-1]).filter(row=>scope!=='zeroDte'||row.expiry===s.date).map(row=>{const tr=document.createElement('tr');for(const text of [row.expiry,number(row.callVolume,0),number(row.putVolume,0),number(row.callAdded,0),number(row.putAdded,0)]){const td=document.createElement('td');td.textContent=text;tr.appendChild(td);}return tr;}));
-    const stats=selected?.stats;$('minute-observation-meta').textContent=selected?`${t('query')}: ${timeEt(selected.requestedAt)} · ${t('received')}: ${timeEt(selected.receivedAt)} · ${t('sourceUpdated')}: ${stats?.sourceUpdatedAt?timeEt(stats.sourceUpdatedAt):t('unknown')} · ${t('sourceScope')}: ${(stats?.actualProducts||stats?.productCodes||[]).join(', ')||t('unknown')}${stats?.productCoverageDisclosed===false?' · '+t('coverageUnknown'):''}`:'';
+    const stats=selected?.stats;$('minute-observation-meta').textContent=selected?`${t('query')}: ${timeEt(selected.requestedAt)} · ${t('received')}: ${timeEt(selected.receivedAt)} · ${t('sourceUpdated')}: ${stats?.sourceUpdatedAt?timeEt(stats.sourceUpdatedAt):t('unknown')} · ${minuteProductCoverage(stats,lang())}${stats?.productCoverageDisclosed===false?' · '+t('coverageUnknown'):''}`:'';
     const left=s.days.SPY?.samples?.find(row=>row.minuteBucket===selectedBucket),right=s.days.SPX?.samples?.find(row=>row.minuteBucket===selectedBucket),composite=combineMinuteSamples(left,right,scope);$('minute-composite').textContent=t('composite')+': '+(composite?`${number(composite.pcr)} · ${t('interval')}: ${number(composite.intervalPcr)}${composite.intervalSeconds?` (${composite.intervalSeconds} ${t('seconds')})`:''}`:t('missingComposite'));
     renderGamma(selected,colors);renderComparison(selected,rows,index,colors);renderLog(rows);
     for(const row of [selected,rows[index-1],compareBucket?rows.find(value=>value.minuteBucket===compareBucket):null])if((row?.gammaDetailAvailable||row?.stats?.summaryOnly)&&!row.detailLoaded)void controller.loadDetail(s.symbol,row.minuteBucket);

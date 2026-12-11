@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {normalizeIntradayDay,metricOf,intervalOf,combineMinuteSamples,minuteSegments,gexDifference,expiryVolumeRows,minuteChartSvg,createIntradayController,minuteCopy} from '../web/intraday.js';
+import {normalizeIntradayDay,metricOf,intervalOf,combineMinuteSamples,minuteSegments,gexDifference,expiryVolumeRows,minuteChartSvg,createIntradayController,minuteCopy,minuteProductCoverage} from '../web/intraday.js';
 
 const date='2026-12-10';
 function observation(symbol='SPY',minute=0,options={}){
@@ -9,6 +9,15 @@ function observation(symbol='SPY',minute=0,options={}){
   return {symbol,minuteBucket,requestedAt:minuteBucket,receivedAt:minuteBucket,status:'ok',stats:{coverageComplete:true,productCoverageDisclosed:true,rows:[{expiry:date,callVolume,putVolume}]},metrics:{all:{callVolume,putVolume,pcr:putVolume/callVolume},zeroDte:{callVolume,putVolume,pcr:putVolume/callVolume}},interval:{status:minute?'ok':'first_sample',seconds:60,callVolume:20,putVolume:10,pcr:.5},intervalZeroDte:{status:minute?'ok':'first_sample',seconds:60,callVolume:20,putVolume:10,pcr:.5},actualExpiries:[date],gexState:'fresh',gamma:{underlyingPrice:600,callWall:650,putWall:590,zeroGammaPoints:[610],items:[{strike:600,callGex:100+minute,putGex:-100,netGex:minute}],profile:[{spot:590,gex:-20},{spot:610,gex:0},{spot:650,gex:30}]} ,...options};
 }
 const day=(symbol='SPY',samples=[observation(symbol)])=>({symbol,date,scope:'0dte',samples,coverage:{recordedSlots:samples.length,missingSlots:0}});
+
+test('standard product scope and excluded series remain visible in both languages',()=>{
+  const stats={productCodes:['SPX','SPXW'],actualProducts:[{strike_date:date,product_code:'SPXW'}],excludedProducts:[{strike_date:date,product_code:'SPXO',reason:'outside_declared_standard_scope'},{strike_date:date,product_code:null,reason:'product_identity_unavailable'}]};
+  assert.match(minuteProductCoverage(stats),/Included products: SPX, SPXW/);
+  assert.match(minuteProductCoverage(stats),/SPXO.*2 expiry\/product rows.*excluded from PCR/);
+  assert.match(minuteProductCoverage(stats,'zh'),/纳入产品: SPX, SPXW.*已排除额外系列.*SPXO.*未计入 PCR/);
+  assert.doesNotMatch(minuteProductCoverage(stats),/\[object Object\]/);
+  assert.match(minuteProductCoverage(undefined,'zh'),/未披露/);
+});
 
 test('saved observations reject wrong dates, symbols and expiry scope and preserve the minute timestamp',()=>{
   assert.throws(()=>normalizeIntradayDay(day('SPX'),{date,symbol:'SPY'}),/SCOPE_MISMATCH/);

@@ -16,6 +16,7 @@ function fixture(payload=statistics(),options={}){
 }
 const invalid=error=>error.code==='INVALID_RESPONSE';
 const incomplete=error=>error.code==='INCOMPLETE_RESPONSE';
+const noData=error=>error.code==='NO_DATA'&&error.status===404;
 
 test('SPY minute statistics use the exact read-only endpoint and discard unrequested fields',async()=>{
   const raw=statistics([{strike_date:expiry,strike_timestamp:1797570000,product_code:'SPY',call_volume:'100',put_volume:'150',call_open_interest:'777',put_open_interest:'888',access_token:token},{strike_date:'2026-12-11',product_code:'SPY',call_volume:0,put_volume:'25'}]);
@@ -31,6 +32,8 @@ test('SPY minute statistics use the exact read-only endpoint and discard unreque
   assert.equal(value.volumeBasis,'cumulative_provider_day');assert.equal(value.oiSettlementDate,null);
   assert.deepEqual(value.data.items,[{strike_date:'2026-12-11',call_volume:0,put_volume:25,call_open_interest:null,put_open_interest:null},{strike_date:expiry,call_volume:100,put_volume:150,call_open_interest:null,put_open_interest:null}]);
   assert.deepEqual(value.productCodes,['SPY']);assert.equal(value.productCoverageDisclosed,true);
+  assert.deepEqual(value.standardFilter,{basis:'declared_standard_products',includedProductCodes:['SPY']});
+  assert.deepEqual(value.excludedProducts,[]);assert.equal(value.volumeCoverageComplete,true);
   assert(!JSON.stringify(value).includes(token));assert(Number.isFinite(Date.parse(value.checkedAt)));
   assert(client.status().capabilities.includes('minute_statistics'));assert.equal(client.status().connectionStatus,'connected');
 });
@@ -45,16 +48,45 @@ test('SPX uses US..SPX and index type 1002, retaining SPX/SPXW coverage when sum
   assert.deepEqual(value.productCodes,['SPX','SPXW']);
   assert.deepEqual(value.actualProducts,[{strike_date:expiry,product_code:'SPX'},{strike_date:expiry,product_code:'SPXW'}]);
   assert.deepEqual(value.data.items,[{strike_date:expiry,call_volume:130,put_volume:250,call_open_interest:null,put_open_interest:null}]);
+  assert.deepEqual(value.standardFilter,{basis:'declared_standard_products',includedProductCodes:['SPX','SPXW']});
 });
 
-test('documented missing product and volume stay unknown, including an empty returned universe',async()=>{
-  const {client}=fixture(statistics([{strike_date:expiry,product_code:null,put_volume:'0'}]));
-  const value=await client.minuteStatistics('SPX');assert.equal(value.productCoverageDisclosed,false);assert.deepEqual(value.productCodes,[]);
-  assert.deepEqual(value.actualProducts,[{strike_date:expiry,product_code:null}]);
-  assert.equal(value.data.items[0].call_volume,null);assert.equal(value.data.items[0].put_volume,0);
-  const empty=await fixture(statistics([])).client.minuteStatistics('SPY');assert.deepEqual(empty.data.items,[]);assert.equal(empty.productCoverageDisclosed,false);
-  const partial=await fixture(statistics([{strike_date:expiry,product_code:'SPX',put_volume:'1'},{strike_date:expiry,product_code:'SPXW',call_volume:'2',put_volume:'3'}])).client.minuteStatistics('SPX');
-  assert.equal(partial.data.items[0].call_volume,null,'Unknown product volume cannot silently become zero');assert.equal(partial.data.items[0].put_volume,4);
+test('unidentified products are explicitly excluded and missing standard volume never becomes zero',async()=>{
+  const rows=[{strike_date:expiry,product_code:'SPX',call_volume:'2',put_volume:'3'},
+    {strike_date:expiry,product_code:null,call_volume:'999',put_volume:'999'},
+    {strike_date:expiry,call_volume:'888',put_volume:'888'},
+    {strike_date:'2026-12-24',product_code:'SPX',put_volume:'1'},
+    {strike_date:'2026-12-24',product_code:'SPXW',call_volume:'2',put_volume:'3'}];
+  const partial=await fixture(statistics(rows)).client.minuteStatistics('SPX');
+  assert.deepEqual(partial.data.items[0],{strike_date:expiry,call_volume:2,put_volume:3,call_open_interest:null,put_open_interest:null});
+  assert.equal(partial.data.items[1].call_volume,null,'Unknown volume in an included product propagates instead of becoming zero');assert.equal(partial.data.items[1].put_volume,4);
+  assert.equal(partial.volumeCoverageComplete,false);assert.equal(partial.coverageComplete,true,'Response completeness does not claim full volume availability');
+  assert.deepEqual(partial.excludedProducts,[{strike_date:expiry,product_code:null,reason:'product_identity_unavailable'},{strike_date:expiry,product_code:null,reason:'product_identity_unavailable'}]);
+  assert(partial.actualProducts.every(row=>row.product_code!==null));
+  for(const items of [[],[{strike_date:expiry,product_code:null,put_volume:'0'}],[{strike_date:expiry,put_volume:'0'}],[{strike_date:expiry,product_code:'SPX',call_volume:null,put_volume:null}],rows.slice(3)]){
+    await assert.rejects(fixture(statistics(items)).client.minuteStatistics('SPX'),noData);
+  }
+  const zero=await fixture(statistics([{strike_date:expiry,product_code:'SPY',call_volume:'0',put_volume:'0'}])).client.minuteStatistics('SPY');
+  assert.equal(zero.data.items[0].call_volume,0);assert.equal(zero.volumeCoverageComplete,true,'Actual zero counts are usable observations');
+});
+
+test('additional SPY and SPX series are disclosed without contaminating standard counts or expiry aggregation',async()=>{
+  const date=index=>new Date(Date.UTC(2026,11,11+index)).toISOString().slice(0,10);
+  const spyRows=Array.from({length:36},(_,i)=>({strike_date:date(i),product_code:'SPY',call_volume:String(i+1),put_volume:String((i+1)*2)}));
+  spyRows.push({strike_date:date(0),product_code:'B1SPY',call_volume:'900000',put_volume:'bad-out-of-scope-count'});
+  const spy=await fixture(statistics(spyRows,{pagination:{completed:true,total:37}})).client.minuteStatistics('SPY');
+  assert.equal(spy.data.items.length,36);assert.equal(spy.actualProducts.length,36);assert.deepEqual(spy.productCodes,['SPY']);
+  assert.deepEqual(spy.data.items[0],{strike_date:date(0),call_volume:1,put_volume:2,call_open_interest:null,put_open_interest:null});
+  assert.deepEqual(spy.excludedProducts,[{strike_date:date(0),product_code:'B1SPY',reason:'outside_declared_standard_scope'}]);
+  const spxRows=[...Array.from({length:19},(_,i)=>({strike_date:date(i),product_code:'SPX',call_volume:'100',put_volume:'200'})),
+    ...Array.from({length:43},(_,i)=>({strike_date:date(i),product_code:'SPXW',call_volume:'30',put_volume:'50'})),
+    ...Array.from({length:3},(_,i)=>({strike_date:date(i),product_code:'SPXO',call_volume:'900000',put_volume:'900000'}))];
+  const spx=await fixture(statistics(spxRows,{pagination:{completed:true,total:65}})).client.minuteStatistics('SPX');
+  assert.equal(spx.data.items.length,43);assert.equal(spx.actualProducts.length,62);assert.deepEqual(spx.productCodes,['SPX','SPXW']);
+  assert.equal(spx.excludedProducts.length,3);assert.equal(spx.data.items[0].call_volume,130);assert.equal(spx.data.items[0].put_volume,250);
+  assert.equal(spx.data.items[42].call_volume,30);assert.equal(spx.data.items[42].put_volume,50);
+  assert.equal(spx.volumeCoverageComplete,true);assert.match(spx.coverage,/filtered to declared standard products only/);
+  await assert.rejects(fixture(statistics(spyRows,{pagination:{completed:true,total:36}})).client.minuteStatistics('SPY'),incomplete);
 });
 
 test('minute methods accept only the literal pair, without widening the generic symbol parser',async()=>{
@@ -67,20 +99,31 @@ test('minute methods accept only the literal pair, without widening the generic 
   assert.equal(calls.length,0,'No other index operation or input reaches transport');
 });
 
-test('cross-symbol, cross-product and conflicting index identity reject instead of mixing counters',async()=>{
-  const payloads=[statistics([{strike_date:expiry,product_code:'QQQ',call_volume:'1',put_volume:'2'}]),statistics([{strike_date:expiry,product_code:'SPXW',call_volume:'1',put_volume:'2'}]),statistics([{strike_date:expiry,product_code:'US.SPY',call_volume:'1',put_volume:'2'}]),statistics([{strike_date:expiry,product_code:'SPY',code:'US.QQQ',call_volume:'1',put_volume:'2'}])];
-  for(const payload of payloads)await assert.rejects(fixture(payload).client.minuteStatistics('SPY'),invalid);
+test('extra products cannot grant new scope and explicit cross-symbol identities still reject',async()=>{
+  const base={strike_date:expiry,product_code:'SPY',call_volume:'1',put_volume:'2'};
+  for(const product of ['AAPL','QQQ','SPXW','US.SPY','B1SPY']){
+    await assert.rejects(fixture(statistics([{...base,product_code:product}])).client.minuteStatistics('SPY'),noData);
+    const mixed=await fixture(statistics([base,{...base,product_code:product}])).client.minuteStatistics('SPY');
+    assert.equal(mixed.data.items[0].call_volume,1);assert.equal(mixed.data.items[0].put_volume,2);assert.deepEqual(mixed.productCodes,['SPY']);
+    assert.deepEqual(mixed.excludedProducts,[{strike_date:expiry,product_code:product,reason:'outside_declared_standard_scope'}]);
+    await assert.rejects(fixture(statistics([base,{...base,product_code:product,code:'US.QQQ'}])).client.minuteStatistics('SPY'),invalid);
+  }
+  await assert.rejects(fixture(statistics([{...base,code:'US.QQQ'}])).client.minuteStatistics('SPY'),invalid);
   for(const patch of [{code:'US.SPY'},{code:'US.SPX'},{underlying_code:'US..NDX'},{index_option_type:1004}]){
     const payload=statistics([{strike_date:expiry,product_code:'SPX',call_volume:'1',put_volume:'2'}]);Object.assign(payload.data,patch);
     await assert.rejects(fixture(payload).client.minuteStatistics('SPX'),invalid);
   }
 });
 
-test('dates, count precision, duplicate product dates and ambiguous product overlap are validated',async()=>{
+test('dates, count precision, product identifiers and duplicate included product dates are validated',async()=>{
   const base={strike_date:expiry,product_code:'SPX',call_volume:'1',put_volume:'2'};
   for(const date of ['2026-02-30','2026-13-01','2026-2-01','18/12/2026',null])await assert.rejects(fixture(statistics([{...base,strike_date:date}])).client.minuteStatistics('SPX'),invalid);
   for(const count of ['','-1','1.5','1e3','0x10',' 10','01','9007199254740992',-1,1.2,true,{}])await assert.rejects(fixture(statistics([{...base,call_volume:count}])).client.minuteStatistics('SPX'),invalid);
-  for(const rows of [[base,{...base}],[{...base,product_code:null},{...base,product_code:null}],[base,{...base,product_code:null}],[{...base,product_code:null},base]])await assert.rejects(fixture(statistics(rows)).client.minuteStatistics('SPX'),invalid);
+  await assert.rejects(fixture(statistics([base,{...base}])).client.minuteStatistics('SPX'),invalid);
+  for(const product of ['',{},true,42,'<private-secret>','X'.repeat(17)])await assert.rejects(fixture(statistics([base,{...base,product_code:product}])).client.minuteStatistics('SPX'),invalid);
+  for(const rows of [[base,{...base,product_code:null}],[{...base,product_code:null},base],[base,{...base,product_code:'SPXO'},{...base,product_code:'SPXO'}]]){
+    const value=await fixture(statistics(rows)).client.minuteStatistics('SPX');assert.equal(value.data.items[0].call_volume,1);assert.equal(value.excludedProducts.length,rows.length-1);
+  }
   await assert.rejects(fixture(statistics([{...base,call_volume:String(Number.MAX_SAFE_INTEGER)},{...base,product_code:'SPXW'}])).client.minuteStatistics('SPX'),invalid);
   for(const items of [undefined,{},null,Array(513).fill(base)])await assert.rejects(fixture({ret_code:0,data:{items}}).client.minuteStatistics('SPX'),invalid);
 });

@@ -8,4 +8,6 @@
 
 SPY+SPX按张数计算(Put_SPY+Put_SPX)/(Call_SPY+Call_SPX)，并列保留两者值。不是PCR均值、金额权重或GEX简单相加。SPX/SPXW产品覆盖缺失或改变时不伪造可比分钟。
 
+v0.2.44标准范围：SPY只纳入明确披露的`SPY`产品，SPX只纳入`SPX`／`SPXW`；额外系列和未披露产品身份的行明确记录为排除项，不混入上述公式，也不由其代码猜测交割或乘数。返回范围完整不等于完整市场覆盖；可比区间还必须核对标准过滤条件及实际纳入的产品／期限。OI不是分钟数据，授权成功或闭市读取成功也不证明开盘后连续采集。接口及验收见[MIN-044](PRODUCT_SPEC.md#v0244-分钟统计的标准产品范围与行情重连)。
+
 官方资料：[链统计](https://open.moomoo.com/zh-cn/api/quote/derivatives/quote-option-chain-statistic)、[GEX](https://open.moomoo.com/zh-cn/api/quote/derivatives/option-gamma-exposure)、[指数类型](https://open.moomoo.com/zh-cn/api/quote/naming-dictionary)、[限流](https://open.moomoo.com/zh-cn/api/overview/rate-limit)、[OI定义](https://www.optionseducation.org/referencelibrary/faq/general-information)。

@@ -329,3 +329,16 @@ SPY／SPX使用moomoo分到期日统计和0DTE模型GEX；不混入Cboe TOTAL／
 ## v0.2.43: 历史缓存恢复
 
 Node云端历史读取会有界扫描仍有效的独立日期缓存，恢复例如11/27这类未进入all-history的记录及其跨日滚动窗口。保持原始日期／checkedAt，GET不抓源、不续期、不清理数据库；扫描受限或平台不支持keys时说明覆盖未知。见[产品规格 REC-043-001–006](PRODUCT_SPEC.md#v0243-冷启动恢复独立-cboe-日期缓存)。42安装包与原失败／分层证据保留，修复另发43；真实分钟行情授权和CPU Basic休眠限制不变。
+
+## v0.2.44: 标准产品过滤与行情重连
+
+见[产品规格 MIN-044-001–006](PRODUCT_SPEC.md#v0244-分钟统计的标准产品范围与行情重连)。原分钟路由、交易日历及采集预算保持不变。
+
+| ID | 接口与验收 |
+| --- | --- |
+| API-044-001 | 统计观察的`standardFilter`为`{basis:'declared_standard_products',includedProductCodes:['SPY']}`或`{basis:'declared_standard_products',includedProductCodes:['SPX','SPXW']}`。`productCodes`／`actualProducts`只包含纳入的标准行；`excludedProducts`逐行保留`strike_date`、`product_code`（可为null）与`reason`：`outside_declared_standard_scope`或`product_identity_unavailable`。额外系列及未披露身份的行不参与PCR；不猜测其乘数／交割含义。 |
+| API-044-002 | `coverageComplete`表示供应商返回范围已完整读取并通过分页检查，不能等同完整市场。`volumeCoverageComplete`区分标准行成交张数是否齐全；缺值保留null。没有纳入标准行，或所有纳入行都没有成对Call／Put张数，返回`NO_DATA`。身份、张数、日期、重复与不完整响应仍严格拒绝；不因过滤而跳过原始完整性检查。 |
+| API-044-003 | 归档与界面保留过滤／排除元数据；可比区间签名包含固定`standardFilter`及真实纳入的产品／期限覆盖。范围之外的排除行不参与张数，也不冒充标准产品的覆盖变化。源未提供成交观测时间或OI时仍为null，不以查询时间或同日累计差分推断开平仓。 |
+| API-044-004 | 官方PKCE重连仅申请并确认`quote:read`。云端授权用既有私有加密存储；本机授权独立。更新时先校验私有备份、暂停并确认PAUSED，按读取优先级同时处理持久授权文件与启动Secret，再启动／真实只读验证；凭证不进入公开源码、API、归档、日志或文档。成功授权、接口权限、闭市状态和真实定时分钟验收分别举证。 |
+
+2026-12-11美东凌晨：新官方行情授权及SPY／SPX Gamma读取成功；发现统计回包还有标准范围外的产品，需本节适配。未据此宣称交易时段连续分钟采集通过；开盘后的定时记录与原档恢复另验。

@@ -611,3 +611,11 @@ v0.2.42 publication: source and Windows release tag point to `efe9efea23466ad293
 ## v0.2.43: Historical cache recovery
 
 Node-cloud history performs a bounded scan of valid separately cached dates, recovering observations such as November27 that were absent from all-history and restoring cross-day rolling windows. Preserve original dates/checkedAt; GET neither fetches sources nor renews/cleans the database. Limited or unsupported keys disclose unknown coverage. See [Product Spec REC-043-001–006](PRODUCT_SPEC.en.md#v0243-cold-recovery-of-separately-saved-cboe-dates). Keep the42 package and original failed/layered evidence; release43 separately. Live-minute authorization and CPU Basic sleep limits remain.
+
+## v0.2.44: Minute statistics product-scope repair
+
+| ID | Delivery and acceptance |
+| --- | --- |
+| REL-064-001 | Deliver [MIN-044-001–006](PRODUCT_SPEC.en.md#v0244-standard-product-scope-and-quote-reconnection) and [API-044-001–004](MOOMOO_BACKEND.en.md#v0244-standard-product-filtering-and-quote-reconnection) as v0.2.44 source/cloud updates. Sync package/lock, paired specifications and READMEs. Verify standard filtering, exclusion metadata, partial/no-data behavior, identity and pagination rejection, then record real endpoint and hosted acceptance independently. |
+| REL-064-002 | Preserve v0.2.43 and earlier Windows ZIPs/tags/checksums. Download links continue to select the existing published installer; v0.2.44 source or cloud deployment does not mean a Windows44 release exists. Any later installer publication needs a new tag, asset and independent checksum, never replacement of an old asset. |
+| REL-064-003 | Cloud reconnection is quote:read only. Follow existing private-backup, confirmed PAUSED, update/start and GET-only restoration acceptance, preserving original OI/structure/HY/Core/Cboe values and times. Credentials remain private encrypted configuration. Closed-market checks verify endpoints and waiting state; actual continuous scheduled minutes require a legal open session and cannot be substituted by manual or simulated data. |

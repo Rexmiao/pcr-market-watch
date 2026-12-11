@@ -26,6 +26,21 @@ async function fixture(){
   return {database,calls,client,options:{database,webApiClient:client,now:()=>new Date(clock),sleep:async ms=>{clock+=ms;}},setClock:value=>{clock=Date.parse(value);},setFailure:value=>{failure=value;},setExpiry:value=>{expiry=value;},setDisclosed:value=>{disclosed=value;},setGammaSource:value=>{gammaSource=value===null?null:Date.parse(value);},hold:value=>{held=value;}};
 }
 
+test('excluded product coverage survives immutable full and lightweight archive reads',async()=>{
+  const f=await fixture(),original=f.client.minuteStatistics;
+  f.client.minuteStatistics=async symbol=>({...await original(symbol),volumeCoverageComplete:true,standardFilter:{basis:'declared_standard_products',includedProductCodes:symbol==='SPX'?['SPX','SPXW']:['SPY']},excludedProducts:[{strike_date:'2026-12-10',product_code:symbol==='SPX'?'SPXO':'B1SPY',reason:'outside_declared_standard_scope'}]});
+  await runIntradayCapture(f.options);
+  for(const symbol of ['SPY','SPX']){
+    const day=await readIntradayDay({database:f.database,date:'2026-12-10',symbol,now:()=>new Date('2026-12-10T15:02:00Z')});
+    assert.equal(day.samples[0].stats.excludedProducts[0].product_code,symbol==='SPX'?'SPXO':'B1SPY');
+    assert.equal(day.samples[0].stats.standardFilter.basis,'declared_standard_products');
+    assert.equal(day.samples[0].metrics.zeroDte.callVolume,100);
+    const full=await readIntradayDay({database:f.database,date:'2026-12-10',symbol,now:()=>new Date('2026-12-10T15:02:00Z'),includeGamma:true});
+    assert.deepEqual(full.samples[0].stats.excludedProducts,day.samples[0].stats.excludedProducts);
+    assert.equal(full.samples[0].stats.rows.length,1);
+  }
+});
+
 test('published 2026–2028 calendar handles holidays, early closes and DST; other years stay unverified',()=>{
   assert.equal(intradayClock('2026-12-10T14:29:59Z').marketOpen,false);
   assert.equal(intradayClock('2026-12-10T14:30:00Z').marketOpen,true);

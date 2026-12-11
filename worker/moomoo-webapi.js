@@ -90,27 +90,37 @@ function minuteStatisticsData(payload,instrument){
   const raw=payload.data;minuteIdentity(raw,instrument);
   if(!Array.isArray(raw.items)||raw.items.length>512)throw new MoomooWebApiError('INVALID_RESPONSE','The minute expiration statistics have an unexpected schema.');
   minuteComplete(payload,raw.items.length);
-  const seen=new Set(),byDate=new Map(),actualProducts=[];
+  const seen=new Set(),byDate=new Map(),actualProducts=[],excludedProducts=[];
   for(const row of raw.items){
     if(!object(row)||!structureDate(row.strike_date))throw new MoomooWebApiError('INVALID_RESPONSE','The minute statistics contain an invalid expiration date.');
     minuteIdentity(row,instrument);
     const product=row.product_code??null;
-    if(product!==null&&!instrument.products.includes(product))throw new MoomooWebApiError('INVALID_RESPONSE','The minute statistics contain a different or unknown option product.');
-    const key=row.strike_date+'|'+(product??'');
+    if(product!==null&&(typeof product!=='string'||!(/^[A-Za-z0-9][A-Za-z0-9._-]{0,15}$/).test(product)))throw new MoomooWebApiError('INVALID_RESPONSE','The minute statistics contain an invalid option product identifier.');
+    // A returned chain can contain additional series. They are outside this
+    // deliberately declared standard scope, never an extra aggregate to add.
+    // Preserve a bounded, explicit exclusion rather than rejecting good data,
+    // silently omitting a series, or guessing what an undocumented label means.
+    if(!instrument.products.includes(product)){
+      excludedProducts.push({strike_date:row.strike_date,product_code:product,reason:product===null?'product_identity_unavailable':'outside_declared_standard_scope'});
+      continue;
+    }
+    const key=row.strike_date+'|'+product;
     if(seen.has(key))throw new MoomooWebApiError('INVALID_RESPONSE','The minute statistics contain a duplicate product and expiration.');
     seen.add(key);actualProducts.push({strike_date:row.strike_date,product_code:product});
     const call=minuteCount(row.call_volume),put=minuteCount(row.put_volume),prior=byDate.get(row.strike_date);
-    // A null product could be an aggregate or one product; combining it with a
-    // named product at the same expiry could double count the same contracts.
-    if(prior&&(prior.undisclosed||product===null))throw new MoomooWebApiError('INVALID_RESPONSE','The minute statistics contain ambiguous product coverage.');
     if(prior){
       prior.call_volume=prior.call_volume===null||call===null?null:prior.call_volume+call;
       prior.put_volume=prior.put_volume===null||put===null?null:prior.put_volume+put;
       if((prior.call_volume!==null&&!Number.isSafeInteger(prior.call_volume))||(prior.put_volume!==null&&!Number.isSafeInteger(prior.put_volume)))throw new MoomooWebApiError('INVALID_RESPONSE','The combined minute contract counts exceed safe numeric precision.');
-    }else byDate.set(row.strike_date,{strike_date:row.strike_date,call_volume:call,put_volume:put,undisclosed:product===null});
+    }else byDate.set(row.strike_date,{strike_date:row.strike_date,call_volume:call,put_volume:put});
   }
   actualProducts.sort((a,b)=>a.strike_date.localeCompare(b.strike_date)||(a.product_code??'').localeCompare(b.product_code??''));
-  return {data:{items:[...byDate.values()].sort((a,b)=>a.strike_date.localeCompare(b.strike_date)).map(({undisclosed,...row})=>({...row,call_open_interest:null,put_open_interest:null}))},productCodes:[...new Set(actualProducts.map(row=>row.product_code).filter(value=>value!==null))].sort(),actualProducts,productCoverageDisclosed:actualProducts.length>0&&actualProducts.every(row=>row.product_code!==null)};
+  excludedProducts.sort((a,b)=>a.strike_date.localeCompare(b.strike_date)||(a.product_code??'').localeCompare(b.product_code??''));
+  const items=[...byDate.values()].sort((a,b)=>a.strike_date.localeCompare(b.strike_date)).map(row=>({...row,call_open_interest:null,put_open_interest:null}));
+  if(!items.some(row=>row.call_volume!==null&&row.put_volume!==null))throw new MoomooWebApiError('NO_DATA','No usable statistics for the declared standard option products are available.',404);
+  return {data:{items},productCodes:[...new Set(actualProducts.map(row=>row.product_code))].sort(),actualProducts,productCoverageDisclosed:true,
+    standardFilter:{basis:'declared_standard_products',includedProductCodes:[...instrument.products]},excludedProducts,
+    volumeCoverageComplete:items.every(row=>row.call_volume!==null&&row.put_volume!==null)};
 }
 function gammaData(raw){
   const roots=boundedRows(raw.zero_gamma_points,64).map(value=>structureNumber(value,{positive:true}));if(roots.some(value=>value===null))throw new MoomooWebApiError('INVALID_RESPONSE','The GEX zero points are invalid.');
@@ -202,7 +212,7 @@ export function createMoomooWebApiClient({accessToken='',accessTokenProvider,isC
       return perform('minute_statistics|'+instrument.symbol,async()=>{
         const payload=await request('/api/v1.0/quote/'+instrument.providerSymbol+'/option-chain-statistic',{query:instrument.indexOptionType===null?undefined:{index_option_type:instrument.indexOptionType}});
         const {data,...products}=minuteStatisticsData(payload,instrument);
-        return observation('minute_statistics',data,{symbol:instrument.symbol,providerSymbol:instrument.providerSymbol,indexOptionType:instrument.indexOptionType,sourceUpdatedAt:null,coverageComplete:true,...products,oiSettlementDate:null,volumeBasis:'cumulative_provider_day',coverage:'Complete returned expiration statistics, not independently verified all-exchange coverage. Product coverage is listed separately. Source observation time and open interest are not supplied by this endpoint.'});
+        return observation('minute_statistics',data,{symbol:instrument.symbol,providerSymbol:instrument.providerSymbol,indexOptionType:instrument.indexOptionType,sourceUpdatedAt:null,coverageComplete:true,...products,oiSettlementDate:null,volumeBasis:'cumulative_provider_day',coverage:'Complete returned expiration statistics filtered to declared standard products only, not independently verified all-exchange coverage. Excluded series are listed separately; missing volume is not zero. Source observation time and open interest are not supplied by this endpoint.'});
       });
     },
     async minuteGamma(input,{expiries}={}){

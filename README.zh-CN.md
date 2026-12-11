@@ -1,6 +1,6 @@
 # PCR 观察台 · PCR Market Watch
 
-**源码 v0.2.43** 包含SPY／SPX分钟PCR与0DTE GEX回放，并修复重启后漏载独立Cboe日期缓存的问题。见[研究口径](docs/MINUTE_WATCH_RESEARCH.md)、[在线分钟观察](https://rexymiao-pcr-market-watch.hf.space/intraday.html?lang=zh)及[Windows下载](https://github.com/Rexmiao/pcr-market-watch/releases/latest)。真实分钟覆盖需要有效quote:read授权与持续运行的主机。
+**源码 v0.2.44** 包含SPY／SPX分钟PCR与0DTE GEX回放、重启后的独立Cboe日期恢复，并将额外期权产品与标准SPY、SPX／SPXW统计明确分开。见[研究口径](docs/MINUTE_WATCH_RESEARCH.md)、[在线分钟观察](https://rexymiao-pcr-market-watch.hf.space/intraday.html?lang=zh)及[Windows下载](https://github.com/Rexmiao/pcr-market-watch/releases/latest)。真实分钟覆盖需要有效quote:read授权与持续运行的主机；重新连接成功本身不证明盘中定时采集已经通过。
 
 **简体中文** | [English](README.md)
 
@@ -14,12 +14,14 @@
 
 **本次版本 v0.2.41：** 公开模式的「市场解读」开放给未登录访客，读取已公开的三大指数、Cboe PCR 和已公开标的 OCC 成交量 PCR。逐笔期权、私人报价与本机复核继续使用 Owner 登录。
 
-**最新Windows发行：[v0.2.40](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.40)**，2026-11-30发布，行情概览新增美元指数DXY（经Yahoo Finance取得，并非ICE官方行情），每张行情卡片的名称都可点开该品种的Yahoo Finance走势图。v0.2.39起关注标的与市场 PCR 走势图下方列出“图中日期范围内的重要事件”（重要度 1–2，点一项跳到事件日历当天）。只读“事件日历”页（v0.2.36新增，显示 Lévy Quant 共享日历中的美国市场关键日期）已有“跳到日期”（v0.2.37）及搜索与筛选（v0.2.38）。v0.2.35起：同行参考显示价格、涨跌与各自ET源时刻；期货用“最新报价”，ETF用来源确认的时段标签，主指数为“常规时段报价”。后台数值、请求及归档不改；最新可用可能延迟，发行不代表实时或已确认收盘／结算。
+**先前Windows发行：[v0.2.40](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.40)**，2026-11-30发布，行情概览新增美元指数DXY（经Yahoo Finance取得，并非ICE官方行情），每张行情卡片的名称都可点开该品种的Yahoo Finance走势图。v0.2.39起关注标的与市场 PCR 走势图下方列出“图中日期范围内的重要事件”（重要度 1–2，点一项跳到事件日历当天）。只读“事件日历”页（v0.2.36新增，显示 Lévy Quant 共享日历中的美国市场关键日期）已有“跳到日期”（v0.2.37）及搜索与筛选（v0.2.38）。v0.2.35起：同行参考显示价格、涨跌与各自ET源时刻；期货用“最新报价”，ETF用来源确认的时段标签，主指数为“常规时段报价”。后台数值、请求及归档不改；最新可用可能延迟，发行不代表实时或已确认收盘／结算。
 
 
-**源码版本：v0.2.43。** Windows 发行与托管部署分别验收。
+**源码版本：v0.2.44。当前已发布Windows下载：[v0.2.43](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.43)。** 源码／云端更新与Windows发行分别验收，此处不声称Windows v0.2.44安装包已发布。
 
 ## 看什么
+
+- **分钟观察：** 查看标准SPY和SPX／SPXW的累计及真实区间PCR、分到期日新增成交张数、按张数合计的组合PCR与已保存0DTE伽马分布／墙位。额外披露产品单独列明并排除，不冒称完整市场总量。保留真实源时间、缺口和模型假设；OI不是分钟开仓／平仓流。
 
 - **公开市场解读：** 托管站开启公开模式时，访客可在「市场解读」查看已公开的指数行情、Cboe PCR 和公开标的的 OCC 完整交易日成交量 PCR。所有者登录后还可使用私人报价工具和名单管理。
 

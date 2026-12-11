@@ -1,6 +1,6 @@
 # PCR Market Watch
 
-**Source v0.2.43** includes SPY/SPX minute PCR and0DTE GEX replay and repairs cold-start loading of separately cached Cboe dates. See [methodology](docs/MINUTE_WATCH_RESEARCH.en.md), [the live minute view](https://rexymiao-pcr-market-watch.hf.space/intraday.html) and [Windows downloads](https://github.com/Rexmiao/pcr-market-watch/releases/latest). Valid quote:read authorization and an awake host are required for real minute coverage.
+**Source v0.2.44** includes SPY/SPX minute PCR and 0DTE GEX replay, restores separately saved Cboe dates after restart, and explicitly separates additional option products from the standard SPY and SPX/SPXW statistics. See [methodology](docs/MINUTE_WATCH_RESEARCH.en.md), [the live minute view](https://rexymiao-pcr-market-watch.hf.space/intraday.html) and [Windows downloads](https://github.com/Rexmiao/pcr-market-watch/releases/latest). Valid quote:read authorization and an awake host are required for real minute coverage; reconnection alone does not verify scheduled market-hours capture.
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -17,11 +17,11 @@ Explore U.S. options activity through daily Put/Call Ratios, 5-, 20- and 60-sess
 **Previous Windows release: [v0.2.40](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.40)**, published 2026-11-30, adds the U.S. Dollar Index (DXY, read from Yahoo Finance, not an official ICE feed) to the Market overview and links every market card title to that instrument's Yahoo Finance chart. v0.2.39 lists key events in the chart range (importance 1–2, each linking to that calendar day) under the watchlist and market PCR history charts. The read-only Event calendar page (key U.S. market dates from the shared Lévy Quant calendar, added in v0.2.36) has search and filters (v0.2.38) and a Go to date picker (v0.2.37). From v0.2.35: Inline references display price, change and their own ET source clock; futures say “Latest quote”, ETFs use source-confirmed session labels and main indices say “Regular session”. Backend values, calls and archives are unchanged. Latest available data may be delayed; publication does not establish a live or confirmed closing/settlement quote.
 
 
-**Source version: v0.2.43.** Verify the Windows release and hosted deployment separately.
+**Source version: v0.2.44. Current published Windows download: [v0.2.43](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.43).** Source/cloud updates and Windows publication are verified separately; a Windows v0.2.44 package is not claimed here.
 
 ## Features
 
-- **Minute observation:** Inspect SPY/SPX cumulative and actual-interval PCR, per-expiration volume additions, contract-count combined PCR and saved 0DTE Gamma distributions/walls. Source times, missing intervals and model assumptions stay explicit.
+- **Minute observation:** Inspect standard SPY and SPX/SPXW cumulative and actual-interval PCR, per-expiration volume additions, contract-count combined PCR and saved 0DTE Gamma distributions/walls. Disclosed extra products are excluded and identified; these are not certified whole-market totals. Source times, missing intervals and model assumptions stay explicit. OI is not minute opening/closing flow.
 
 - **Public market brief:** Hosted public mode lets visitors compare published index quotes, Cboe PCR and completed-session OCC volume PCR for published symbols from the Market brief tab. Signed-in owners can also access private quote tools and list management.
 
