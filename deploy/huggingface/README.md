@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current source and [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.40): **v0.2.40**, published 2026-11-30, adds the U.S. Dollar Index (DXY, via Yahoo Finance, not an official ICE feed) to the Market overview and links each market card title to its Yahoo Finance chart; v0.2.39 lists key events in the chart range under the watchlist and market PCR history charts (each links to that day in the read-only Event calendar, which has search and filters since v0.2.38). From v0.2.35: quote labels display prices, changes and each reference’s own ET clock; backend values, calls and archives are unchanged. Hosted deployment and provider acceptance are separate. 当前源码与Windows为v0.2.40，行情概览新增美元指数DXY（经Yahoo Finance取得，非ICE官方行情），每张行情卡片名称可点开Yahoo走势图；v0.2.39起关注标的与市场 PCR 走势图下方列出图中日期范围内的重要事件（点一项跳到只读“事件日历”当天；日历自v0.2.38起有搜索与筛选）；v0.2.35调整了报价标签；托管与供应商验收独立。
+Current application source: **v0.2.42**. The [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.42) adds SPY/SPX minute PCR and0DTE GEX recording/replay. Actual coverage requires a valid quote:read grant and an awake host; historical gaps are never fabricated. 当前应用源码v0.2.42新增分钟观察；真实覆盖需要有效只读授权与持续运行的主机。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 

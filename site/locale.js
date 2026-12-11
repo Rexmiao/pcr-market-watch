@@ -1,6 +1,6 @@
 const translations = {
   "zh": {
-    "minuteCandidate": "开发候选：SPY／SPX分钟PCR与0DTE GEX回放；真实授权与发布须独立验收。",
+    "minuteCandidate": "已加入SPY／SPX分钟PCR与0DTE GEX回放；真实分钟覆盖需要有效行情授权与持续运行的主机。",
     "minuteMethod": "分钟记录研究口径",
     "minuteMethodLink": "https://github.com/Rexmiao/pcr-market-watch/blob/main/docs/MINUTE_WATCH_RESEARCH.md",
     "brand": "PCR 观察台",
@@ -60,13 +60,13 @@ const translations = {
     "localOnly": "这个 GitHub Pages 页面用于介绍项目；完整 PCR 交互、数据库与数据更新由另行部署的本地或云端后端提供。",
     "specCopy": "想了解实现细节？Spec 包含功能范围、数据算法、接口契约、数据库结构、运行方式和验收场景。",
     "readSpec": "阅读产品 Spec",
-    "footer": "PCR 观察台 · v0.2.40 · Windows v0.2.40",
+    "footer": "PCR 观察台 · v0.2.42 · Windows v0.2.42",
     "close": "关闭",
     "title": "PCR 观察台 · 项目主页",
     "description": "PCR 观察台：查看美股期权单日、20日和60日 Put/Call Ratio，比较历史分位与往年同期，维护自己的关注名单。"
   },
   "en": {
-    "minuteCandidate": "Development candidate: SPY/SPX minute PCR and0DTE GEX replay. Live authorization and publication are verified separately.",
+    "minuteCandidate": "SPY/SPX minute PCR and 0DTE GEX replay are available. Minute coverage needs valid quote authorization and an awake host.",
     "minuteMethod": "Minute recording methodology",
     "minuteMethodLink": "https://github.com/Rexmiao/pcr-market-watch/blob/main/docs/MINUTE_WATCH_RESEARCH.en.md",
     "brand": "PCR Market Watch",
@@ -126,7 +126,7 @@ const translations = {
     "localOnly": "This GitHub Pages site introduces the project. Full PCR interactions, storage and data refresh use a separately deployed local or cloud backend.",
     "specCopy": "Explore the implementation: the Spec covers features, data algorithms, API contracts, database structure, setup and acceptance scenarios.",
     "readSpec": "Read the product Spec",
-    "footer": "PCR Market Watch · v0.2.40 · Windows v0.2.40",
+    "footer": "PCR Market Watch · v0.2.42 · Windows v0.2.42",
     "close": "Close",
     "title": "PCR Market Watch · Project homepage",
     "description": "Explore daily, 20-session and 60-session U.S. options Put/Call Ratios, historical percentiles, prior-year comparisons and your own watchlist."
@@ -138,7 +138,7 @@ const legacyStorageKey='pcr-market-watch:site-language:v1';
 const storageKey='pcr-market-watch:site-language:session:v1';
 const sliderLabels={en:'EN',zh:'中'};
 const repository='https://github.com/Rexmiao/pcr-market-watch/blob/main/';
-const links={zh:{spec:repository+'docs/PRODUCT_SPEC.md',readme:repository+'README.zh-CN.md'},en:{spec:repository+'docs/PRODUCT_SPEC.en.md',readme:repository+'README.md'}};
+const links={zh:{minuteMethodLink:repository+'docs/MINUTE_WATCH_RESEARCH.md',spec:repository+'docs/PRODUCT_SPEC.md',readme:repository+'README.zh-CN.md'},en:{minuteMethodLink:repository+'docs/MINUTE_WATCH_RESEARCH.en.md',spec:repository+'docs/PRODUCT_SPEC.en.md',readme:repository+'README.md'}};
 let language='en';
 let parameter=null,saved=null;
 try {parameter=new URL(location.href).searchParams.get('lang');}catch{}

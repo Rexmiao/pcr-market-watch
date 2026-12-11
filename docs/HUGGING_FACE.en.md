@@ -218,3 +218,6 @@ See [Product Spec MIN-042-001–016](PRODUCT_SPEC.en.md#v0242-minute-pcr-and-0dt
 SPY/SPX use moomoo expiration statistics and 0DTE model GEX, independently of Cboe TOTAL/INDEX/ETF/EQUITY daily data. Distinguish cumulative and actual-interval PCR; combine only contract counts, not unverified-unit GEX. OI is not a minute measure. GET is cache-only; visitor refresh and scheduler share durable minute reservations. Set PCR_INTRADAY_ENABLED=0 to disable capture. CPU Basic sleep leaves real gaps, without fabricated backfills or automatic paid upgrades.
 
 Minute lease/observation writes share a private backup window of up to60seconds, with a forced final shutdown backup. Before release, confirm the latest committed data is visible in the backup before pausing the old Space.
+
+
+v0.2.42 publication: source and Windows release tag point to `efe9efea23466ad293aae51752d2d60042886836`; the4,119,234-byte ZIP has SHA256 `bc68ba80726c9542b8eea66c98115a6d2b511ce664646d4d6a86e58e49da8db2`, published2026-12-11 03:06:55 UTC. HF source `1cad8810ec8be3017e89237b0f5c2645a6b00d23` is RUNNING;19 actual anonymous-browser checks and public/admin access boundaries passed. Minute history is empty, the quote grant reports AUTH_REQUIRED and the next09:30 schedule has not executed. Historical recovery is checked separately, never inferred from HTTP200 or manual tests.

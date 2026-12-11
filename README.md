@@ -1,6 +1,6 @@
 # PCR Market Watch
 
-Development candidate **v0.2.42** adds SPY/SPX minute PCR and 0DTE GEX recording/replay; see [methodology](docs/MINUTE_WATCH_RESEARCH.en.md). Downloads still refer to the published release. Real authorization, continuous capture and hosted deployment require separate acceptance.
+**v0.2.42 is published.** SPY/SPX minute PCR and 0DTE GEX recording/replay are available; see [methodology](docs/MINUTE_WATCH_RESEARCH.en.md) and the [live minute view](https://rexymiao-pcr-market-watch.hf.space/intraday.html). Collection requires valid quote:read authorization and an awake host; missing minutes are not reconstructed.
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -17,9 +17,11 @@ Explore U.S. options activity through daily Put/Call Ratios, 5-, 20- and 60-sess
 **Previous Windows release: [v0.2.40](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.40)**, published 2026-11-30, adds the U.S. Dollar Index (DXY, read from Yahoo Finance, not an official ICE feed) to the Market overview and links every market card title to that instrument's Yahoo Finance chart. v0.2.39 lists key events in the chart range (importance 1–2, each linking to that calendar day) under the watchlist and market PCR history charts. The read-only Event calendar page (key U.S. market dates from the shared Lévy Quant calendar, added in v0.2.36) has search and filters (v0.2.38) and a Go to date picker (v0.2.37). From v0.2.35: Inline references display price, change and their own ET source clock; futures say “Latest quote”, ETFs use source-confirmed session labels and main indices say “Regular session”. Backend values, calls and archives are unchanged. Latest available data may be delayed; publication does not establish a live or confirmed closing/settlement quote.
 
 
-**Source version: v0.2.41.** Verify the Windows release and hosted deployment separately.
+**Source version: v0.2.42.** Verify the Windows release and hosted deployment separately.
 
 ## Features
+
+- **Minute observation:** Inspect SPY/SPX cumulative and actual-interval PCR, per-expiration volume additions, contract-count combined PCR and saved 0DTE Gamma distributions/walls. Source times, missing intervals and model assumptions stay explicit.
 
 - **Public market brief:** Hosted public mode lets visitors compare published index quotes, Cboe PCR and completed-session OCC volume PCR for published symbols from the Market brief tab. Signed-in owners can also access private quote tools and list management.
 

@@ -1069,3 +1069,6 @@ This section describes a development candidate. Real-provider acceptance, instal
 
 
 Local acceptance (2026-12-10): all26 existing/new test groups passed, covering mocked HTTP, pure rules and real SQLite.22 isolated-browser fixture checks covered both languages/themes and390px mobile. Fixtures never entered production. The real quote grant is currently expired; continuous real intraday capture is not verified.
+
+
+v0.2.42 publication: source and Windows release tag point to `efe9efea23466ad293aae51752d2d60042886836`; the4,119,234-byte ZIP has SHA256 `bc68ba80726c9542b8eea66c98115a6d2b511ce664646d4d6a86e58e49da8db2`, published2026-12-11 03:06:55 UTC. HF source `1cad8810ec8be3017e89237b0f5c2645a6b00d23` is RUNNING;19 actual anonymous-browser checks and public/admin access boundaries passed. Minute history is empty, the quote grant reports AUTH_REQUIRED and the next09:30 schedule has not executed. Historical recovery is checked separately, never inferred from HTTP200 or manual tests.
