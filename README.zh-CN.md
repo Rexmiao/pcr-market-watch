@@ -17,7 +17,7 @@
 **先前Windows发行：[v0.2.40](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.40)**，2026-11-30发布，行情概览新增美元指数DXY（经Yahoo Finance取得，并非ICE官方行情），每张行情卡片的名称都可点开该品种的Yahoo Finance走势图。v0.2.39起关注标的与市场 PCR 走势图下方列出“图中日期范围内的重要事件”（重要度 1–2，点一项跳到事件日历当天）。只读“事件日历”页（v0.2.36新增，显示 Lévy Quant 共享日历中的美国市场关键日期）已有“跳到日期”（v0.2.37）及搜索与筛选（v0.2.38）。v0.2.35起：同行参考显示价格、涨跌与各自ET源时刻；期货用“最新报价”，ETF用来源确认的时段标签，主指数为“常规时段报价”。后台数值、请求及归档不改；最新可用可能延迟，发行不代表实时或已确认收盘／结算。
 
 
-**源码版本：v0.2.44。当前已发布Windows下载：[v0.2.43](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.43)。** 源码／云端更新与Windows发行分别验收，此处不声称Windows v0.2.44安装包已发布。
+**源码版本：v0.2.44。Windows安装包：[最新发行](https://github.com/Rexmiao/pcr-market-watch/releases/latest)。** 源码／云端更新与安装包分别验收，已发布的标签和资产保留原样。
 
 ## 看什么
 

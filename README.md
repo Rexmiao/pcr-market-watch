@@ -17,7 +17,7 @@ Explore U.S. options activity through daily Put/Call Ratios, 5-, 20- and 60-sess
 **Previous Windows release: [v0.2.40](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.40)**, published 2026-11-30, adds the U.S. Dollar Index (DXY, read from Yahoo Finance, not an official ICE feed) to the Market overview and links every market card title to that instrument's Yahoo Finance chart. v0.2.39 lists key events in the chart range (importance 1–2, each linking to that calendar day) under the watchlist and market PCR history charts. The read-only Event calendar page (key U.S. market dates from the shared Lévy Quant calendar, added in v0.2.36) has search and filters (v0.2.38) and a Go to date picker (v0.2.37). From v0.2.35: Inline references display price, change and their own ET source clock; futures say “Latest quote”, ETFs use source-confirmed session labels and main indices say “Regular session”. Backend values, calls and archives are unchanged. Latest available data may be delayed; publication does not establish a live or confirmed closing/settlement quote.
 
 
-**Source version: v0.2.44. Current published Windows download: [v0.2.43](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.43).** Source/cloud updates and Windows publication are verified separately; a Windows v0.2.44 package is not claimed here.
+**Source version: v0.2.44. Windows installers: [latest release](https://github.com/Rexmiao/pcr-market-watch/releases/latest).** Source/cloud updates and installer publication are verified separately; published tags and assets remain unchanged.
 
 ## Features
 
