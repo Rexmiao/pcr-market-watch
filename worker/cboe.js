@@ -11,6 +11,8 @@ const cboeHistoryAttempts = new Map();
 const cboeHistoryUnpublished = new Map();
 const CBOE_HISTORY_LIMIT = 4096;
 const CBOE_HISTORY_BATCH = 15;
+const CBOE_DATE_KEY_SCAN_LIMIT = 128;
+const CBOE_NODE_KEY_ORIGIN = 'https://pcr-cache.invalid';
 const CBOE_BASE_KEYS = ['total', 'index', 'etp'];
 const CBOE_METRICS = {
   total: ['TOTAL PUT/CALL RATIO', 'SUM OF ALL PRODUCTS'],
@@ -190,7 +192,7 @@ async function cboeReadCache(request, day) {
   const key = new URL(request.url).origin + '|' + (day || 'latest');
   let value = cboeVerifiedRecord(cboeMemory.get(key), day);
   try {
-    const response = await globalThis.caches?.default?.match(cboeCacheKey(request, day));
+    const response = await globalThis.caches?.default?.match(cboeCacheKey(request, day),{pcrReadOnly:true});
     if (response) {
       const candidate = cboeVerifiedRecord(await response.json(), day);
       value = cboeNewerRecord(candidate, value);
@@ -238,13 +240,45 @@ function cboeRememberHistory(request,record) {
     const latestKey=origin+'|latest';cboeMemory.set(latestKey,cboeNewerRecord(record,cboeMemory.get(latestKey)));
   }
 }
+async function cboeReadSavedDateKeys(request,records){
+  const scan={status:'unavailable',complete:false,limit:CBOE_DATE_KEY_SCAN_LIMIT,enumerated:0,loaded:0,rejected:0,duplicates:0};
+  const cache=globalThis.caches?.default;if(typeof cache?.keys!=='function')return scan;
+  try{
+    const keys=await cache.keys();if(!Array.isArray(keys))throw Error('Invalid cache key list');
+    const meta=keys.pcrEnumeration,origin=new URL(request.url).origin,seen=new Set(),today=cboeCalendarDate();
+    const validMeta=meta===undefined||meta&&typeof meta==='object'&&!Array.isArray(meta)&&meta.source==='node_sqlite_public_cache'&&typeof meta.complete==='boolean'&&typeof meta.truncated==='boolean'&&Number.isSafeInteger(meta.rejected)&&meta.rejected>=0&&meta.rejected<=CBOE_DATE_KEY_SCAN_LIMIT+1&&Number.isSafeInteger(meta.limit)&&meta.limit>=1&&meta.limit<=CBOE_DATE_KEY_SCAN_LIMIT;
+    let complete=keys.length<=CBOE_DATE_KEY_SCAN_LIMIT&&Boolean(validMeta)&&(meta===undefined||keys.length<=meta.limit)&&meta?.complete!==false&&meta?.truncated!==true;
+    if(meta!==undefined&&validMeta)scan.rejected+=meta.rejected;
+    for(const key of keys.slice(0,CBOE_DATE_KEY_SCAN_LIMIT)){
+      if(!(key instanceof Request)){scan.rejected++;continue;}
+      const url=new URL(key.url);
+      if(!url.pathname.startsWith('/__pcr_internal_cache__/cboe-v1/'))continue;
+      // latest is read separately; only exact, credential-free date keys may
+      // become historical observations. Never request a keys()-supplied host.
+      if(url.pathname==='/__pcr_internal_cache__/cboe-v1/latest')continue;
+      const match=url.pathname.match(/^\/__pcr_internal_cache__\/cboe-v1\/(\d{4}-\d{2}-\d{2})$/);
+      if(!match||!cboeValidDate(match[1])||match[1]<CBOE_FIRST_DATE||match[1]>today||key.method!=='GET'||![origin,CBOE_NODE_KEY_ORIGIN].includes(url.origin)||url.username||url.password||url.search||url.hash||['authorization','proxy-authorization','cookie','x-pcr-authorization','x-api-key','x-auth-token'].some(name=>key.headers.has(name))){scan.rejected++;continue;}
+      if(seen.has(url.pathname)){scan.duplicates++;continue;}
+      seen.add(url.pathname);scan.enumerated++;
+      try{
+        const response=await cache.match(new Request(new URL(url.pathname,origin)),{pcrReadOnly:true});
+        const record=response?.status===200?cboeVerifiedRecord(await response.json(),match[1]):null;
+        if(!record){scan.rejected++;continue;}
+        cboeMergeHistoryRecord(records,record);scan.loaded++;
+      }catch{scan.rejected++;}
+    }
+    complete=complete&&!scan.rejected&&!scan.duplicates;
+    scan.status=complete?'complete':'partial';scan.complete=complete;
+  }catch{scan.status='failed';}
+  return scan;
+}
 async function cboeReadHistory(request,seed) {
   const origin=new URL(request.url).origin,records=new Map();
   const seedAt=Number.isFinite(Date.parse(seed?.checkedAt))?seed.checkedAt:new Date(0).toISOString();
   for(const snapshot of seed?.observations||[])cboeMergeHistoryRecord(records,{schemaVersion:1,snapshot,checkedAt:seedAt});
   for(const record of (cboeHistoryMemory.get(origin)||new Map()).values())cboeMergeHistoryRecord(records,record);
   try {
-    const response=await globalThis.caches?.default?.match(cboeHistoryKey(request));
+    const response=await globalThis.caches?.default?.match(cboeHistoryKey(request),{pcrReadOnly:true});
     if(response) {
       const value=await response.json();
       if(value?.schemaVersion===1&&value.kind==='cboe-history'&&Array.isArray(value.records)&&value.records.length<=CBOE_HISTORY_LIMIT)for(const record of value.records)cboeMergeHistoryRecord(records,record);
@@ -254,7 +288,10 @@ async function cboeReadHistory(request,seed) {
   cboeMergeHistoryRecord(records,await cboeReadCache(request,null));
   const end=new URL(request.url).searchParams.get('end');
   if(end)cboeMergeHistoryRecord(records,await cboeReadCache(request,end));
-  const bounded=cboeBoundHistory(records);cboeHistoryMemory.set(origin,bounded);return bounded;
+  // Re-enumerate on every GET so an earlier memory view cannot hide a newly
+  // persisted dated record. No source request, put, delete or expiry extension.
+  const savedDateKeyScan=await cboeReadSavedDateKeys(request,records);
+  const bounded=cboeBoundHistory(records);bounded.savedDateKeyScan=savedDateKeyScan;cboeHistoryMemory.set(origin,bounded);return bounded;
 }
 async function cboeSaveHistory(request,records) {
   const origin=new URL(request.url).origin,bounded=cboeBoundHistory(records);
@@ -276,6 +313,7 @@ function cboeHistoryPlan(seed,records,end,range='252') {
   return {session,clock,asof,requestedEnd,sessionEnd,actualEnd,displayDates,targetDates,range};
 }
 function cboeHistoryView(seed,records,end,range='252') {
+  const savedDateKeyScan=records.savedDateKeyScan||{status:'unavailable',complete:false,limit:CBOE_DATE_KEY_SCAN_LIMIT};
   // Normalize legacy three-category records without discarding their valid data.
   records=new Map([...records].map(([date,record])=>[date,cboeVerifiedRecord(record,date)]).filter(([,record])=>record));
   const plan=cboeHistoryPlan(seed,records,end,range),{session,clock,asof,requestedEnd,sessionEnd,actualEnd,displayDates,targetDates}=plan;
@@ -329,7 +367,7 @@ function cboeHistoryView(seed,records,end,range='252') {
     derivedSessions:displayDates.filter(date=>records.get(date)?.snapshot.metrics[key]?.derived===true).length,
   }]));
   return {schemaVersion:1,rows,asof,requestedEnd,actualEnd,checkedAt,calendarDate:clock.marketDate,source:CBOE_SOURCE,sourceUrl:CBOE_SOURCE,units:'Cboe published option-contract volume',freshness,
-    coverage:{range,firstDate:displayDates[0]||null,lastExpectedDate:sessionEnd,availableFirstDate:[...records.keys()].sort()[0]||null,availableLastDate:asof,expectedSessions:displayDates.length,observedSessions:displayDates.length-missingDates.length,missingDates,missingVolumeDates,warmupMissingDates,continuous:missingDates.length===0&&missingVolumeDates.length===0,metrics:metricCoverage,retainedSnapshots:records.size,retentionLimit:CBOE_HISTORY_LIMIT,status,message},
+    coverage:{range,firstDate:displayDates[0]||null,lastExpectedDate:sessionEnd,availableFirstDate:[...records.keys()].sort()[0]||null,availableLastDate:asof,expectedSessions:displayDates.length,observedSessions:displayDates.length-missingDates.length,missingDates,missingVolumeDates,warmupMissingDates,continuous:missingDates.length===0&&missingVolumeDates.length===0,metrics:metricCoverage,retainedSnapshots:records.size,retentionLimit:CBOE_HISTORY_LIMIT,savedDateKeyScan,status,message},
     method:{daily:'Official published daily volume PCR where retained. Legacy EQUITY daily PCR is rounded to two decimals from derived category volumes and explicitly marked derived.',rolling:'Sum of put volume divided by sum of call volume across exactly 20 or 60 consecutive trading sessions. Legacy EQUITY volumes may be TOTAL minus INDEX minus ETP. A missing session or missing volume makes that metric window null.',scope:'INDEX, TOTAL, ETP and EQUITY aggregate categories in the Cboe daily report; not all-U.S.-exchange ticker PCR or open interest.',equity:'Prefer direct published equity data. For legacy three-category records, subtract INDEX and ETP from TOTAL separately for Put and Call; require complete, non-negative safe integer results, with a zero Call denominator yielding null.'}};
 }
 async function cboeFetchHistoryDay(day,signal) {

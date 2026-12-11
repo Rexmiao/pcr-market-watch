@@ -10,7 +10,7 @@ license: mit
 
 # PCR Market Watch
 
-Current application source: **v0.2.42**. The [Windows release](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.42) adds SPY/SPX minute PCR and0DTE GEX recording/replay. Actual coverage requires a valid quote:read grant and an awake host; historical gaps are never fabricated. 当前应用源码v0.2.42新增分钟观察；真实覆盖需要有效只读授权与持续运行的主机。
+Current application source: **v0.2.43**. [Windows downloads](https://github.com/Rexmiao/pcr-market-watch/releases/latest). Includes SPY/SPX minute PCR and0DTE GEX replay, plus cold-start recovery of separately saved Cboe dates. Actual minute coverage needs valid quote:read authorization and an awake host. 当前应用源码v0.2.43，包含分钟观察及独立日期缓存冷启动恢复；真实分钟覆盖仍需有效只读授权与持续运行的主机。
 
 [English guide](../../docs/HUGGING_FACE.en.md) · [中文说明](../../docs/HUGGING_FACE.md)
 

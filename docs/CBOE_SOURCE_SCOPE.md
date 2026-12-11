@@ -124,3 +124,8 @@ Gamma／Max Pain的窗口、比较、动态与验收见[产品规格](PRODUCT_SP
 实现及边界见[产品规格 MIN-042-001 至 016](PRODUCT_SPEC.md#v0242-分钟-pcr-与-0dte-gex-回放)。新增独立分钟页和0010迁移，保留原有日档及源时间；真实行情接入、安装及托管尚须各自验收。
 
 SPY／SPX使用moomoo分到期日统计和0DTE模型GEX；不混入Cboe TOTAL／INDEX／ETF／EQUITY日统计。累计PCR与实际采样区间PCR分开；SPY+SPX只按张数合计，GEX单位未知时不相加。OI不是分钟指标。GET只读，访客刷新与后台共用持久分钟预算，新增PCR_INTRADAY_ENABLED=0可停用采集。CPU Basic休眠产生真实缺口，不补造分钟、不自动升级收费资源。
+
+
+## v0.2.43: 历史缓存恢复
+
+Node云端历史读取会有界扫描仍有效的独立日期缓存，恢复例如11/27这类未进入all-history的记录及其跨日滚动窗口。保持原始日期／checkedAt，GET不抓源、不续期、不清理数据库；扫描受限或平台不支持keys时说明覆盖未知。见[产品规格 REC-043-001–006](PRODUCT_SPEC.md#v0243-冷启动恢复独立-cboe-日期缓存)。42安装包与原失败／分层证据保留，修复另发43；真实分钟行情授权和CPU Basic休眠限制不变。

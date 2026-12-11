@@ -324,3 +324,8 @@ SPY/SPX use moomoo expiration statistics and 0DTE model GEX, independently of Cb
 | POST | `/api/intraday/refresh` | Empty JSON object{}; shares the durable slot/lease with the timer and checks only the current eligible minute. |
 
 The verified calendar covers published NYSE2026–2028 core sessions09:30–16:00 ET, closing13:00 on specified early closes. It excludes unannounced closures and extended option sessions; outside these years collection stops with calendar_unverified. A15-second eligibility check produces at most one capture per UTC minute. Persistent backoff leaves genuine gaps without backfill. Full immutable archives are separate from day summaries and exact-minute detail GETs.
+
+
+## v0.2.43: Historical cache recovery
+
+Node-cloud history performs a bounded scan of valid separately cached dates, recovering observations such as November27 that were absent from all-history and restoring cross-day rolling windows. Preserve original dates/checkedAt; GET neither fetches sources nor renews/cleans the database. Limited or unsupported keys disclose unknown coverage. See [Product Spec REC-043-001–006](PRODUCT_SPEC.en.md#v0243-cold-recovery-of-separately-saved-cboe-dates). Keep the42 package and original failed/layered evidence; release43 separately. Live-minute authorization and CPU Basic sleep limits remain.

@@ -221,3 +221,8 @@ Minute lease/observation writes share a private backup window of up to60seconds,
 
 
 v0.2.42 publication: source and Windows release tag point to `efe9efea23466ad293aae51752d2d60042886836`; the4,119,234-byte ZIP has SHA256 `bc68ba80726c9542b8eea66c98115a6d2b511ce664646d4d6a86e58e49da8db2`, published2026-12-11 03:06:55 UTC. HF source `1cad8810ec8be3017e89237b0f5c2645a6b00d23` is RUNNING;19 actual anonymous-browser checks and public/admin access boundaries passed. Minute history is empty, the quote grant reports AUTH_REQUIRED and the next09:30 schedule has not executed. Historical recovery is checked separately, never inferred from HTTP200 or manual tests.
+
+
+## v0.2.43: Historical cache recovery
+
+Node-cloud history performs a bounded scan of valid separately cached dates, recovering observations such as November27 that were absent from all-history and restoring cross-day rolling windows. Preserve original dates/checkedAt; GET neither fetches sources nor renews/cleans the database. Limited or unsupported keys disclose unknown coverage. See [Product Spec REC-043-001–006](PRODUCT_SPEC.en.md#v0243-cold-recovery-of-separately-saved-cboe-dates). Keep the42 package and original failed/layered evidence; release43 separately. Live-minute authorization and CPU Basic sleep limits remain.

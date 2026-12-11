@@ -1,6 +1,6 @@
 # PCR 观察台 · PCR Market Watch
 
-**v0.2.42 已发布。** 新增SPY／SPX分钟PCR和0DTE GEX归档／回放，见[研究口径](docs/MINUTE_WATCH_RESEARCH.md)和[在线分钟观察](https://rexymiao-pcr-market-watch.hf.space/intraday.html?lang=zh)。真实记录需要有效的只读行情授权及持续运行的主机；漏采分钟不补造。
+**源码 v0.2.43** 包含SPY／SPX分钟PCR与0DTE GEX回放，并修复重启后漏载独立Cboe日期缓存的问题。见[研究口径](docs/MINUTE_WATCH_RESEARCH.md)、[在线分钟观察](https://rexymiao-pcr-market-watch.hf.space/intraday.html?lang=zh)及[Windows下载](https://github.com/Rexmiao/pcr-market-watch/releases/latest)。真实分钟覆盖需要有效quote:read授权与持续运行的主机。
 
 **简体中文** | [English](README.md)
 
@@ -17,7 +17,7 @@
 **最新Windows发行：[v0.2.40](https://github.com/Rexmiao/pcr-market-watch/releases/tag/v0.2.40)**，2026-11-30发布，行情概览新增美元指数DXY（经Yahoo Finance取得，并非ICE官方行情），每张行情卡片的名称都可点开该品种的Yahoo Finance走势图。v0.2.39起关注标的与市场 PCR 走势图下方列出“图中日期范围内的重要事件”（重要度 1–2，点一项跳到事件日历当天）。只读“事件日历”页（v0.2.36新增，显示 Lévy Quant 共享日历中的美国市场关键日期）已有“跳到日期”（v0.2.37）及搜索与筛选（v0.2.38）。v0.2.35起：同行参考显示价格、涨跌与各自ET源时刻；期货用“最新报价”，ETF用来源确认的时段标签，主指数为“常规时段报价”。后台数值、请求及归档不改；最新可用可能延迟，发行不代表实时或已确认收盘／结算。
 
 
-**源码版本：v0.2.42。** Windows 发行与托管部署分别验收。
+**源码版本：v0.2.43。** Windows 发行与托管部署分别验收。
 
 ## 看什么
 

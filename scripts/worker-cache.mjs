@@ -3,6 +3,9 @@
 import {gzipSync,gunzipSync} from 'node:zlib';
 
 export const WORKER_CACHE_LIMITS=Object.freeze({maxBodyBytes:4*1024*1024,maxCompressedBytes:512*1024,maxEntries:128,maxAgeSeconds:30*86400});
+// SQLite deliberately stores only public path keys so a restored cache can be
+// used on a different local port/custom host. This is not a network destination.
+export const WORKER_CACHE_KEY_ORIGIN='https://pcr-cache.invalid';
 const PREFIX='/__pcr_internal_cache__/';
 const CORE=new Set(['NVDA','MU','SPY','QQQ','DIA','AVGO','AMD']);
 const AUTH_HEADERS=['authorization','proxy-authorization','cookie','x-pcr-authorization','x-api-key','x-auth-token'];
@@ -73,7 +76,26 @@ export function createSqliteWorkerCache({database,now=()=>Date.now()}={}){
         database.prepare('DELETE FROM worker_cache WHERE cache_key NOT IN (SELECT cache_key FROM worker_cache ORDER BY CASE WHEN cache_key IN (?,?,?) THEN 0 ELSE 1 END,stored_at DESC,cache_key LIMIT ?)').bind(PREFIX+'complete-v1',PREFIX+'cboe-history-v1/all',PREFIX+'cboe-v1/latest',WORKER_CACHE_LIMITS.maxEntries),
       ]);
     },
-    async match(input){
+    async keys(input){
+      const filtered=input===undefined?null:keyFor(input),at=now();
+      if(!Number.isSafeInteger(at))throw invalid();
+      let rows=[];
+      if(input===undefined)rows=(await database.prepare('SELECT cache_key,expires_at FROM worker_cache WHERE expires_at>? AND substr(cache_key,1,?)=? ORDER BY cache_key LIMIT ?').bind(at,PREFIX.length,PREFIX,WORKER_CACHE_LIMITS.maxEntries+1).all()).results;
+      else if(filtered)rows=(await database.prepare('SELECT cache_key,expires_at FROM worker_cache WHERE cache_key=? AND expires_at>? LIMIT 1').bind(filtered,at).all()).results;
+      if(!Array.isArray(rows))throw invalid();
+      const truncated=rows.length>WORKER_CACHE_LIMITS.maxEntries,requests=[],seen=new Set();let rejected=0;
+      for(const row of rows.slice(0,WORKER_CACHE_LIMITS.maxEntries)){
+        if(typeof row.cache_key!=='string'||row.cache_key.length>256||!Number.isSafeInteger(row.expires_at)||row.expires_at<=at){rejected++;continue;}
+        const request=new Request(WORKER_CACHE_KEY_ORIGIN+row.cache_key);
+        if(keyFor(request)!==row.cache_key||seen.has(row.cache_key)){rejected++;continue;}
+        seen.add(row.cache_key);requests.push(request);
+      }
+      // Preserve the standard Request[] shape; the Node-only metadata makes
+      // truncation/invalid database keys explicit without reading body blobs.
+      Object.defineProperty(requests,'pcrEnumeration',{value:Object.freeze({source:'node_sqlite_public_cache',complete:!truncated&&!rejected&&(input===undefined||Boolean(filtered)),truncated,rejected,limit:WORKER_CACHE_LIMITS.maxEntries}),enumerable:false});
+      return requests;
+    },
+    async match(input,options={}){
       const key=keyFor(input);if(!key)return undefined;
       const row=await database.prepare('SELECT body_gzip_base64,headers_json,body_bytes,compressed_bytes,expires_at FROM worker_cache WHERE cache_key=?').bind(key).first();if(!row)return undefined;
       try{
@@ -82,7 +104,7 @@ export function createSqliteWorkerCache({database,now=()=>Date.now()}={}){
         const body=gunzipSync(compressed,{maxOutputLength:WORKER_CACHE_LIMITS.maxBodyBytes});if(body.byteLength!==row.body_bytes||!validPayload(key,JSON.parse(body.toString('utf8'))))throw invalid();
         const headers=JSON.parse(row.headers_json),safe=publicHeaders(new Response(null,{headers}));
         return new Response(body,{status:200,headers:safe.headers});
-      }catch{await remove(key);return undefined;}
+      }catch{if(options?.pcrReadOnly!==true)await remove(key);return undefined;}
     },
     async delete(input){const key=keyFor(input);return key?remove(key):false;},
   };

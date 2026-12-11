@@ -1072,3 +1072,17 @@ Local acceptance (2026-12-10): all26 existing/new test groups passed, covering m
 
 
 v0.2.42 publication: source and Windows release tag point to `efe9efea23466ad293aae51752d2d60042886836`; the4,119,234-byte ZIP has SHA256 `bc68ba80726c9542b8eea66c98115a6d2b511ce664646d4d6a86e58e49da8db2`, published2026-12-11 03:06:55 UTC. HF source `1cad8810ec8be3017e89237b0f5c2645a6b00d23` is RUNNING;19 actual anonymous-browser checks and public/admin access boundaries passed. Minute history is empty, the quote grant reports AUTH_REQUIRED and the next09:30 schedule has not executed. Historical recovery is checked separately, never inferred from HTTP200 or manual tests.
+
+
+## v0.2.43: Cold recovery of separately saved Cboe dates
+
+| ID | Rule and acceptance |
+| --- | --- |
+| REC-043-001 | Node-cloud Cboe history GET discovers valid separately saved date-cache records without prior date navigation or process memory. A first cold acceptance query must recover the original November27 observation even when all-history omits it. |
+| REC-043-002 | Scan only valid internal date keys in the current cache namespace, bounded to128 entries, with strict date/origin/body checks. Corruption, expiry, unsupported keys or truncation disclose incomplete/unknown scan coverage. |
+| REC-043-003 | Merge seed, all, latest, memory and individual-date records by actual date and original checkedAt. Never relabel retrieval as source time, fetch a source for restoration, extend expiry, delete archives or overwrite saved observations with null/zero. Rolling5/20/60 windows regain their original volume inputs. |
+| REC-043-004 | The Node SQLite Cache adapter offers bounded read-only keys and pcrReadOnly match. History reads do not clean/renew entries or write the database. Other Cache implementations retain fallback behavior with unknown scan coverage; enumeration is not claimed for all Worker platforms. |
+| REC-043-005 | Keep separate evidence of the old missing-day response, original date cache, ineffective cache-only navigation and backup. On the new instance, read history before requesting that date; compare original counts/PCR/source clocks and cross-day windows. The defective projection hash is expected to change while all other source facts remain preserved. |
+| REC-043-006 | Keep the v0.2.42 tag, ZIP and checksum immutable; publish the repair as v0.2.43. Preserve minute-sampling authorization, sleep gaps, repeated-source and unverified-live-data limits, with no account/trading permissions or paid hardware. |
+
+Local acceptance: all27 test groups passed. New real-SQLite cold-start cases verified the separate November27 record and cross-day20-session PCR, original checkedAt, zero source requests and zero database writes, plus unsupported keys, corruption, expiry, limits and scan coverage.

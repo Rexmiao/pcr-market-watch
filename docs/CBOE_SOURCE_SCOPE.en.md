@@ -123,3 +123,8 @@ See v0.2.14 of the [Product Spec](PRODUCT_SPEC.en.md) for windows, comparison, c
 See [Product Spec MIN-042-001–016](PRODUCT_SPEC.en.md#v0242-minute-pcr-and-0dte-gex-replay). A separate minute page and migration0010 preserve daily archives and source clocks. Real quotes, installation and hosted publication require independent acceptance.
 
 SPY/SPX use moomoo expiration statistics and 0DTE model GEX, independently of Cboe TOTAL/INDEX/ETF/EQUITY daily data. Distinguish cumulative and actual-interval PCR; combine only contract counts, not unverified-unit GEX. OI is not a minute measure. GET is cache-only; visitor refresh and scheduler share durable minute reservations. Set PCR_INTRADAY_ENABLED=0 to disable capture. CPU Basic sleep leaves real gaps, without fabricated backfills or automatic paid upgrades.
+
+
+## v0.2.43: Historical cache recovery
+
+Node-cloud history performs a bounded scan of valid separately cached dates, recovering observations such as November27 that were absent from all-history and restoring cross-day rolling windows. Preserve original dates/checkedAt; GET neither fetches sources nor renews/cleans the database. Limited or unsupported keys disclose unknown coverage. See [Product Spec REC-043-001–006](PRODUCT_SPEC.en.md#v0243-cold-recovery-of-separately-saved-cboe-dates). Keep the42 package and original failed/layered evidence; release43 separately. Live-minute authorization and CPU Basic sleep limits remain.
